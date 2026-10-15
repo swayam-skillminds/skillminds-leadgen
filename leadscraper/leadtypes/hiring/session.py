@@ -437,8 +437,25 @@ class HiringSession(LeadTypeSession):
                 self.kit.failures.record("careers_pages", "fetch_failed", url=lead.website,
                                          business=lead.business_name, detail=repr(exc))
 
+        from ...engine import events as ev
+
+        events = getattr(self.context, "events", None)
+        todo = list(todo)
+        total, finished = len(todo), [0]
+        ev.post_progress(events, KEY, 0, total, step="careers pages")
+
+        def counted(item: tuple[int, Lead]) -> None:
+            try:
+                one(item)
+            finally:
+                with self._lock:
+                    finished[0] += 1
+                    count = finished[0]
+                if count % 10 == 0 or count == total:
+                    ev.post_progress(events, KEY, count, total, step="careers pages")
+
         with ThreadPoolExecutor(max_workers=6, thread_name_prefix="careers") as pool:
-            list(pool.map(one, todo))
+            list(pool.map(counted, todo))
 
     def scan_careers(self, org_id: int, lead: Lead) -> None:
         """One organisation's site: ATS boards it links, else job titles on its careers page."""

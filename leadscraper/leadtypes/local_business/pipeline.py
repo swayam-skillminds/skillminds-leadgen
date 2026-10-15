@@ -33,6 +33,7 @@ from ...config import Category, Config, Locality
 from ...export.csv_writer import write_csv, write_failures_csv
 from ...export.outputs import wants_csv
 from ...engine.failures import FailureLog
+from ...engine.events import post_progress
 from ...engine.parallel import HostQueue, run_across_hosts
 from ...net.http import HttpClient
 from ...core.country import format_money
@@ -572,6 +573,8 @@ class Pipeline:
         total, done = work.total, [0]
         tag = getattr(self.store, "lead_type", None)
         last_note = [time.time()]
+        step = f"{enricher.name} enrichment"
+        post_progress(self.events, "local_business", 0, total, step=step)
 
         def one(target) -> None:
             if tag and hasattr(self.store, "tag_thread"):
@@ -585,6 +588,7 @@ class Pipeline:
             if self.events is not None and (time.time() - last_note[0] > 10 or done[0] == total):
                 last_note[0] = time.time()
                 self._activity("enrichment", f"{enricher.name} enrichment: {done[0]}/{total}")
+                post_progress(self.events, "local_business", done[0], total, step=step)
             self._maybe_flush()
 
         run_across_hosts(work.next, work.hosts_of, one, finished,

@@ -224,6 +224,39 @@ class EstimateRequest(BaseModel):
     options: RunOptions = Field(default_factory=RunOptions)
 
 
+class EstimateUnit(BaseModel):
+    """One unit of the per-unit plan (UI-0): where it sits on the grid and whether it fits."""
+
+    model_config = examples({
+        "key": "local_business|google_maps|Baner|Dentists", "lead_type": "local_business",
+        "source": "google_maps", "area": "Baner", "category": "Dentists", "scope": "combo",
+        "stage": 0, "order": 0, "expected_seconds": 146.5, "expected_new": 4.2,
+        "basis": "prior", "fits": True, "skipped_reason": None, "skip_class": None,
+        "unavailable": None})
+
+    key: str
+    lead_type: str
+    source: str
+    area: str | None
+    category: str | None
+    #: run (once) | locality (per area) | combo (per area x category).
+    scope: str
+    #: Discovery stage: it starts only after every unit of a lower stage.
+    stage: int
+    #: Its position in the schedule (priority order under a budget); None if not run.
+    order: int | None
+    expected_seconds: float
+    expected_new: float
+    #: learned (this unit's history) | source (its source's) | prior (cold start).
+    basis: str
+    #: It runs: inside the time budget, and able to run (its key is configured).
+    fits: bool
+    skipped_reason: str | None
+    skip_class: Literal["budget", "key", "stop"] | None
+    #: Why it can't run at all (a key not configured), or None.
+    unavailable: str | None
+
+
 class Estimate(BaseModel):
     """The engine's estimate; ``docs/engine.md`` explains every field."""
 
@@ -233,10 +266,13 @@ class Estimate(BaseModel):
         "p50_seconds": 912.4, "p90_seconds": 1388.0, "expected_new": 41.2,
         "finalise_seconds": 15.0, "basis": {"prior": 8},
         "budget": {"seconds": 900, "units_fit": 6, "units_skipped": 2, "p50_seconds": 885.0,
-                   "p90_seconds": 990.0}, "ai": None}, extra="allow")
+                   "p90_seconds": 990.0}, "ai": None,
+        "units": EstimateUnit.model_config["json_schema_extra"]["examples"]}, extra="allow")
 
     p50_seconds: float | None = None
     p90_seconds: float | None = None
+    #: UI-0: the per-unit plan, in plan order (the territory grid forming).
+    units: list[EstimateUnit] = Field(default_factory=list)
 
 
 class PreviewRequest(BaseModel):
@@ -443,7 +479,9 @@ class Run(RunSummary):
         "ai_usage": {"cost_usd": 0.0, "calls": 0, "rows": []},
         "files": [{"kind": "csv", "path": "/data/projects/pune-dentists/export.csv",
                    "rows": 412, "at": NOW}],
-        "preview": None})
+        "preview": None,
+        "post_progress": [{"lead_type": "local_business", "done": 40, "total": 310,
+                           "status": "running", "step": "website enrichment"}]})
 
     config: dict[str, Any]
     request: dict[str, Any]
@@ -458,6 +496,9 @@ class Run(RunSummary):
     ai_usage: dict[str, Any]
     files: list[dict[str, Any]]
     preview: dict[str, Any] | None
+    #: UI-0: each lead type's post-discovery progress (the latest ``post_progress``
+    #: event): done / total, status running | done | skipped | failed, the step.
+    post_progress: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class RunCreate(BaseModel):
@@ -504,8 +545,8 @@ class WorkUnit(BaseModel):
         "key": "local_business|google_maps|Baner|Dentists", "lead_type": "local_business",
         "source": "google_maps", "area": "Baner", "category": "Dentists", "scope": "combo",
         "status": "done", "found": 18, "new": 12, "merged": 3, "seconds": 131.2,
-        "expected_seconds": 146.5, "priority": 0.033, "skip_reason": "", "error": "",
-        "started_at": NOW, "finished_at": NOW})
+        "expected_seconds": 146.5, "priority": 0.033, "skip_reason": "", "skip_class": None,
+        "error": "", "started_at": NOW, "finished_at": NOW})
 
     key: str
     lead_type: str
@@ -513,7 +554,10 @@ class WorkUnit(BaseModel):
     area: str | None
     category: str | None
     scope: str
-    status: str
+    #: pending | running | done | failed | skipped | partial. **partial**: cut short (it
+    #: overran its estimate into time promised to other work, or was abandoned at a
+    #: stop) -- what it found is kept, and it runs again on resume.
+    status: Literal["pending", "running", "done", "failed", "skipped", "partial"]
     found: int
     new: int
     merged: int
@@ -521,6 +565,9 @@ class WorkUnit(BaseModel):
     expected_seconds: float | None
     priority: float | None
     skip_reason: str
+    #: UI-0, for a skipped unit: budget (didn't fit the time budget) | key (its API key
+    #: isn't configured: not run) | stop (a cancel or stop request).
+    skip_class: Literal["budget", "key", "stop"] | None = None
     error: str
     started_at: datetime | None
     finished_at: datetime | None

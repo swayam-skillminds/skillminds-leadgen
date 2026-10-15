@@ -368,3 +368,165 @@ def test_blocked_serp_failures_make_source_health_honest(engine):
                        project_id=project["id"], run_id=run_id)
     health = source_health(engine, ws)["google_search"]
     assert health["blocks"] == 3 and health["status"] == "degraded"
+
+
+# --- 4. Estimate and progress --------------------------------------------------------------------
+
+class _Costs:
+    """A cost model with fixed costs per source: (seconds, new)."""
+
+    def __init__(self, table):
+        self.table = table
+
+    def cost(self, unit):
+        from leadscraper.engine.costs import UnitCost
+
+        seconds, new = self.table[unit.source]
+        return UnitCost(seconds=seconds, new=new, sd=0.0, basis="learned", runs=3)
+
+
+class _Session:
+    def __init__(self, key, stage=0, post_per_org=0.0):
+        self.lead_type, self.discovery_stage = key, stage
+        self.post_per_org = post_per_org
+
+    def post_estimate(self, expected_new):
+        return expected_new * self.post_per_org, 0.0
+
+
+def _planned(specs):
+    from leadscraper.engine.scheduler import Planned
+    from leadscraper.leadtypes.base import WorkUnit
+
+    out = []
+    for index, (lead_type, source, stage, host) in enumerate(specs):
+        out.append(Planned(unit=WorkUnit(lead_type, source, f"A{index}", None, "combo"),
+                           session=_Session(lead_type, stage), index=index,
+                           hosts=frozenset({host}), stage=stage))
+    return out
+
+
+def test_the_estimator_honours_discovery_stages():
+    """M7: a stage-1 unit starts only after every stage-0 unit, as the scheduler runs it."""
+    from leadscraper.engine.estimator import simulate
+
+    costs = _Costs({"maps": (60.0, 3.0), "board": (60.0, 1.0)})
+    planned = _planned([("local_business", "maps", 0, "google"),
+                        ("local_business", "maps", 0, "google"),
+                        ("hiring", "board", 1, "greenhouse")])
+    sim = simulate(planned, costs, workers=2, window=None)
+    assert sim.makespan == 180.0                    # not 120: the board waits for stage 0
+    assert [p.unit.source for p in sim.fit] == ["maps", "maps", "board"]
+
+
+def test_the_estimator_keeps_time_promised_to_outranking_later_stages():
+    from leadscraper.engine.estimator import simulate
+
+    # A slow, low-yield stage-0 unit would leave no time for a stage-1 unit that yields far
+    # more per second; under a 100 s window the scheduler skips it, and so does the estimate.
+    costs = _Costs({"serp": (60.0, 0.1), "news": (50.0, 10.0)})
+    planned = _planned([("local_business", "serp", 0, "google"),
+                        ("funding_news", "news", 1, "gdelt")])
+    sim = simulate(planned, costs, workers=2, window=100.0)
+    assert [p.unit.source for p in sim.skipped] == ["serp"]
+    assert [p.unit.source for p in sim.fit] == ["news"]
+
+
+def test_post_discovery_is_sized_by_work_already_done_on_resume():
+    from leadscraper.engine.estimator import estimate
+
+    costs = _Costs({"maps": (60.0, 5.0)})
+    planned = _planned([("local_business", "maps", 0, "google")])
+    sessions = {"local_business": _Session("local_business", post_per_org=2.0)}
+    fresh = estimate(planned, costs, sessions)
+    resumed = estimate(planned, costs, sessions, done_units=4,
+                       done_new={"local_business": 20.0})
+    assert fresh["post"]["p50_seconds"] == 10.0     # 5 expected new x 2 s
+    assert resumed["post"]["p50_seconds"] == 50.0   # + the 20 already found
+    assert resumed["units_total"] == 5
+
+
+def test_the_estimate_returns_the_per_unit_plan(client):
+    document = config_document("Plan")
+    response = client.post(f"{PREFIX}/estimate", json={"config": document})
+    assert response.status_code == 200, response.text
+    units = response.json()["units"]
+    assert [(u["source"], u["area"], u["category"]) for u in units] == [
+        ("google_maps", "Baner", "Dentists"), ("google_maps", "Kothrud", "Dentists")]
+    first = units[0]
+    assert first["key"] == "local_business|google_maps|Baner|Dentists"
+    assert first["scope"] == "combo" and first["stage"] == 0 and first["fits"] is True
+    assert first["expected_seconds"] > 0 and first["skip_class"] is None
+    # A budget too small for both: the one that doesn't fit says why.
+    seconds = first["expected_seconds"]
+    tight = client.post(f"{PREFIX}/estimate", json={
+        "config": {**document, "runtime": {**document["runtime"], "tail_seconds": 0}},
+        "options": {"time_budget_minutes": (seconds * 1.5 + 1) / 60}}).json()
+    skipped = [u for u in tight["units"] if not u["fits"]]
+    assert len(skipped) == 1 and skipped[0]["skip_class"] == "budget"
+    assert skipped[0]["skipped_reason"] == "would not finish inside the time budget"
+
+
+def us_tenders_document(name="US tenders"):
+    return {"schema_version": 1, "name": name, "project": name,
+            "geography": {"country": "US", "places": ["Austin"], "center": [30.27, -97.74],
+                          "admin_area": "Texas"},
+            "lead_types": {"local_business": {"enabled": False},
+                           "tenders": {"enabled": True}},
+            "runtime": {"heartbeat_seconds": 0.05}}
+
+
+def test_a_unit_without_its_key_is_unavailable_and_skipped_as_key(client, engine):
+    estimate = client.post(f"{PREFIX}/estimate", json={"config": us_tenders_document()})
+    assert estimate.status_code == 200, estimate.text
+    sam = next(u for u in estimate.json()["units"] if u["source"] == "sam_gov")
+    assert sam["fits"] is False and sam["skip_class"] == "key"
+    assert sam["unavailable"].startswith("key not configured")
+    run = client.post(f"{PREFIX}/runs", json={"config": us_tenders_document()}).json()
+    run_worker(engine)
+    units = client.get(f"{PREFIX}/runs/{run['id']}/units").json()["items"]
+    skipped = [u for u in units if u["source"] == "sam_gov"]
+    assert skipped[0]["status"] == "skipped" and skipped[0]["skip_class"] == "key"
+    events = client.get(f"{PREFIX}/runs/{run['id']}/events/history").json()
+    assert any(e["type"] == "unit_skipped" and e["skip_class"] == "key" for e in events)
+    # ... and the inbox says which key is missing.
+    kinds = {i["kind"]: i for i in client.get(f"{PREFIX}/inbox").json()["items"]}
+    assert kinds["key_missing"]["link"]["secret"] == "sam-gov-api-key"
+
+
+def test_post_discovery_progress_is_structured(client, engine, fixture_sources):
+    fixture_sources({"google_maps": clocked_source("google_maps", 2, "www.google.com")})
+    run = client.post(f"{PREFIX}/runs", json={"config": config_document("Post")}).json()
+    run_worker(engine)
+    events = client.get(f"{PREFIX}/runs/{run['id']}/events/history").json()
+    progress = [e for e in events if e["type"] == "post_progress"]
+    assert progress[0]["lead_type"] == "local_business" and progress[0]["status"] == "running"
+    assert progress[-1]["status"] == "done"
+    detail = client.get(f"{PREFIX}/runs/{run['id']}").json()
+    assert detail["post_progress"] == [{"lead_type": "local_business", "done": 0,
+                                        "total": None, "status": "done", "step": ""}]
+    stats = detail["lead_types"]
+    assert "local_business" in stats
+
+
+def test_skip_classes():
+    from leadscraper.engine.scheduler import SKIP_BUDGET, skip_class
+
+    assert skip_class(SKIP_BUDGET) == "budget"
+    assert skip_class("time budget spent") == "budget"
+    assert skip_class("key not configured: SAM.gov needs the secret x") == "key"
+    assert skip_class("run cancelled") == "stop"
+    assert skip_class("") is None
+
+
+def test_resumed_stats_add_up_across_attempts():
+    from leadscraper.engine.runner import accumulate_stats
+
+    first = {"new": 3, "merged": 1, "postings_seen": 299, "units_planned": 5, "failed": False,
+             "boards": {"greenhouse": 2}, "only_before": 7}
+    second = {"new": 2, "merged": 0, "postings_seen": 17, "units_planned": 5, "failed": False,
+              "boards": {"greenhouse": 1, "lever": 4}}
+    total = accumulate_stats(first, second)
+    assert total["new"] == 5 and total["merged"] == 1 and total["postings_seen"] == 316
+    assert total["units_planned"] == 5 and total["failed"] is False
+    assert total["boards"] == {"greenhouse": 3, "lever": 4} and total["only_before"] == 7

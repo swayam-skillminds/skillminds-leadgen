@@ -16,6 +16,8 @@ Types:
 ``unit_skipped``   a unit will not run, and why (time budget, stop request)
 ``progress``       counts, elapsed, live ETA (p50/p90), budget left
 ``activity``       what the run is doing now ("website enrichment: 40/310")
+``post_progress``  structured post-discovery progress per lead type (UI-0):
+                   done / total, status running | done | skipped | failed
 ``failure``        a source could not fetch or parse something (reason code)
 ``ai_spend``       AI cost so far against its cap
 ``sleep_detected`` the machine slept; connections were re-validated
@@ -91,6 +93,9 @@ class UnitSkipped(_Event):
     lead_type: str
     source: str
     reason: str
+    #: UI-0: budget (didn't fit the time budget) | key (an API key isn't configured) |
+    #: stop (a cancel or stop request); None for an older event.
+    skip_class: Literal["budget", "key", "stop"] | None = None
 
 
 class Progress(_Event):
@@ -111,6 +116,19 @@ class Activity(_Event):
     phase: str
     text: str
     lead_type: str | None = None
+
+
+class PostProgress(_Event):
+    """One lead type's post-discovery work (enrichment, audits, people ...), structured
+    for a progress band (UI-0). ``total`` is None until the lead type knows it."""
+
+    type: Literal["post_progress"] = "post_progress"
+    lead_type: str
+    done: int = 0
+    total: int | None = None
+    status: Literal["running", "done", "skipped", "failed"] = "running"
+    #: What it is doing ("website enrichment", "site audits"); a reason when skipped.
+    step: str = ""
 
 
 class FailureEvent(_Event):
@@ -142,10 +160,23 @@ class RunFinished(_Event):
 
 RunEvent = Annotated[
     Union[RunState, PlanEvent, UnitStarted, UnitFinished, UnitSkipped, Progress, Activity,
-          FailureEvent, AISpend, SleepDetected, RunFinished],
+          PostProgress, FailureEvent, AISpend, SleepDetected, RunFinished],
     Field(discriminator="type"),
 ]
 _ADAPTER: TypeAdapter = TypeAdapter(RunEvent)
+
+
+def post_progress(events: "EventBus | None", lead_type: str, done: int,
+                  total: int | None, *, step: str = "", status: str = "running") -> None:
+    """Publish a lead type's post-discovery progress; a no-op without a bus. Never raises."""
+    if events is None:
+        return
+    try:
+        events.publish(PostProgress(lead_type=lead_type, done=int(done),
+                                    total=None if total is None else int(total),
+                                    status=status, step=step))
+    except Exception as exc:
+        log.debug("post_progress not published: %s", exc)
 
 
 def parse_event(data: dict[str, Any]) -> _Event:
@@ -304,6 +335,9 @@ def describe(event: _Event) -> str:
                 f"{event.merged} merged, {event.elapsed_seconds / 60:.1f} min{eta}")
     if kind == "activity":
         return f"[{event.phase}] {event.text}"
+    if kind == "post_progress":
+        of = f"/{event.total}" if event.total is not None else ""
+        return f"post  {event.lead_type}: {event.status} {event.done}{of} {event.step}".rstrip()
     if kind == "failure":
         return f"failure {event.source}: {event.reason}"
     if kind == "ai_spend":

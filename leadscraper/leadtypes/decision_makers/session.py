@@ -203,9 +203,26 @@ class DecisionMakersSession(LeadTypeSession):
                 self.kit.failures.record(KEY, "enrich_failed", url=lead.website,
                                          business=lead.business_name, detail=repr(exc)[:300])
 
+        from ...engine import events as ev
+
+        events = getattr(self.context, "events", None)
+        todo = list(todo)
+        total, finished = len(todo), [0]
+        ev.post_progress(events, KEY, 0, total, step="people")
+
+        def counted(item: tuple[int, Lead]) -> None:
+            try:
+                one(item)
+            finally:
+                with self._lock:
+                    finished[0] += 1
+                    count = finished[0]
+                if count % 10 == 0 or count == total:
+                    ev.post_progress(events, KEY, count, total, step="people")
+
         with ThreadPoolExecutor(max_workers=self.section.workers,
                                 thread_name_prefix="people") as pool:
-            list(pool.map(one, todo))
+            list(pool.map(counted, todo))
 
     def look_into(self, org_id: int, lead: Lead, control: Any = None) -> list[Found]:
         """One organisation's decision-makers, written; what was kept."""

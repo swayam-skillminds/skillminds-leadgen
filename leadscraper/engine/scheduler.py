@@ -38,6 +38,23 @@ from .costs import CostModel, UnitCost
 from .parallel import EXHAUSTED
 
 SKIP_BUDGET = "would not finish inside the time budget"
+#: The reason a stop leaves the remaining units with (``runner``).
+SKIP_DEADLINE = "time budget spent"
+SKIP_CANCELLED = "run cancelled"
+
+
+def skip_class(reason: str | None) -> str | None:
+    """A skip reason's class (UI-0): ``budget`` (it did not fit the time budget, or the
+    budget ran out), ``key`` (an API key isn't configured: a source that can't run),
+    ``stop`` (a cancel or stop request), or None for a unit that wasn't skipped."""
+    text = (reason or "").strip()
+    if not text:
+        return None
+    if text.startswith("key not configured"):
+        return "key"
+    if text in (SKIP_BUDGET, SKIP_DEADLINE) or "budget" in text:
+        return "budget"
+    return "stop"
 
 
 @dataclass(eq=False)

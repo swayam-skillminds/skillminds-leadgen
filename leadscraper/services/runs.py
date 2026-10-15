@@ -24,6 +24,7 @@ from ..db.models import (
     AIUsage, FailureRow, Organization, Project, Run, RunOrganization, WorkUnitRow,
 )
 from ..db.runs import TERMINAL, TransitionError, request_control, start_run, update_run
+from ..engine.scheduler import skip_class
 from .configs import validate_document
 from .errors import Conflict, Invalid, NotFound
 from .query import Page, aware, clamp, fetch_page, order_by
@@ -278,8 +279,32 @@ def get_run(engine: Engine, ws: Workspace, run_id: int) -> dict[str, Any]:
                                "cost_usd": float(r["cost_usd"] or 0)} for r in ai_rows]},
         "files": list(row.get("files") or []),
         "preview": stats.get("preview"),
+        "post_progress": post_progress(engine, run_id, engine_stats),
     })
     return out
+
+
+def post_progress(engine: Engine, run_id: int,
+                  engine_stats: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """The latest ``post_progress`` per lead type (UI-0): from the event stream while
+    the run goes, else what the run recorded when it ended (events may be purged)."""
+    from ..db.models import RunEvent
+
+    events = RunEvent.__table__
+    with engine.connect() as conn:
+        rows = conn.execute(select(events.c.payload).where(
+            events.c.run_id == run_id, events.c.type == "post_progress")
+            .order_by(events.c.seq)).all()
+    latest: dict[str, dict[str, Any]] = {}
+    for (payload,) in rows:
+        payload = dict(payload or {})
+        key = str(payload.get("lead_type") or "")
+        latest[key] = {"lead_type": key, "done": int(payload.get("done") or 0),
+                       "total": payload.get("total"), "status": payload.get("status"),
+                       "step": payload.get("step") or ""}
+    if latest:
+        return list(latest.values())
+    return list((engine_stats or {}).get("post_progress") or [])
 
 
 # --- control -----------------------------------------------------------------------------
@@ -363,7 +388,9 @@ def list_units(engine: Engine, ws: Workspace, run_id: int, *, status: str | None
               "status": r["status"], "found": r["found"], "new": r["new"],
               "merged": r["merged"], "seconds": r["seconds"],
               "expected_seconds": r["expected_seconds"], "priority": r["priority"],
-              "skip_reason": r["skip_reason"] or "", "error": r["error"] or "",
+              "skip_reason": r["skip_reason"] or "",
+              "skip_class": skip_class(r["skip_reason"]) if r["status"] == "skipped" else None,
+              "error": r["error"] or "",
               "started_at": aware(r["started_at"]), "finished_at": aware(r["finished_at"])}
              for r in rows]
     return Page(items, total, limit, offset)

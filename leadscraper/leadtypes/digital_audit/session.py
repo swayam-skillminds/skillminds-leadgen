@@ -216,6 +216,9 @@ class DigitalAuditSession(LeadTypeSession):
             return
         events = getattr(self.context, "events", None)
         total, done = len(todo), [0]
+        from ...engine import events as ev
+
+        ev.post_progress(events, KEY, 0, total, step="site audits")
 
         def one(item: tuple[int, Lead]) -> None:
             if control is not None and control.stop_requested:
@@ -237,6 +240,7 @@ class DigitalAuditSession(LeadTypeSession):
 
                 events.publish(ev.Activity(phase="post", lead_type=KEY,
                                            text=f"digital_audit: audited {count}/{total}"))
+                ev.post_progress(events, KEY, count, total, step="site audits")
 
         with ThreadPoolExecutor(max_workers=self.section.workers,
                                 thread_name_prefix="audit") as pool:

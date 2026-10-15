@@ -49,7 +49,7 @@ from .costs import CostModel, UnitStatsReader, prior_cost
 from .estimator import LiveEta, describe_estimate, estimate
 from .keepawake import KEEP_AWAKE, KeepAwake, SleepWatch
 from .parallel import run_across_hosts
-from .scheduler import Planned, Scheduler
+from .scheduler import Planned, Scheduler, skip_class
 
 log = logging.getLogger(__name__)
 
@@ -288,6 +288,10 @@ class _Run:
         self._cut_keys: set[str] = set()
         #: Lead types whose post-discovery a stop or the deadline left out: (key, reason).
         self.post_skipped: list[tuple[str, str]] = []
+        #: The latest ``post_progress`` per lead type (UI-0): the run stat.
+        self.post_state: dict[str, dict[str, Any]] = {}
+        #: The run row being resumed (its earlier attempts' stats are summed in).
+        self.resumed: dict[str, Any] | None = None
 
     # --- setup ------------------------------------------------------------------------
 
@@ -335,6 +339,7 @@ class _Run:
         if not request.dry_run:
             if request.run_id is not None:
                 row = self._claim(engine, request.run_id, executor)
+                self.resumed = row
                 run_id = int(row["id"])
                 used_seconds = float(row.get("active_seconds") or 0.0)
                 update_run(engine, run_id, finished_at=None,
@@ -361,6 +366,7 @@ class _Run:
             bus.subscribe(self.event_writer)
         for sink in request.sinks:
             bus.subscribe(sink)
+        bus.subscribe(self._track_post)
         self.bus = bus
 
         def failure_sink(entry: dict) -> None:
@@ -414,12 +420,18 @@ class _Run:
             order = str(config.get("runtime.order") or ("priority" if budget else "plan"))
             self.costs = CostModel(UnitStatsReader(engine, workspace_id), self._prior,
                                    self._stats_key)
+            done_new: dict[str, float] = {}
+            for done_row in done_rows:
+                lead_type_key = str(done_row.get("lead_type") or "")
+                done_new[lead_type_key] = done_new.get(lead_type_key, 0.0) \
+                    + float(done_row.get("new") or 0)
             est = estimate(planned, self.costs, self.sessions, workers=workers,
                            budget_seconds=budget, tail_seconds=tail, enrichment_share=share,
                            order=order, done_units=len(done_rows),
                            unavailable=[{"unit": p.key, "lead_type": p.unit.lead_type,
                                          "source": p.unit.source, "reason": reason}
-                                        for p, reason in unavailable])
+                                        for p, reason in unavailable],
+                           unavailable_planned=unavailable, done_new=done_new)
             outcome.estimate = est
 
             if request.dry_run:
@@ -428,7 +440,10 @@ class _Run:
                 return outcome
 
             if row is None or not row.get("estimate"):
-                update_run(engine, run_id, estimate=est)
+                # The per-unit plan stays out of the run row (it can run to thousands of
+                # entries); the checkpoint (``work_units``) holds the same per unit.
+                update_run(engine, run_id,
+                           estimate={k: v for k, v in est.items() if k != "units"})
             if request.install_signals:
                 self._install_signals()
             if keep_awake.enabled and config.get("runtime.keep_awake", True) is not False:
@@ -480,16 +495,23 @@ class _Run:
                         log.warning("%s: post-discovery not run (%s)", key, reason)
                         bus.publish(ev.Activity(phase="post", lead_type=key,
                                                 text=f"{key}: post-discovery not run ({reason})"))
+                        ev.post_progress(bus, key, 0, None, status="skipped", step=reason)
                         continue
                     store.lead_type = key
                     bus.publish(ev.Activity(phase="post", text=f"{key}: enrichment and AI passes",
                                             lead_type=key))
+                    ev.post_progress(bus, key, 0, None, status="running")
+                    post_status = "done"
                     try:
                         session.post_discovery(control)
                     except Exception as exc:
                         log.exception("lead type %s failed after discovery", key)
                         failure_sink({"source": key, "reason": "post_discovery_failed",
                                       "detail": repr(exc)})
+                        post_status = "failed"
+                    last = self.post_state.get(key) or {}
+                    ev.post_progress(bus, key, int(last.get("done") or 0), last.get("total"),
+                                     status=post_status, step=str(last.get("step") or ""))
                     self._publish_ai_spend(session)
         except KeyboardInterrupt:
             # The second Ctrl-C: stop now. The units in flight stay "running"
@@ -524,6 +546,12 @@ class _Run:
                 store.close()
         outcome.status, outcome.error = status, error
         return outcome
+
+    def _track_post(self, event) -> None:
+        if getattr(event, "type", "") == "post_progress":
+            self.post_state[event.lead_type] = {"lead_type": event.lead_type,
+                                                "done": event.done, "total": event.total,
+                                                "status": event.status, "step": event.step}
 
     def _post_order(self) -> list[tuple[str, Any]]:
         """Sessions in post-discovery order: lead types that assess other lead types'
@@ -820,7 +848,8 @@ class _Run:
         if run_id is not None:
             mark_unit(self.engine, run_id, planned.key, status="skipped", skip_reason=reason)
         self.bus.publish(ev.UnitSkipped(unit=planned.key, lead_type=planned.unit.lead_type,
-                                        source=planned.unit.source, reason=reason))
+                                        source=planned.unit.source, reason=reason,
+                                        skip_class=skip_class(reason)))
 
     def _progress(self) -> None:
         control = self.control
@@ -893,6 +922,14 @@ class _Run:
             for key, reason in self.post_skipped:
                 if key in stats:
                     stats[key]["post_discovery"] = f"not run: {reason}"
+            # A resumed run's lead-type counts cover every attempt, not the last one
+            # (live check 3, 7): each attempt's session starts from zero.
+            previous = (self.resumed or {}).get("stats") or {}
+            for key in list(stats):
+                if isinstance(previous.get(key), dict):
+                    stats[key] = accumulate_stats(previous[key], stats[key])
+            if self.post_state:
+                summary["post_progress"] = list(self.post_state.values())
             stats["engine"] = summary
             written = finish_run(self.engine, run_id, status=status, error=error, stats=stats,
                                  worker_id=self.executor,
@@ -1026,6 +1063,33 @@ class _Run:
         print("Estimate (no requests made):")
         print(describe_estimate(est))
         print()
+
+
+#: Lead-type stats that describe the plan, not work done: an attempt's value replaces
+#: the earlier ones instead of adding to them.
+NOT_SUMMED = frozenset({"units_planned", "failed", "error", "post_discovery"})
+
+
+def accumulate_stats(previous: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
+    """One lead type's stats over two attempts of a run: numbers add up (nested dicts
+    too), everything else is the latest attempt's. A count only an earlier attempt
+    reported is kept."""
+    out = dict(current)
+    for key, before in previous.items():
+        if key in NOT_SUMMED:
+            continue
+        now = current.get(key)
+        if isinstance(before, dict) and isinstance(now, dict):
+            out[key] = accumulate_stats(before, now)
+        elif _number_like(before) and _number_like(now):
+            out[key] = before + now
+        elif key not in current:
+            out[key] = before
+    return out
+
+
+def _number_like(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def execute(request: RunRequest) -> RunOutcome:

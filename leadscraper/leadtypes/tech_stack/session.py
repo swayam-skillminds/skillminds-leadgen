@@ -339,6 +339,9 @@ class TechStackSession(LeadTypeSession):
             return
         events = getattr(self.context, "events", None)
         total, done = len(todo), [0]
+        from ...engine import events as ev
+
+        ev.post_progress(events, KEY, 0, total, step="technology checks")
 
         def one(item: tuple[int, Lead]) -> None:
             if control is not None and control.stop_requested:
@@ -360,6 +363,7 @@ class TechStackSession(LeadTypeSession):
 
                 events.publish(ev.Activity(phase="post", lead_type=KEY,
                                            text=f"tech_stack: checked {count}/{total} sites"))
+                ev.post_progress(events, KEY, count, total, step="technology checks")
 
         with ThreadPoolExecutor(max_workers=self.section.workers,
                                 thread_name_prefix="techstack") as pool:

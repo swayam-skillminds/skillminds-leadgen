@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 from .costs import CostModel, UnitCost
-from .scheduler import SKIP_BUDGET, Planned
+from .scheduler import SKIP_BUDGET, Planned, _promised, skip_class
 
 #: z for the 90th percentile of a normal distribution.
 Z90 = 1.2816
@@ -50,7 +50,14 @@ def order_units(planned: list[Planned], costs: CostModel, order: str) -> list[Pl
 
 def simulate(planned: list[Planned], costs: CostModel, *, workers: int,
              window: float | None) -> _Sim:
-    """Discrete-event replay of the dispatcher with expected durations."""
+    """Discrete-event replay of the dispatcher with expected durations.
+
+    It keeps the scheduler's rules (``scheduler.Scheduler.next_ready``): one unit per
+    host at a time; a unit starts only once every unit of a lower **stage** has
+    finished (M7); and under a budget, a unit leaves the time promised to queued
+    later-stage units that outrank it (``scheduler._promised``), as the live
+    scheduler does.
+    """
     pending = list(planned)
     running: list[tuple[float, Planned]] = []
     fit: list[Planned] = []
@@ -60,15 +67,21 @@ def simulate(planned: list[Planned], costs: CostModel, *, workers: int,
     while pending or running:
         while len(running) < workers and pending:
             busy = frozenset().union(*(p.hosts for _, p in running)) if running else frozenset()
-            choice = next((p for p in pending if not (p.hosts & busy)), None)
+            current = min([p.stage for p in pending] + [p.stage for _, p in running])
+            choice = next((p for p in pending
+                           if p.stage <= current and not (p.hosts & busy)), None)
             if choice is None:
                 break
             pending.remove(choice)
-            seconds = costs.cost(choice.unit).seconds
-            if window is not None and now + seconds > window:
-                skipped.append(choice)      # never start what can't finish
-                continue
-            running.append((now + seconds, choice))
+            cost = costs.cost(choice.unit)
+            if window is not None:
+                later = [(p.stage, costs.cost(p.unit).priority, costs.cost(p.unit).seconds)
+                         for p in pending if p.stage > 0]
+                promised = _promised(later, choice.stage, cost.priority)
+                if now + cost.seconds > window - promised:
+                    skipped.append(choice)      # never start what can't finish
+                    continue
+            running.append((now + cost.seconds, choice))
             fit.append(choice)
         if not running:
             break
@@ -101,9 +114,15 @@ def _new(units: Iterable[Planned], costs: CostModel) -> float:
     return sum(costs.cost(p.unit).new for p in units)
 
 
-def _post(sessions: dict[str, Any], units: list[Planned], costs: CostModel) -> tuple[float, float]:
+def _post(sessions: dict[str, Any], units: list[Planned], costs: CostModel,
+          done_new: dict[str, float] | None = None) -> tuple[float, float]:
+    """(mean, sd) seconds of post-discovery work for what these units are expected to
+    find, plus what finished units already found (``done_new``: a resumed run's
+    post-discovery covers its earlier attempts' organisations too)."""
     mean = var = 0.0
     by_session: dict[str, float] = defaultdict(float)
+    for key, new in (done_new or {}).items():
+        by_session[key] += float(new or 0)
     for planned in units:
         by_session[planned.session.lead_type] += costs.cost(planned.unit).new
     everyone = sum(by_session.values())
@@ -125,11 +144,21 @@ def estimate(planned: list[Planned], costs: CostModel, sessions: dict[str, Any],
              workers: int = 1, budget_seconds: float | None = None, tail_seconds: float = 90.0,
              enrichment_share: float = 0.3, order: str | None = None,
              done_units: int = 0,
-             unavailable: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+             unavailable: list[dict[str, Any]] | None = None,
+             unavailable_planned: list[tuple[Planned, str]] | None = None,
+             done_new: dict[str, float] | None = None) -> dict[str, Any]:
     """The pre-run answer: units, p50/p90, what fits the budget, AI cost.
 
     ``unavailable``: units that won't run at all ({unit, lead_type, source, reason}: a
-    source whose API key isn't configured); listed, never simulated."""
+    source whose API key isn't configured); listed, never simulated
+    (``unavailable_planned``: the same units with their plan, for ``units``).
+    ``done_new``: new organisations already found per lead type (a resume), which
+    post-discovery still has to work through.
+
+    ``units`` (UI-0) is the per-unit plan, in plan order: each unit's key, lead type,
+    source, axis values (area, category), scope, stage, expected seconds and new
+    organisations, and whether it ``fits`` the budget -- or why not
+    (``skipped_reason`` / ``skip_class``, ``unavailable``)."""
     order = order or ("priority" if budget_seconds else "plan")
     ordered = order_units(planned, costs, order)
 
@@ -150,7 +179,7 @@ def estimate(planned: list[Planned], costs: CostModel, sessions: dict[str, Any],
 
     full = simulate(ordered, costs, workers=workers, window=None)
     disc_p50, disc_p90 = _range(full.makespan, full.fit, costs)
-    post_mean, post_sd = _post(sessions, full.fit, costs)
+    post_mean, post_sd = _post(sessions, full.fit, costs, done_new)
     expected_new = _new(full.fit, costs)
     result: dict[str, Any] = {
         "units_total": len(planned) + done_units,
@@ -178,7 +207,7 @@ def estimate(planned: list[Planned], costs: CostModel, sessions: dict[str, Any],
         sim = simulate(ordered, costs, workers=workers, window=window)
         fit_p50, fit_p90 = _range(sim.makespan, sim.fit, costs)
         fit_new = _new(sim.fit, costs)
-        post_fit, post_fit_sd = _post(sessions, sim.fit, costs)
+        post_fit, post_fit_sd = _post(sessions, sim.fit, costs, done_new)
         post_room = max(0.0, budget_seconds - tail_seconds - fit_p50)
         by_source: dict[str, int] = defaultdict(int)
         for p in sim.skipped:
@@ -204,7 +233,28 @@ def estimate(planned: list[Planned], costs: CostModel, sessions: dict[str, Any],
                                      + FINALISE_SECONDS), 1),
             "ai": _ai(sessions, fit_new),
         }
+    skipped_keys = {p.key for p in sim.skipped} if budget_seconds else set()
+    position = {p.key: n for n, p in enumerate(ordered)}
+    rows = [_unit_row(p, costs, order=position.get(p.key), skipped=p.key in skipped_keys)
+            for p in sorted(planned, key=lambda p: p.index)]
+    rows += [_unit_row(p, costs, unavailable=reason)
+             for p, reason in sorted(unavailable_planned or [], key=lambda item: item[0].index)]
+    result["units"] = rows
     return result
+
+
+def _unit_row(planned: Planned, costs: CostModel, *, order: int | None = None,
+              skipped: bool = False, unavailable: str | None = None) -> dict[str, Any]:
+    unit = planned.unit
+    cost = costs.cost(unit)
+    reason = unavailable or (SKIP_BUDGET if skipped else None)
+    return {"key": planned.key, "lead_type": unit.lead_type, "source": unit.source,
+            "area": unit.area, "category": unit.category, "scope": unit.scope,
+            "stage": planned.stage, "order": order,
+            "expected_seconds": round(cost.seconds, 1), "expected_new": round(cost.new, 2),
+            "basis": cost.basis, "fits": not (skipped or unavailable),
+            "skipped_reason": reason, "skip_class": skip_class(reason),
+            "unavailable": unavailable}
 
 
 def _ai(sessions: dict[str, Any], expected_new: float) -> dict[str, Any] | None:
