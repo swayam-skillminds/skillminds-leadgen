@@ -27,9 +27,8 @@ RUN pip install --upgrade pip \
  && python -m playwright install --with-deps chromium \
  && rm -rf /var/lib/apt/lists/*
 
-# The application: an editable install, so presets/ resolve next to the package.
+# The application (an editable install; the presets and the built web UI are package data).
 COPY leadscraper ./leadscraper
-COPY presets ./presets
 COPY run.py ./
 
 RUN useradd --create-home --uid 1000 leads \

@@ -4,6 +4,8 @@
 #                 fixture server (Playwright browsers installed, so it must not skip)
 #   bundle-*      a bundle made on each OS is imported on every OS
 #   docker        `docker compose up` builds, starts API + worker, and passes /health
+#   wheel         a plain (non-editable) install from a built wheel has the presets
+#                 (audit M5) and serves the API, run from outside the checkout
 name: ci
 
 on:
@@ -52,6 +54,37 @@ jobs:
         run: python -m playwright install chromium
       - name: Tests (offline; live deselected, Postgres skipped)
         run: python -m pytest tests -q
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build a wheel and install it (not editable) in a clean venv
+        run: |
+          python -m pip install build
+          python -m build --wheel --outdir dist
+          python -m venv /tmp/wheel-venv
+          /tmp/wheel-venv/bin/pip install dist/*.whl httpx
+      - name: Presets and the API from the installed package, outside the checkout
+        working-directory: /tmp
+        env:
+          LEADSCRAPER_DATA_DIR: /tmp/wheel-data
+        run: |
+          /tmp/wheel-venv/bin/python -m leadscraper presets | tee presets.txt
+          grep -q "presets/nashik-venues.yaml" presets.txt
+          grep -q "presets/mumbai-event-vendors.yaml" presets.txt
+          /tmp/wheel-venv/bin/python -m leadscraper config validate presets/nashik-venues.yaml
+          /tmp/wheel-venv/bin/python - <<'PY'
+          from fastapi.testclient import TestClient
+          from leadscraper.api import create_app
+          with TestClient(create_app()) as client:
+              files = {p["file"] for p in client.get("/api/v1/presets").json()}
+              assert {"nashik-venues.yaml", "mumbai-event-vendors.yaml"} <= files, files
+              assert client.get("/api/v1/health").status_code == 200
+          PY
 
   bundle-make:
     strategy:

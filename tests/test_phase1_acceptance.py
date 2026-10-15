@@ -406,8 +406,8 @@ def test_plan_lists_the_units_the_pipeline_executes_in_order(tmp_path, monkeypat
 
 
 def test_legacy_presets_plan_their_whole_run():
-    mumbai = Config.load(__import__("leadscraper.paths", fromlist=["x"]).PROJECT_ROOT
-                         / "presets" / "mumbai-event-vendors.yaml")
+    mumbai = Config.load(__import__("leadscraper.paths", fromlist=["x"]).PRESETS_DIR
+                         / "mumbai-event-vendors.yaml")
     units = LOCAL_BUSINESS.plan(mumbai)
     # 9 localities x 8 categories, every enabled India + events + social source.
     assert {u.source for u in units} == {"google_maps", "google_search", "wedmegood",

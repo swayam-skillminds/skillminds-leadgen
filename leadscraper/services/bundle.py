@@ -144,9 +144,9 @@ def _dump(data: Any) -> bytes:
 
 def preset_dirs() -> list[Path]:
     """Shipped presets, then the user's own (``<data_dir>/presets``)."""
-    from ..paths import PROJECT_ROOT, data_dir
+    from ..paths import PRESETS_DIR, data_dir
 
-    return [PROJECT_ROOT / "presets", data_dir() / "presets"]
+    return [PRESETS_DIR, data_dir() / "presets"]
 
 
 # --- export -----------------------------------------------------------------------------------

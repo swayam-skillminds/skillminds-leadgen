@@ -39,6 +39,7 @@ from leadscraper.db.models import (AIUsage, Contact, OrgAttribute, Person, Run, 
                                    WorkUnitRow)
 from leadscraper.db.runs import finish_run, record_failure, start_run
 from leadscraper.leadtypes.base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec
+from leadscraper.paths import PRESETS_DIR
 from leadscraper.sources.registers.sic import division
 
 UTC = timezone.utc
@@ -172,7 +173,7 @@ def _doc(name: str, country: str, places: list[str], lead_types: dict[str, Any],
 
 def venues_document() -> dict[str, Any]:
     """The Nashik preset's venue settings, as a fixture project (no paths, no Sheet)."""
-    doc = copy.deepcopy(yaml.safe_load((ROOT / "presets" / "nashik-venues.yaml").read_text()))
+    doc = copy.deepcopy(yaml.safe_load((PRESETS_DIR / "nashik-venues.yaml").read_text()))
     doc.update(name="Sample venues", project="Sample venues",
                description="Fixture: fictional venues in the Nashik region.")
     doc.pop("runtime", None)

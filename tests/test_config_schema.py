@@ -12,12 +12,12 @@ from leadscraper.config.importer import (
     apply_legacy_defaults, dump_document, import_legacy_file, legacy_to_document,
 )
 from leadscraper.config.schema import RunConfig, run_config_json_schema
-from leadscraper.paths import PROJECT_ROOT
+from leadscraper.paths import PRESETS_DIR, PROJECT_ROOT
 
 BASELINE = PROJECT_ROOT / "tests" / "characterisation" / "baseline_configs"
 PRESETS = {
-    "config.yaml": PROJECT_ROOT / "presets" / "mumbai-event-vendors.yaml",
-    "config.nashik.yaml": PROJECT_ROOT / "presets" / "nashik-venues.yaml",
+    "config.yaml": PRESETS_DIR / "mumbai-event-vendors.yaml",
+    "config.nashik.yaml": PRESETS_DIR / "nashik-venues.yaml",
 }
 
 

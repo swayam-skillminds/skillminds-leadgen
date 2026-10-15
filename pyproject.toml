@@ -71,6 +71,8 @@ version = { attr = "leadscraper.__version__" }
 include = ["leadscraper*"]
 
 [tool.setuptools.package-data]
+# presets: the shipped run configs (audit M5); webui: the built web UI, served at / (UI-0/UI-1).
+"leadscraper" = ["presets/*.yaml", "webui/*", "webui/**/*"]
 "leadscraper.db" = ["alembic.ini", "migrations/*.py", "migrations/versions/*.py"]
 "leadscraper.ai" = ["*.yaml"]
 "leadscraper.sources.web" = ["*.yaml"]

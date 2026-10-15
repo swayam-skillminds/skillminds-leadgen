@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup
@@ -12,6 +11,7 @@ from leadscraper.core.country import UnknownCountry, country, currency_pattern, 
 from leadscraper.core.geo import GeocodeCache, Geocoder
 from leadscraper.core.normalize import extract_phones, name_key, normalize_phone, phone_display
 from leadscraper.packs import all_packs, city_slug, inactive_reason
+from leadscraper.paths import PRESETS_DIR
 from leadscraper.packs.hospitality.venues import VenueSettings, compute_tier, nightly_prices
 from leadscraper.sources.registry import DISCOVERY_SOURCES, ENRICHMENT_SOURCES
 from leadscraper.sources.website import WebsiteEnricher
@@ -225,5 +225,5 @@ def test_resolve_geography_fills_only_what_the_config_left_out(tmp_path):
 
     # The legacy presets state everything: no lookups at all.
     for name in ("mumbai-event-vendors", "nashik-venues"):
-        preset = Config.load(Path(__file__).resolve().parent.parent / "presets" / f"{name}.yaml")
+        preset = Config.load(PRESETS_DIR / f"{name}.yaml")
         assert not needs_geocoding(preset.run_config)

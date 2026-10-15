@@ -110,7 +110,9 @@ class Config:
     @classmethod
     def load(cls, path: str | Path | None = None) -> "Config":
         load_dotenv(PROJECT_ROOT / ".env")
-        config_path = Path(path) if path else DEFAULT_CONFIG_PATH
+        from ..paths import resolve_config_path
+
+        config_path = resolve_config_path(path) if path else DEFAULT_CONFIG_PATH
         if not config_path.exists():
             raise FileNotFoundError(f"Config not found: {config_path}")
         with config_path.open("r", encoding="utf-8") as handle:

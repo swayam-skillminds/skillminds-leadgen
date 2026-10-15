@@ -3,7 +3,9 @@
 Two roots, kept apart on purpose:
 
 * ``PROJECT_ROOT`` -- the source checkout. Legacy config paths ("data/leads.csv")
-  are relative to it, so existing runs keep writing where they always did.
+  are relative to it, so existing runs keep writing where they always did. An
+  installed package without a checkout uses ``data_dir()`` instead.
+* ``PRESETS_DIR`` -- the shipped presets, inside the package (package data).
 * ``data_dir()`` -- per-user application state (the lead database, caches),
   from ``platformdirs`` so it lands in the right place on macOS, Windows and
   Linux. ``LEADSCRAPER_DATA_DIR`` overrides it, e.g. for a server volume.
@@ -14,13 +16,38 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+_PACKAGE = Path(__file__).resolve().parent
+_CHECKOUT = _PACKAGE.parent
+#: The shipped presets: package data, so a plain ``pip install`` has them (audit M5).
+PRESETS_DIR = _PACKAGE / "presets"
 
 APP_NAME = "leadscraper"
 APP_AUTHOR = "Skillminds"
 
 DATA_DIR_ENV = "LEADSCRAPER_DATA_DIR"
 DB_URL_ENV = "LEADSCRAPER_DB_URL"
+
+
+def _project_root() -> Path:
+    """The source checkout; an installed package (no checkout around it) uses the data
+    folder instead, so a legacy relative path never lands inside site-packages."""
+    if (_CHECKOUT / "pyproject.toml").is_file():
+        return _CHECKOUT
+    return data_dir()
+
+
+def resolve_config_path(path: str | Path) -> Path:
+    """A config path as given, or -- for ``presets/<name>.yaml`` that doesn't exist where
+    it is run from (an installed package, or another directory) -- the shipped preset."""
+    given = Path(path)
+    if given.exists() or given.is_absolute():
+        return given
+    parts = given.parts
+    if len(parts) >= 2 and parts[0] == "presets":
+        shipped = PRESETS_DIR.joinpath(*parts[1:])
+        if shipped.exists():
+            return shipped
+    return given
 
 
 def data_dir() -> Path:
@@ -33,6 +60,9 @@ def data_dir() -> Path:
         path = Path(user_data_dir(APP_NAME, APP_AUTHOR))
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+PROJECT_ROOT = _project_root()
 
 
 def cache_dir() -> Path:

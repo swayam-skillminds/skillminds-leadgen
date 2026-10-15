@@ -28,13 +28,13 @@ schema's error list).
 from __future__ import annotations
 
 import os
-
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from sqlalchemy.engine import Engine
 
 from .. import __version__
@@ -122,13 +122,59 @@ def create_app(engine: Engine | None = None, *, db_url: str | None = None) -> Fa
     for module in (system, projects, configs, runs, operations, ai, workspace):
         app.include_router(module.router, prefix=PREFIX, responses=ERRORS)
 
-    @app.get("/", include_in_schema=False)
-    def root() -> RedirectResponse:
-        return RedirectResponse(f"{PREFIX}/docs")
-
     @app.get("/health", include_in_schema=False)
     def health_alias(request: Request):
         """For container health checks that cannot follow the prefix."""
         return system.get_health(request.app.state.engine)
 
+    _serve_web_ui(app, web_dir())
     return app
+
+
+WEB_DIR_ENV = "LEADSCRAPER_WEB_DIR"
+#: The built web UI inside the package (UI-1 builds it there; package data).
+PACKAGED_WEB_DIR = Path(__file__).resolve().parent.parent / "webui"
+
+
+def web_dir() -> Path | None:
+    """Where the built web UI is (``LEADSCRAPER_WEB_DIR``, else the package's ``webui``),
+    or None when it has not been built: then ``/`` leads to the API docs."""
+    override = os.environ.get(WEB_DIR_ENV)
+    path = Path(override).expanduser() if override else PACKAGED_WEB_DIR
+    return path.resolve() if (path / "index.html").is_file() else None
+
+
+def _serve_web_ui(app: FastAPI, root: Path | None) -> None:
+    """``GET /`` and every client route serve the single-page app (UI-0).
+
+    A file that exists under the build is served as it is (``assets/`` are
+    content-hashed: cached for a year); any other path without a file extension
+    is a client route and gets ``index.html``, so a deep link (``/runs/42``)
+    opens the app there. ``/api/...``, ``/health`` and ``/api/v1/docs`` keep
+    their own routes; an unknown ``/api/...`` path stays a JSON 404.
+    """
+    if root is None:
+        @app.get("/", include_in_schema=False)
+        def root_redirect() -> RedirectResponse:
+            return RedirectResponse(f"{PREFIX}/docs")
+        return
+
+    index = root / "index.html"
+    no_cache = {"Cache-Control": "no-cache"}
+
+    @app.get("/", include_in_schema=False)
+    def spa_index() -> FileResponse:
+        return FileResponse(index, headers=no_cache)
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path == "api" or path.startswith("api/"):
+            return JSONResponse(status_code=404, content={"detail": "Not Found", "errors": []})
+        target = (root / path).resolve()
+        if target.is_relative_to(root) and target.is_file():
+            cache = ({"Cache-Control": "public, max-age=31536000, immutable"}
+                     if path.startswith("assets/") else no_cache)
+            return FileResponse(target, headers=cache)
+        if "." in path.rsplit("/", 1)[-1]:
+            return JSONResponse(status_code=404, content={"detail": "Not Found", "errors": []})
+        return FileResponse(index, headers=no_cache)

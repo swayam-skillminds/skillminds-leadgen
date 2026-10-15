@@ -34,9 +34,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from ..paths import PROJECT_ROOT, data_dir, default_db_url
+from ..paths import PRESETS_DIR, data_dir, default_db_url
 
-PRESETS_DIR = PROJECT_ROOT / "presets"
 
 
 def _cmd_run(argv: list[str]) -> int:
@@ -142,7 +141,7 @@ def _cmd_presets(args: argparse.Namespace) -> int:
     for path in sorted(PRESETS_DIR.glob("*.yaml")):
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         geo = data.get("geography", {})
-        print(f"{path.relative_to(PROJECT_ROOT)}: {data.get('name')} -- project "
+        print(f"presets/{path.name}: {data.get('name')} -- project "
               f"'{data.get('project')}', {geo.get('country')} {', '.join(geo.get('places', []))}")
     return 0
 

@@ -12,7 +12,7 @@ from leadscraper.cli import main
 from leadscraper.cli import run_cmd
 from leadscraper.core.lead import Lead
 from leadscraper.db.legacy_import import LEGACY_SCHEMA
-from leadscraper.paths import PROJECT_ROOT
+from leadscraper.paths import PRESETS_DIR, PROJECT_ROOT
 
 
 def legacy_setup(tmp_path: Path) -> Path:
@@ -47,13 +47,13 @@ def test_config_schema_and_validate(tmp_path, capsys):
     out = tmp_path / "schema.json"
     assert main(["config", "schema", "-o", str(out)]) == 0
     assert json.loads(out.read_text())["title"] == "Run config"
-    assert main(["config", "validate", str(PROJECT_ROOT / "presets" / "nashik-venues.yaml")]) == 0
+    assert main(["config", "validate", str(PRESETS_DIR / "nashik-venues.yaml")]) == 0
     printed = capsys.readouterr().out
     assert "valid run config 'Nashik venues'" in printed
     # Phase 4 acts on every setting the preset uses (the workbook among them).
     assert "not applied yet" not in printed
     loud = tmp_path / "loud.yaml"
-    loud.write_text((PROJECT_ROOT / "presets" / "nashik-venues.yaml").read_text()
+    loud.write_text((PRESETS_DIR / "nashik-venues.yaml").read_text()
                     + "icp: {industries: [hospitality]}\n")
     assert main(["config", "validate", str(loud)]) == 0
     assert "not applied yet: icp" in capsys.readouterr().out
@@ -63,7 +63,7 @@ def test_config_import_legacy_writes_the_preset(tmp_path):
     out = tmp_path / "mumbai.yaml"
     assert main(["config", "import-legacy", str(PROJECT_ROOT / "config.yaml"), "-o", str(out)]) == 0
     assert yaml.safe_load(out.read_text()) == yaml.safe_load(
-        (PROJECT_ROOT / "presets" / "mumbai-event-vendors.yaml").read_text())
+        (PRESETS_DIR / "mumbai-event-vendors.yaml").read_text())
 
 
 def test_unmigrated_legacy_store_blocks_a_run_with_instructions(tmp_path, capsys):
@@ -106,7 +106,7 @@ def test_phase3_cli_configs_exports_diff_bundles_status(tmp_path, capsys, monkey
     from leadscraper.db.store import LeadStore
     from leadscraper.paths import default_db_url
 
-    preset = PROJECT_ROOT / "presets" / "nashik-venues.yaml"
+    preset = PRESETS_DIR / "nashik-venues.yaml"
     assert main(["config", "save", str(preset)]) == 0
     assert "saved config 1: Nashik venues v1" in capsys.readouterr().out
     assert main(["config", "save", str(preset)]) == 0             # unchanged: still v1

@@ -775,3 +775,66 @@ def test_webhook_urls_are_masked_everywhere_the_api_shows_them(client, engine):
     for text in (shown, listed):
         assert "SECRETPATH" not in text and "T000" not in text
     assert "/***" in client.get(f"{PREFIX}/notifications/{target['id']}").json()["last_error"]
+
+
+# --- 9. Serving ----------------------------------------------------------------------------------
+
+def test_the_built_web_ui_is_served_at_the_root_with_client_routes(engine, tmp_path,
+                                                                   monkeypatch):
+    build = tmp_path / "webui"
+    (build / "assets").mkdir(parents=True)
+    (build / "index.html").write_text("<!doctype html><title>Fieldbook</title>")
+    (build / "assets" / "app-1a2b.js").write_text("console.log(1)")
+    (build / "favicon.svg").write_text("<svg/>")
+    (tmp_path / "secret.txt").write_text("outside the build")
+    monkeypatch.setenv("LEADSCRAPER_WEB_DIR", str(build))
+    with TestClient(create_app(engine)) as client:
+        root = client.get("/")
+        assert root.status_code == 200 and "Fieldbook" in root.text
+        assert root.headers["cache-control"] == "no-cache"
+        deep = client.get("/runs/42/units")                 # a client route
+        assert deep.status_code == 200 and "Fieldbook" in deep.text
+        asset = client.get("/assets/app-1a2b.js")
+        assert asset.text == "console.log(1)" and "immutable" in asset.headers["cache-control"]
+        assert client.get("/favicon.svg").text == "<svg/>"
+        assert client.get("/missing.png").status_code == 404
+        assert client.get("/../secret.txt").status_code == 404
+        assert client.get("/assets/../../secret.txt").status_code in (404, 200)
+        assert "outside the build" not in client.get("/assets/../../secret.txt").text
+        # The API, its docs and the health alias keep their own routes.
+        assert client.get(f"{PREFIX}/docs").status_code == 200
+        assert client.get(f"{PREFIX}/health").json()["status"] in ("ok", "degraded")
+        assert client.get("/health").status_code in (200, 503)
+        missing = client.get(f"{PREFIX}/no-such-route")
+        assert missing.status_code == 404 and missing.headers["content-type"].startswith(
+            "application/json")
+
+
+def test_without_a_built_ui_the_root_leads_to_the_api_docs(engine, monkeypatch, tmp_path):
+    monkeypatch.setenv("LEADSCRAPER_WEB_DIR", str(tmp_path / "not-built"))
+    with TestClient(create_app(engine)) as client:
+        response = client.get("/", follow_redirects=False)
+        assert response.status_code == 307
+        assert response.headers["location"] == f"{PREFIX}/docs"
+
+
+def test_presets_ship_as_package_data(client, monkeypatch, tmp_path):
+    """M5: the presets live in the package, so a plain pip install has them."""
+    import tomllib
+
+    import leadscraper
+    from leadscraper import paths
+    from leadscraper.config import Config
+
+    assert paths.PRESETS_DIR.parent == Path(leadscraper.__file__).resolve().parent
+    shipped = sorted(p.name for p in paths.PRESETS_DIR.glob("*.yaml"))
+    assert shipped == ["mumbai-event-vendors.yaml", "nashik-venues.yaml"]
+    pyproject = tomllib.loads((Path(__file__).resolve().parent.parent / "pyproject.toml")
+                              .read_text())
+    assert "presets/*.yaml" in pyproject["tool"]["setuptools"]["package-data"]["leadscraper"]
+    # GET /presets and the old relative path work from anywhere.
+    monkeypatch.chdir(tmp_path)
+    listed = {p["file"] for p in client.get(f"{PREFIX}/presets").json()
+              if p["source"] == "shipped"}
+    assert listed == set(shipped)
+    assert Config.load("presets/nashik-venues.yaml").get("project") == "Nashik venues"

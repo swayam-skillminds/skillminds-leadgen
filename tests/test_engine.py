@@ -48,10 +48,10 @@ from leadscraper.leadtypes import registry  # noqa: E402
 from leadscraper.leadtypes.base import WorkUnit  # noqa: E402
 from leadscraper.leadtypes.local_business import estimates  # noqa: E402
 from leadscraper.leadtypes.local_business import pipeline as pipeline_mod  # noqa: E402
-from leadscraper.paths import PROJECT_ROOT, default_db_url  # noqa: E402
+from leadscraper.paths import PRESETS_DIR, PROJECT_ROOT, default_db_url  # noqa: E402
 from leadscraper.sources.base import Enricher, Source  # noqa: E402
 
-MUMBAI = PROJECT_ROOT / "presets" / "mumbai-event-vendors.yaml"
+MUMBAI = PRESETS_DIR / "mumbai-event-vendors.yaml"
 
 
 @pytest.fixture
