@@ -7,8 +7,12 @@
 * first **recovers** runs a dead worker left behind -- an active state with a
   stale heartbeat -- and resumes each from its checkpoint (``running``), or
   settles it (``pausing`` -> ``paused``, ``stopping`` -> ``cancelled``);
-* then claims ``queued`` runs, oldest first, one at a time, with an atomic
-  conditional UPDATE (several workers can share one database);
+* then claims ``queued`` runs -- previews first, then oldest first -- one at a
+  time, with an atomic conditional UPDATE (one worker per installation: the
+  rate limiter is per process, ``docs/deploy.md``);
+* lets a preview cut in (UI-0): a run it executes checks on every heartbeat
+  whether a preview is queued, and if so finishes its in-flight units, goes
+  back to the queue with its checkpoint, and resumes right after the preview;
 * holds the keep-awake lock while a run is active (``runner.execute`` does);
 * between runs (Phase 3): queues the runs of due schedules, purges by the
   workspace's retention settings (at most hourly), and executes previews
@@ -44,7 +48,8 @@ from sqlalchemy.engine import Engine
 from ..db.engine import open_database
 from ..db.models import Worker as WorkerRow
 from ..db.runs import (
-    ACTIVE, claim_run, finish_run, get_run, next_queued, orphaned_runs, settle_run, update_run,
+    ACTIVE, claim_run, finish_run, get_run, next_queued, orphaned_runs, preview_waiting,
+    settle_run, update_run,
 )
 from ..paths import default_db_url
 from .control import RunControl
@@ -207,6 +212,10 @@ class Worker:
         options = dict(executor=self.executor, on_control=keep,
                        heartbeat_seconds=self.heartbeat_seconds, keep_awake=self.keep_awake,
                        engine=self.engine)
+        if row.get("kind") == "run":
+            # UI-0: a preview queued meanwhile cuts in at the next unit boundary; this
+            # run goes back to the queue and, previews first, resumes right after.
+            options["should_yield"] = lambda: preview_waiting(self.engine)
         try:
             if row.get("kind") == "preview":
                 status = self._execute_preview(row, options)
@@ -237,7 +246,9 @@ class Worker:
         stats["preview"] = {"area": result.area, "category": result.category,
                             "sources": result.sources, "seconds": result.seconds,
                             "records": result.records, "estimate": result.estimate,
-                            "calibration": result.calibration}
+                            "calibration": result.calibration,
+                            "sample": _json_safe(result.sample),
+                            "lead_types": result.lead_types}
         update_run(self.engine, int(row["id"]), stats=stats)
         return outcome.status
 
@@ -303,6 +314,17 @@ class Worker:
             if self._owns_engine:
                 self.engine.dispose()
         return len(self.runs_executed)
+
+
+def _json_safe(value: Any) -> Any:
+    """Datetimes as ISO strings, so a sample fits the run's JSON stats."""
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, datetime):
+        return value.isoformat()
+    return value
 
 
 def request_worker_stop(engine: Engine, name: str | None = None) -> int:

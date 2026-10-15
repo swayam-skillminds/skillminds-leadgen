@@ -20,7 +20,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable
 
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import and_, case, or_, select, update
 from sqlalchemy.engine import Engine
 
 from .models import FailureRow, Project, Run, WorkUnitRow, Workspace
@@ -158,11 +158,19 @@ def claim_run(engine: Engine, run_id: int, worker_id: str, *,
 
 
 def next_queued(engine: Engine) -> list[int]:
-    """Queued run ids, oldest first."""
+    """Queued run ids: previews first (UI-0: a preview jumps the queue), then oldest first."""
     with engine.connect() as conn:
         rows = conn.execute(select(RUNS.c.id).where(RUNS.c.status == "queued")
-                            .order_by(RUNS.c.created_at, RUNS.c.id)).all()
+                            .order_by(case((RUNS.c.kind == "preview", 0), else_=1),
+                                      RUNS.c.created_at, RUNS.c.id)).all()
     return [int(r[0]) for r in rows]
+
+
+def preview_waiting(engine: Engine) -> bool:
+    """Is a preview queued? (An active run yields to it at its next unit boundary.)"""
+    with engine.connect() as conn:
+        return conn.execute(select(RUNS.c.id).where(
+            RUNS.c.status == "queued", RUNS.c.kind == "preview").limit(1)).first() is not None
 
 
 def orphaned_runs(engine: Engine, *, stale_seconds: float,

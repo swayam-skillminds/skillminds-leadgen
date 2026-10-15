@@ -6,7 +6,9 @@ makes no requests, needs no worker and leaves no project behind. It reads the
 workspace's learned unit costs, so it improves with every run.
 
 ``submit_preview`` queues a ~2-minute sample run (``engine/preview.py``) for
-a worker: the API process never scrapes. Its result -- sample records and the
+a worker: the API process never scrapes. It samples every enabled lead type
+(UI-0), and jumps the queue: a run the worker is executing makes way at its
+next unit boundary and resumes right after. Its result -- sample records and the
 calibrated full-run estimate -- lands on the run (``GET /runs/{id}``,
 ``preview``) when the worker is done.
 """
@@ -45,7 +47,7 @@ def submit_preview(engine: Engine, ws: Workspace, document: dict[str, Any], *,
         plan = plan_preview(original, seconds=float(seconds), area=area, category=category)
     except ValueError as exc:
         raise Invalid(str(exc)) from None
-    if not plan.localities or not plan.categories:
+    if "local_business" in plan.lead_types and (not plan.localities or not plan.categories):
         raise Invalid("nothing to preview: no area/category combination runs in this config")
     request = plan.request()
     run_id = queue_request(engine, ws, request, extra={"preview": {

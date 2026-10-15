@@ -12,6 +12,8 @@ request        set by                 run ends as
 ``cancel``     API/CLI                ``cancelled``
 ``shutdown``   the worker stopping    ``queued`` again (resumed by
                                       the next worker)
+``yield``      a preview was queued   ``queued`` again: the worker runs
+               (UI-0)                 the preview, then resumes this run
 deadline       the time budget        ``completed`` (budget spent;
                                       skipped units reported)
 =============  =====================  ===========================
@@ -31,10 +33,11 @@ from typing import Callable
 
 from .clock import SYSTEM_CLOCK, Clock
 
-STOP_REQUESTS = ("pause", "cancel", "shutdown")
+STOP_REQUESTS = ("pause", "cancel", "shutdown", "yield")
 
 #: Final run status for each stop request.
-STATUS_FOR_REQUEST = {"pause": "paused", "cancel": "cancelled", "shutdown": "queued"}
+STATUS_FOR_REQUEST = {"pause": "paused", "cancel": "cancelled", "shutdown": "queued",
+                      "yield": "queued"}
 
 
 class RunControl:

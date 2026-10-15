@@ -838,3 +838,128 @@ def test_presets_ship_as_package_data(client, monkeypatch, tmp_path):
               if p["source"] == "shipped"}
     assert listed == set(shipped)
     assert Config.load("presets/nashik-venues.yaml").get("project") == "Nashik venues"
+
+
+# --- 3. Queue and preview ------------------------------------------------------------------------
+
+def slow_source(name: str, leads: int, seconds: float, host: str):
+    """A discovery source that takes real time (the heartbeat that notices a waiting
+    preview runs on the wall clock)."""
+    import time as _time
+
+    from leadscraper.core.lead import Lead  # noqa: F401
+    from leadscraper.sources.base import Source
+
+    def discover(self, locality, category):
+        for i in range(leads):
+            _time.sleep(seconds)
+            digits = sum(ord(c) for c in f"{locality.name}{category.name}") * 100 + i
+            yield self.make_lead(business_name=f"{category.name} Hall {locality.name} {i}",
+                                 locality=locality.name, category=category.name,
+                                 phones=[f"+9197{digits % 10**8:08d}"])
+
+    return type(f"Slow_{name}", (Source,), {
+        "name": name, "discover": discover, "rate_keys": lambda self: [host]})
+
+
+def three_areas(name: str) -> dict:
+    document = config_document(name)
+    document["geography"]["areas"] = [{"name": "Baner"}, {"name": "Kothrud"},
+                                      {"name": "Aundh"}]
+    return document
+
+
+def test_previews_jump_the_queue(engine):
+    from leadscraper.db.runs import next_queued, preview_waiting, start_run
+    from leadscraper.services.projects import ensure_project
+    from leadscraper.services.workspace import default_workspace
+
+    ws = default_workspace(engine)
+    project = ensure_project(engine, ws, "Queue")
+    older = start_run(engine, ws.id, project["id"], status="queued")
+    assert not preview_waiting(engine)
+    preview = start_run(engine, ws.id, project["id"], status="queued", kind="preview")
+    newer = start_run(engine, ws.id, project["id"], status="queued")
+    assert next_queued(engine) == [preview, older, newer]
+    assert preview_waiting(engine)
+
+
+def test_a_preview_pauses_the_active_run_and_the_run_resumes_after_it(client, engine,
+                                                                      fixture_sources):
+    import threading
+    import time as _time
+
+    from leadscraper.engine.runner import YIELD_REASON
+
+    fixture_sources({"google_maps": slow_source("google_maps", 4, 0.25, "www.google.com")})
+    run = client.post(f"{PREFIX}/runs", json={"config": three_areas("Busy")}).json()
+    worker = threading.Thread(target=run_worker, args=(engine,))
+    worker.start()
+    deadline = _time.monotonic() + 30
+    while client.get(f"{PREFIX}/runs/{run['id']}").json()["status"] != "running":
+        assert _time.monotonic() < deadline
+        _time.sleep(0.02)
+    preview = client.post(f"{PREFIX}/preview", json={"config": three_areas("Busy"),
+                                                     "seconds": 60})
+    assert preview.status_code == 202, preview.text
+    worker.join(timeout=120)
+    assert not worker.is_alive()
+
+    done = client.get(f"{PREFIX}/runs/{run['id']}").json()
+    sample = client.get(f"{PREFIX}/runs/{preview.json()['id']}").json()
+    assert sample["status"] == "completed" and sample["preview"]["sample"]
+    assert done["status"] == "completed", done["error"]
+    assert done["attempts"] == 2                          # it yielded once, then resumed
+    assert done["organizations"] == {"new": 12}          # nothing lost, nothing twice
+    states = [(e["status"], e.get("reason"))
+              for e in client.get(f"{PREFIX}/runs/{run['id']}/events/history").json()
+              if e["type"] == "run_state"]
+    assert ("queued", YIELD_REASON) in states and states[-1][0] == "completed"
+    # The preview ran while the run was back in the queue: between its two attempts.
+    assert sample["started_at"] < done["finished_at"]
+    assert sample["finished_at"] <= done["finished_at"]
+
+
+def gb_signals_document(name="GB signals"):
+    return {"schema_version": 1, "name": name, "project": name,
+            "geography": {"country": "GB", "places": ["Leeds"], "center": [53.8, -1.55],
+                          "admin_area": "England"},
+            "lead_types": {"local_business": {"enabled": False},
+                           "tenders": {"enabled": True}, "registrations": {"enabled": True},
+                           "digital_audit": {"audit": "targets",
+                                             "targets": [{"website": f"s{i}.example"}
+                                                         for i in range(8)]}},
+            "runtime": {"heartbeat_seconds": 0.05}}
+
+
+def test_a_preview_samples_every_lead_type(client, engine):
+    """M2: no local_business needed; each other lead type gets its first unit, a list its
+    first rows."""
+    from leadscraper.engine.preview import PREVIEW_LIST_ROWS, plan_preview
+    from leadscraper.engine.runner import RunRequest, execute
+    from leadscraper.services.runs import build_request
+
+    config = build_request(gb_signals_document()).config
+    plan = plan_preview(config)
+    assert plan.localities == [] and plan.categories == [] and plan.sources == []
+    assert plan.unit_caps == {"tenders": 1, "registrations": 1, "digital_audit": 1}
+    targets = plan.scratch.run_config.lead_type("digital_audit").targets
+    assert len(targets) == PREVIEW_LIST_ROWS
+    request = plan.request(dry_run=True, print_plan=False, engine=engine)
+    assert isinstance(request, RunRequest) and request.localities is None
+    estimate = execute(request).estimate
+    planned = {}
+    for unit in estimate["units"]:
+        planned[unit["lead_type"]] = planned.get(unit["lead_type"], 0) + 1
+    assert all(count == 1 for count in planned.values()), planned
+    # Through the API: queued (it used to be refused without an area x category).
+    queued = client.post(f"{PREFIX}/preview", json={"config": gb_signals_document()})
+    assert queued.status_code == 202, queued.text
+    assert queued.json()["request"]["unit_caps"] == {"tenders": 1, "registrations": 1,
+                                                     "digital_audit": 1}
+
+
+def test_deploy_docs_recommend_one_worker():
+    text = (Path(__file__).resolve().parent.parent / "docs" / "deploy.md").read_text()
+    assert "one worker" in text.lower()
+    assert "RateLimiter" in text

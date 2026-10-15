@@ -64,6 +64,8 @@ DEFAULT_STALE_SECONDS = 60.0
 DEFAULT_STOP_GRACE_SECONDS = 120.0
 #: A unit cut for overrunning into time promised to other work (``_should_cut``).
 CUT_ERROR = "cut: overran its estimate into time promised to other work"
+#: Why a run went back to the queue for a preview (its ``run_state`` reason).
+YIELD_REASON = "making way for a preview; it resumes from its checkpoint right after"
 #: A cut lands at the unit's next request, so it is made this much early: the
 #: work behind it must still fit once the unit has stopped.
 CUT_HEADROOM_SECONDS = 30.0
@@ -112,6 +114,14 @@ class RunRequest:
     engine: Any = None
     #: Tell the workspace's notification targets how the run ended.
     notify: bool = True
+    # --- UI-0 ---
+    #: Asked on every heartbeat of an ordinary run: True when it should make way (a
+    #: preview is queued). The run ends ``queued`` at its next unit boundary, keeps
+    #: its checkpoint, and is resumed after the preview (``engine/worker.py``).
+    should_yield: Callable[[], bool] | None = None
+    #: The first N units of each named lead type, in plan order (a preview's slice of
+    #: lead types that have no area x category of their own).
+    unit_caps: dict[str, int] | None = None
 
 
 @dataclass
@@ -215,6 +225,7 @@ def request_document(request: RunRequest) -> dict[str, Any]:
             "lead_types": request.lead_types, "depth": request.depth,
             "time_budget_minutes": request.time_budget_minutes,
             "force_enrich": request.force_enrich, "discovery_workers": request.discovery_workers,
+            "unit_caps": dict(request.unit_caps) if request.unit_caps else None,
             "config_path": str(config_path) if config_path else None}
 
 
@@ -237,6 +248,7 @@ def request_from_row(row: dict[str, Any], *, geocode: bool = False,
                   time_budget_minutes=stored.get("time_budget_minutes"),
                   force_enrich=bool(stored.get("force_enrich")),
                   discovery_workers=stored.get("discovery_workers"),
+                  unit_caps=stored.get("unit_caps") or None,
                   run_id=int(row["id"]), kind=row.get("kind") or "run", install_signals=False)
     values.update(overrides)
     return RunRequest(**values)
@@ -611,6 +623,16 @@ class _Run:
                 planned.append(Planned(unit=unit, session=session, index=index, hosts=hosts,
                                        stage=int(getattr(session, "discovery_stage", 0) or 0)))
                 index += 1
+        caps = self.request.unit_caps or {}
+        if caps:
+            counts: dict[str, int] = {}
+            kept = []
+            for p in planned:
+                key = p.unit.lead_type
+                if key not in caps or counts.get(key, 0) < int(caps[key]):
+                    counts[key] = counts.get(key, 0) + 1
+                    kept.append(p)
+            planned = kept
         self.by_key = {p.key: p for p in planned}
         if run_id is None:
             return planned, []
@@ -943,8 +965,11 @@ class _Run:
                             run_id, "cancel", written)
                 status = written
                 summary["status"] = status
+            reason = error[:200]
+            if control is not None and control.requested == "yield" and status == "queued":
+                reason = YIELD_REASON
             self.bus.publish(ev.RunFinished(status=status, summary=summary, error=error[:500]))
-            self.bus.publish(ev.RunState(status=status, reason=error[:200]))
+            self.bus.publish(ev.RunState(status=status, reason=reason))
         return status, error
 
     def _summary(self, status: str) -> dict[str, Any]:
@@ -998,12 +1023,26 @@ class _Run:
                 elif status == "stopping":
                     if self.control.request("cancel"):
                         log.warning("cancel requested: finishing in-flight work, then flushing")
+                elif self._should_yield():
+                    if self.control.request("yield"):
+                        log.warning("a preview is waiting: finishing in-flight work, then "
+                                    "making way for it (this run resumes after it)")
                 slept = watch.tick()
                 if slept:
                     self._woke(*slept)
 
         self._hb_thread = threading.Thread(target=beat, name=f"heartbeat-{run_id}", daemon=True)
         self._hb_thread.start()
+
+    def _should_yield(self) -> bool:
+        probe = self.request.should_yield
+        if probe is None or self.request.kind != "run":
+            return False
+        try:
+            return bool(probe())
+        except Exception as exc:          # a failed check never stops a run
+            log.debug("yield check failed (ignored): %s", exc)
+            return False
 
     def _woke(self, gap: float, counted: float) -> None:
         """The machine slept: don't bill the gap; renew browsers and connections."""
@@ -1103,7 +1142,9 @@ def execute(request: RunRequest) -> RunOutcome:
     run = _Run(request)
     outcome = run.execute()
     if (not request.dry_run and outcome.run_id is not None and request.kind == "run"
-            and outcome.status != "lost"):
+            and outcome.status not in ("lost", "queued")):
+        # A run back in the queue (a worker stopping, a preview cutting in) has not
+        # ended: its files are written when it does.
         try:
             from ..services.exports import write_run_outputs
 
