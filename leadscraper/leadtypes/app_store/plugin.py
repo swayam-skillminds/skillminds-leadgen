@@ -18,7 +18,7 @@ from typing import Any
 
 from ...core.scoring import ScoreParts
 from ...sources.apps.base import STORE_TITLES
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section
 from .config import AppStoreConfig
 from .session import ITUNES, LISTED, SITE_APPS, SPEC_OF, SPECS, plan_units
@@ -70,6 +70,8 @@ def _app(signal: dict[str, Any]) -> tuple[str, str]:
 class AppStoreLeadType(LeadType):
     key = "app_store"
     title = "App store"
+    grid = GridAxes(columns=GridAxis("Keywords", ("category", "source")), switcher="source",
+                    post_band="App owners' sites")
     description = ("Apps with poor ratings, long-stale updates or reviewers complaining of "
                    "crashes, login, speed or payments: Apple's App Store (iTunes Search API) "
                    "and Google Play's listing pages, resolved to the developer.")

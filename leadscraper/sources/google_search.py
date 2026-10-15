@@ -168,6 +168,15 @@ class SerpClient:
     def __init__(self, ctx, *, fallback: bool = True):
         self.ctx = ctx
         self.fallback = fallback
+        #: The last search found nothing because the engines refused us (a CAPTCHA, a
+        #: 429/403, DuckDuckGo's 202, or the breaker open), not because nothing matched.
+        #: Callers record ``blocked`` then, so source health is honest (live check 3).
+        self.blocked = False
+
+    @property
+    def empty_reason(self) -> str:
+        """The failure reason for the last search that returned nothing."""
+        return "blocked" if self.blocked else "no_results"
 
     def _country(self):
         config = getattr(self.ctx, "config", None)
@@ -193,11 +202,13 @@ class SerpClient:
         magnitude cheaper on the runs where it does work.
         """
         health = serp_health(self.ctx)
+        self.blocked = False
         if health.disabled:
+            self.blocked = True
             return []
 
         results: list[SerpResult] = []
-        google_blocked = False
+        google_blocked = ddg_blocked = ddg_answered = False
 
         for page_index in range(pages):
             try:
@@ -228,6 +239,10 @@ class SerpClient:
             log.info("Falling back to DuckDuckGo for %r (%s)", query, reason)
             try:
                 results.extend(self._duckduckgo(query))
+                ddg_answered = True
+            except BlockedError as exc:
+                log.info("DuckDuckGo fallback blocked for %r: %s", query, exc)
+                ddg_blocked = True
             except Exception as exc:
                 log.info("DuckDuckGo fallback failed for %r: %s", query, exc)
 
@@ -236,6 +251,7 @@ class SerpClient:
             health.record_success()
         else:
             health.record_failure()
+            self.blocked = ddg_blocked or (google_blocked and not ddg_answered)
 
         # Dedup by URL, preserving rank order.
         seen: set[str] = set()
@@ -430,7 +446,7 @@ class GoogleSearchSource(Source):
                 continue
 
             if not results:
-                self.fail("no_results", query=query, locality=locality.name,
+                self.fail(client.empty_reason, query=query, locality=locality.name,
                           category=category.name)
                 continue
 

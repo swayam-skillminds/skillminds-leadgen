@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ...core.scoring import ScoreParts
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section
 from .config import FundingNewsConfig
 from .session import SPEC_OF, SPECS, plan_units
@@ -71,6 +71,8 @@ def _label(signal: dict[str, Any]) -> str:
 class FundingNewsLeadType(LeadType):
     key = "funding_news"
     title = "Funding & news"
+    grid = GridAxes(rows=GridAxis("Places", ("area",), margin="Anywhere"),
+                    columns=GridAxis("Sources", ("source",)), switcher=None)
     description = ("Companies in the news with a reason to buy now: funding rounds, launches, "
                    "expansion and new offices, acquisitions, digital transformation and "
                    "leadership changes, from GDELT's open news index, press releases and "

@@ -59,7 +59,9 @@ def plan(body: s.PlanRequest, engine: Engine = Depends(get_engine),
 def source_discovery(body: s.SourceDiscoveryRequest, engine: Engine = Depends(get_engine),
                      ws: Workspace = Depends(current_workspace)):
     return ai.discover_sources(engine, ws, country=body.country, categories=body.categories,
-                               places=body.places, industry=body.industry, limit=body.limit)
+                               places=body.places, industry=body.industry, limit=body.limit,
+                               saved_config_id=body.saved_config_id,
+                               project_id=body.project_id)
 
 
 @router.get("/candidate-sources", response_model=s.Page[s.CandidateSourceOut], tags=["ai"],

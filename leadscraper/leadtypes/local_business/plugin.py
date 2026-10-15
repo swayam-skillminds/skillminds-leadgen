@@ -11,7 +11,7 @@ import logging
 from typing import Any
 
 from ...core.scoring import ScoreParts
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from .config import LocalBusinessConfig
 from .planning import plan_discovery, select_sources
 
@@ -28,6 +28,11 @@ def _verticals(cfg: Any) -> list[str] | None:
 class LocalBusinessLeadType(LeadType):
     key = "local_business"
     title = "Local businesses"
+    grid = GridAxes(
+        rows=GridAxis("Areas", ("area",), margin="Whole {place}", option="areas"),
+        columns=GridAxis("Categories", ("category",), margin="All categories",
+                         option="categories"),
+        switcher="source", post_band="Enrichment")
     description = ("Businesses by category and location from maps, search, directories "
                    "and booking platforms; venues are its hospitality vertical.")
     config_model = LocalBusinessConfig

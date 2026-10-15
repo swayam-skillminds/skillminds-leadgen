@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ...core.scoring import ScoreParts
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section
 from .checks import FINDINGS, audit_score
 from .config import DigitalAuditConfig
@@ -27,6 +27,9 @@ log = logging.getLogger(__name__)
 #: An audit's findings halve in weight every this many days: sites change slowly.
 HALF_LIFE_DAYS = 180.0
 SITE_PALETTE = (("OK", "1E7B34"), ("No website", "B42318"), ("Unreachable", "B42318"))
+PAGESPEED_SECRET = "pagespeed-api-key"
+PAGESPEED_REGISTER_URL = ("https://developers.google.com/speed/docs/insights/v5/get-started "
+                          "(Get a Key; a Google Cloud API key with the PageSpeed Insights API)")
 
 
 def _aware(value: Any) -> datetime | None:
@@ -43,6 +46,8 @@ def _aware(value: Any) -> datetime | None:
 class DigitalAuditLeadType(LeadType):
     key = "digital_audit"
     title = "Digital audit"
+    grid = GridAxes(columns=GridAxis("Lists", ("source",)), switcher=None,
+                    post_band="Site audits", post_only=True)
     description = ("Weak or missing digital presence: no website, no HTTPS, not "
                    "mobile-friendly, slow, outdated CMS, stale, broken links, no contact form "
                    "or online booking, an incomplete Maps profile. Audits other lead types' "
@@ -100,18 +105,30 @@ class DigitalAuditLeadType(LeadType):
     def apply_depth(self, cfg: Any, depth: str) -> list[str]:
         return self.depth_changes(self._section(cfg), depth)[1]
 
+    def form_options(self) -> dict[str, Any]:
+        """The fingerprint table: technologies, categories, version thresholds (UI-0)."""
+        from ...sources.web.fingerprint import catalog
+
+        return {"technologies": catalog()}
+
     def signal_specs(self) -> list[SignalSpec]:
         return [SignalSpec(f.type, f.title, f.strength, HALF_LIFE_DAYS, f.description)
                 for f in FINDINGS.values()]
 
     def catalog_sources(self) -> list[dict[str, Any]]:
         """Its sources for the catalog; terms notes are in ``sources/notes.py``."""
+        from ..toolkit import secret
+
         return [
             {"name": "upload", "kind": "discovery", "scope": "run", "defaults": {}},
             {"name": "site_audit", "kind": "enrichment", "scope": "run",
              "defaults": {"min_delay": 1.0, "max_delay": 3.0, "workers": 6, "max_links": 8}},
             {"name": "pagespeed", "kind": "enrichment", "scope": "run",
-             "defaults": {"max_per_run": 25, "strategy": "mobile", "threshold": 50}},
+             "defaults": {"max_per_run": 25, "strategy": "mobile", "threshold": 50},
+             # UI-0: optional -- without it Google's shared keyless quota is tried.
+             "key": {"secret_name": PAGESPEED_SECRET,
+                     "configured": secret(PAGESPEED_SECRET) is not None,
+                     "register_url": PAGESPEED_REGISTER_URL, "required": False}},
         ]
 
     # --- output -------------------------------------------------------------------------

@@ -318,6 +318,10 @@ class Signal(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     strength: Mapped[float] = mapped_column(Float, default=0.5)
     source_url: Mapped[str | None] = mapped_column(String(2000), nullable=True)
+    #: UI-0: the run that first recorded it (a refresh keeps it), so "a new signal on a
+    #: known organisation" can be told from a re-found one. None before UI-0.
+    first_run_id: Mapped[int | None] = mapped_column(
+        ForeignKey("runs.id", ondelete="SET NULL"), nullable=True, index=True)
 
 
 class Evidence(Base):
@@ -496,6 +500,9 @@ class CandidateSource(Base):
     created_at: Mapped[datetime] = _created()
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_run_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    #: UI-0: what the discovery was asked for: {"saved_config_id", "config_name",
+    #: "project_id", "project"} (any may be missing); {} when added by hand.
+    discovered_by: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
 
 
 class SelectorSetRow(Base):
@@ -588,6 +595,36 @@ class NotificationTarget(Base):
     created_at: Mapped[datetime] = _created()
     last_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_error: Mapped[str] = mapped_column(Text, default="")
+
+
+class InboxItem(Base):
+    """Something the workspace should know about (UI-0): a run finished or needs
+    attention, a key is missing, sources were proposed, a schedule fired.
+
+    The read state is the workspace's, shared by everyone who opens it (``read_at``).
+    ``dedup_key`` keeps a recurring condition (the same missing key, run after run)
+    to one unread item.
+    """
+
+    __tablename__ = "inbox_items"
+    __table_args__ = (Index("ix_inbox_workspace_created", "workspace_id", "created_at"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    workspace_id: Mapped[int] = _workspace_fk()
+    #: run_completed | run_failed | needs_attention | post_skipped | key_missing |
+    #: candidates_proposed | schedule_fired
+    kind: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(300))
+    body: Mapped[str] = mapped_column(Text, default="")
+    run_id: Mapped[int | None] = mapped_column(ForeignKey("runs.id", ondelete="SET NULL"),
+                                               nullable=True)
+    project_id: Mapped[int | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="SET NULL"), nullable=True)
+    #: Where the item leads: {"run_id": 42} / {"setting": "keys", "secret": "…"} / ….
+    link: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    dedup_key: Mapped[str] = mapped_column(String(300), default="")
+    created_at: Mapped[datetime] = _created()
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 # --- operational state carried over from the original store ----------------------

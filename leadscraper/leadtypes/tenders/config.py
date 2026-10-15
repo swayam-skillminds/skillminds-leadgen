@@ -42,6 +42,25 @@ DEFAULT_CPV = ["72000000", "48000000", "30200000", "80533000"]
 #: Custom programming, systems design, facilities management, other computer services
 #: (5415xx), data processing and hosting (518210), computer training (611420).
 DEFAULT_NAICS = ["5415", "518210", "611420"]
+#: Presets the UI's tender form offers (UI-0): CPV for the EU and UK portals, NAICS for
+#: SAM.gov, as prefixes. "it" is the default above.
+CODE_PRESETS = (
+    {"key": "it", "label": "IT services, software and equipment",
+     "cpv": list(DEFAULT_CPV), "naics": list(DEFAULT_NAICS),
+     "codes": {"72000000": "IT services", "48000000": "Software packages",
+               "30200000": "Computer equipment", "80533000": "Computer training",
+               "5415": "Computer systems design", "518210": "Data processing and hosting",
+               "611420": "Computer training"}},
+    {"key": "software", "label": "Software development only",
+     "cpv": ["72200000", "48000000"], "naics": ["541511"],
+     "codes": {"72200000": "Software programming and consultancy",
+               "48000000": "Software packages", "541511": "Custom computer programming"}},
+    {"key": "web", "label": "Websites and internet services",
+     "cpv": ["72413000", "72400000"], "naics": ["541511", "518210"],
+     "codes": {"72413000": "Website design", "72400000": "Internet services",
+               "541511": "Custom computer programming",
+               "518210": "Data processing and hosting"}},
+)
 DEFAULT_KEYWORDS = ["software", "website", "web portal", "web application", "mobile app",
                     "mobile application", "application development", "ERP", "IT services",
                     "digital transformation", "cloud", "data centre", "cyber security",

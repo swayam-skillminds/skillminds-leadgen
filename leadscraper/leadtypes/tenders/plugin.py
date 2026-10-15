@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from ...core.scoring import ScoreParts
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section, secret
 from .config import TendersConfig
 from .session import SPEC_OF, SPECS, plan_units
@@ -80,6 +80,7 @@ def _deadline(signal: dict[str, Any]) -> datetime | None:
 class TendersLeadType(LeadType):
     key = "tenders"
     title = "Public tenders"
+    grid = GridAxes(columns=GridAxis("Portals", ("source",)), switcher=None)
     description = ("Public buyers inviting bids for IT work: open tenders and planned "
                    "procurements from TED (EU), Find a Tender and Contracts Finder (UK), "
                    "SAM.gov (US) and, opt-in, CPPP and GeM (India).")
@@ -125,6 +126,12 @@ class TendersLeadType(LeadType):
 
     def apply_depth(self, cfg: Any, depth: str) -> list[str]:
         return self.depth_changes(self._section(cfg), depth)[1]
+
+    def form_options(self) -> dict[str, Any]:
+        """Classification-code presets for the form (UI-0): CPV (EU, UK) and NAICS (US)."""
+        from .config import CODE_PRESETS
+
+        return {"code_presets": [dict(p) for p in CODE_PRESETS]}
 
     def signal_specs(self) -> list[SignalSpec]:
         return list(SPECS)

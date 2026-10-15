@@ -185,9 +185,37 @@ def plan_config(engine: Engine, ws: Workspace, document: dict[str, Any], *,
     return {**result, "ai": _finish(engine, ws, client)}
 
 
+def discovered_by(engine: Engine, ws: Workspace, *, saved_config_id: int | None = None,
+                  project_id: int | None = None) -> dict[str, Any]:
+    """What a discovery was asked for (UI-0): a saved config and/or a project, by id and
+    name, so a candidate can say where it came from."""
+    from sqlalchemy import select as _select
+
+    from ..db.models import Project
+    from .configs import get_config
+
+    out: dict[str, Any] = {}
+    if saved_config_id is not None:
+        saved = get_config(engine, ws, saved_config_id)
+        out.update(saved_config_id=int(saved["id"]), config_name=saved["name"])
+        if project_id is None and saved.get("project_id") is not None:
+            project_id = int(saved["project_id"])
+    if project_id is not None:
+        projects = Project.__table__
+        with engine.connect() as conn:
+            name = conn.execute(_select(projects.c.name).where(
+                projects.c.id == project_id, projects.c.workspace_id == ws.id)).scalar()
+        if name is None:
+            raise NotFound(f"no project {project_id}")
+        out.update(project_id=int(project_id), project=name)
+    return out
+
+
 def discover_sources(engine: Engine, ws: Workspace, *, country: str,
                      categories: list[str] | None = None, places: list[str] | None = None,
-                     industry: str | None = None, limit: int = 10) -> dict[str, Any]:
+                     industry: str | None = None, limit: int = 10,
+                     saved_config_id: int | None = None,
+                     project_id: int | None = None) -> dict[str, Any]:
     """Ask for candidate sources and store them as ``proposed`` (never scraped yet)."""
     from ..ai.features import source_discovery
     from ..core.country import is_known_region
@@ -197,15 +225,20 @@ def discover_sources(engine: Engine, ws: Workspace, *, country: str,
         raise Invalid(f"{country!r} is not an ISO 3166-1 alpha-2 country code")
     if not (categories or industry):
         raise Invalid("give categories or an industry to find directories for")
+    origin = discovered_by(engine, ws, saved_config_id=saved_config_id, project_id=project_id)
     client = assist_client(engine, ws)
     result = source_discovery.discover(client, country=country, categories=categories or [],
                                        places=places, industry=industry, limit=limit)
-    stored = []
+    stored, fresh = [], 0
     for item in result["candidates"]:
         row = _store_candidate(engine, ws, item, country=country,
-                               proposed_by=result.get("provider") or "ai")
+                               proposed_by=result.get("provider") or "ai", discovered_by=origin)
         if row is not None:
             stored.append(row)
+            fresh += int(bool(row.pop("_new", False)))
+    from .inbox import record_candidates
+
+    record_candidates(engine, ws, fresh, country=country, discovered_by=origin)
     return {"candidates": stored, "rejected": result["rejected"],
             "searched": result["searched"], "note": result.get("note"),
             "ai": _finish(engine, ws, client)}
@@ -220,11 +253,13 @@ def _candidate_out(row: dict[str, Any]) -> dict[str, Any]:
             "page_type": row["page_type"], "rationale": row["rationale"],
             "terms_note": row["terms_note"], "status": row["status"],
             "proposed_by": row["proposed_by"], "created_at": aware(row["created_at"]),
-            "decided_at": aware(row["decided_at"]), "last_run_at": aware(row["last_run_at"])}
+            "decided_at": aware(row["decided_at"]), "last_run_at": aware(row["last_run_at"]),
+            "discovered_by": dict(row.get("discovered_by") or {})}
 
 
 def _store_candidate(engine: Engine, ws: Workspace, item: dict[str, Any], *, country: str,
-                     proposed_by: str) -> dict[str, Any]:
+                     proposed_by: str,
+                     discovered_by: dict[str, Any] | None = None) -> dict[str, Any]:
     with engine.begin() as conn:
         existing = conn.execute(select(CANDIDATES).where(
             CANDIDATES.c.workspace_id == ws.id, CANDIDATES.c.url == item["url"])
@@ -241,10 +276,11 @@ def _store_candidate(engine: Engine, ws: Workspace, item: dict[str, Any], *, cou
             kind=item.get("kind") or "directory", page_type=item.get("page_type") or "listing",
             rationale=str(item.get("rationale") or "")[:2000],
             terms_note=str(item.get("terms_note") or "")[:2000], status="proposed",
-            proposed_by=proposed_by[:160], created_at=datetime.now(timezone.utc))
+            proposed_by=proposed_by[:160], created_at=datetime.now(timezone.utc),
+            discovered_by=dict(discovered_by or {}))
         ).inserted_primary_key[0]
         row = conn.execute(select(CANDIDATES).where(CANDIDATES.c.id == new_id)).mappings().one()
-    return _candidate_out(dict(row))
+    return {**_candidate_out(dict(row)), "_new": True}
 
 
 def add_candidate(engine: Engine, ws: Workspace, *, url: str, name: str | None = None,
@@ -256,9 +292,11 @@ def add_candidate(engine: Engine, ws: Workspace, *, url: str, name: str | None =
     why = acceptable(url)
     if why:
         raise Invalid(f"{url}: {why}")
-    return _store_candidate(engine, ws, {"url": url, "name": name or url, "place": place,
-                                         "category": category, "rationale": rationale},
-                            country=country, proposed_by="user")
+    row = _store_candidate(engine, ws, {"url": url, "name": name or url, "place": place,
+                                        "category": category, "rationale": rationale},
+                           country=country, proposed_by="user")
+    row.pop("_new", None)
+    return row
 
 
 def list_candidates(engine: Engine, ws: Workspace, *, status: str | None = None,

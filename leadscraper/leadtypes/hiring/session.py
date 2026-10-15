@@ -307,10 +307,11 @@ class HiringSession(LeadTypeSession):
         query = f'({sites}) "{place}"' + (f" ({words})" if words else "")
         ctx = SimpleNamespace(config=self.config, http=self.kit.http, limiter=self.kit.limiter,
                               failures=self.kit.failures, browser=None)
-        results = SerpClient(ctx).search(query, per_page=self.section.sources.board_search
-                                         .max_results)
+        client = SerpClient(ctx)
+        results = client.search(query, per_page=self.section.sources.board_search.max_results)
         if not results:
-            self.kit.failures.record("board_search", "no_results", query=query, locality=place)
+            self.kit.failures.record("board_search", client.empty_reason, query=query,
+                                     locality=place)
             return UnitOutcome(status="done")
         outcome = UnitOutcome(status="done")
         for ref in self._allowed(find_boards(r.url for r in results)):

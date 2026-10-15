@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from ...core.scoring import ScoreParts
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section
 from .config import TechStackConfig
 from .session import FOOTPRINTS, SPEC_OF, SPECS, has_uploads, plan_units
@@ -58,6 +58,9 @@ def _payload(signal: dict[str, Any]) -> dict[str, Any]:
 class TechStackLeadType(LeadType):
     key = "tech_stack"
     title = "Tech stack"
+    grid = GridAxes(rows=GridAxis("Places", ("area",), margin="Uploaded list"),
+                    columns=GridAxis("Technologies", ("category",), margin="Uploaded list"),
+                    switcher=None, post_band="Technology checks")
     description = ("Companies running a specific or outdated technology (WordPress, Magento 1, "
                    "Shopify, AngularJS, old PHP …), confirmed by fingerprinting their own "
                    "site. Checks other lead types' organisations, an uploaded list, or (opt-in) "
@@ -113,6 +116,12 @@ class TechStackLeadType(LeadType):
 
     def apply_depth(self, cfg: Any, depth: str) -> list[str]:
         return self.depth_changes(self._section(cfg), depth)[1]
+
+    def form_options(self) -> dict[str, Any]:
+        """The fingerprint table: technologies, categories, version thresholds (UI-0)."""
+        from ...sources.web.fingerprint import catalog
+
+        return {"technologies": catalog()}
 
     def signal_specs(self) -> list[SignalSpec]:
         return list(SPECS)

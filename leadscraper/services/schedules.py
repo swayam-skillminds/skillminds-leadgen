@@ -202,6 +202,10 @@ def fire_due(engine: Engine, now: datetime | None = None) -> list[int]:
             log.error("schedule %s could not queue its run: %s", row["id"], exc)
             continue
         _mark_fired(engine, int(row["id"]), run_id, now)
+        from .inbox import record_schedule
+
+        record_schedule(engine, ws, schedule_id=int(row["id"]),
+                        name=row["name"] or f"schedule {row['id']}", run_id=run_id)
         log.info("schedule %s queued run %s (next %s)", row["id"], run_id, following)
         queued.append(run_id)
     return queued

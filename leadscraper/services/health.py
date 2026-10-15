@@ -127,14 +127,14 @@ def keys() -> dict[str, Any]:
             configured[f"ai_{kind}_key"] = build(make_spec(kind)).key_source() is not None
     except Exception:            # health never fails on an optional component
         pass
-    # Source keys (Phases 6-7), by their default secret names: without one, the source is
-    # skipped with "key not configured".
+    # Every other key the installation knows (UI-0): derived from the catalog's source
+    # keys, so a new keyed source shows up here without touching this list.
     try:
-        from ..core.secrets import get_secret
+        from .secrets import inventory
 
-        for secret_name in ("companies-house-api-key", "sam-gov-api-key",
-                            "opencorporates-api-token", "pagespeed-api-key"):
-            configured[secret_name.replace("-", "_")] = get_secret(secret_name) is not None
+        for item in inventory():
+            if any(use["kind"] == "source" for use in item["used_by"]):
+                configured[item["name"].replace("-", "_")] = bool(item["configured"])
     except Exception:
         pass
     names = [k for k, v in configured.items() if v]

@@ -43,14 +43,15 @@ class FacebookSource(Source):
         for query_term in category.queries[:2]:
             serp_query = f'site:facebook.com "{query_term}" {locality.primary_term}'
             try:
-                results = SerpClient(self.ctx).search(serp_query, pages=1, per_page=20)
+                client = SerpClient(self.ctx)
+                results = client.search(serp_query, pages=1, per_page=20)
             except Exception as exc:
                 self.fail("serp_failed", query=serp_query, locality=locality.name,
                           category=category.name, detail=repr(exc))
                 continue
 
             if not results:
-                self.fail("no_results", query=serp_query, locality=locality.name,
+                self.fail(client.empty_reason, query=serp_query, locality=locality.name,
                           category=category.name)
                 continue
 

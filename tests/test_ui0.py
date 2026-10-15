@@ -1,0 +1,370 @@
+"""UI-0: the backend prerequisites of the web UI (UI-BUILD-PROMPT.md, Phase UI-0).
+
+One section per item of the phase; ``docs/ui-0-report.md`` maps each item to
+its tests here. All offline: fixture sources, a fake keychain, a real worker.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from leadscraper.api import create_app  # noqa: E402
+from leadscraper.leadtypes.local_business import pipeline as pipeline_mod  # noqa: E402
+from test_api import PREFIX, clocked_source, config_document, run_worker  # noqa: E402
+
+
+@pytest.fixture
+def engine():
+    from app_db import fresh_application_db
+
+    engine = fresh_application_db()
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def fixture_sources(monkeypatch):
+    from leadscraper.sources import registry as source_registry
+
+    def install(registry: dict) -> dict:
+        monkeypatch.setattr(pipeline_mod, "DISCOVERY_SOURCES", registry)
+        monkeypatch.setattr(pipeline_mod, "ENRICHMENT_SOURCES", {})
+        monkeypatch.setattr(source_registry, "DISCOVERY_SOURCES", registry)
+        return registry
+    return install
+
+
+@pytest.fixture
+def client(engine):
+    with TestClient(create_app(engine)) as client:
+        yield client
+
+
+class FakeKeychain:
+    """An in-memory stand-in for the ``keyring`` module."""
+
+    def __init__(self):
+        self.values: dict[tuple[str, str], str] = {}
+
+    def get_keyring(self):
+        return type("MemoryBackend", (), {"priority": 1})()
+
+    def get_password(self, service, name):
+        return self.values.get((service, name))
+
+    def set_password(self, service, name, value):
+        self.values[(service, name)] = value
+
+    def delete_password(self, service, name):
+        if (service, name) not in self.values:
+            raise KeyError(name)
+        del self.values[(service, name)]
+
+
+@pytest.fixture
+def keychain(monkeypatch):
+    from leadscraper.core import secrets
+
+    fake = FakeKeychain()
+    monkeypatch.setattr(secrets, "_keyring", lambda: fake)
+    return fake
+
+
+# --- 1. Secrets API ------------------------------------------------------------------------------
+
+def test_secrets_inventory_lists_every_known_key_and_never_a_value(client, monkeypatch):
+    monkeypatch.setenv("LEADSCRAPER_SECRET_SAM_GOV_API_KEY", "sam-SECRET-value")
+    body = client.get(f"{PREFIX}/secrets").json()
+    by_name = {item["name"]: item for item in body["items"]}
+    # Every keyed catalog source, PageSpeed and GitHub included, and the AI providers.
+    for name in ("sam-gov-api-key", "companies-house-api-key", "opencorporates-api-token",
+                 "pagespeed-api-key", "github-token", "anthropic-api-key", "openai-api-key",
+                 "gemini-api-key"):
+        assert name in by_name, name
+    sam = by_name["sam-gov-api-key"]
+    assert sam["configured"] is True and sam["source"] == "env"
+    assert sam["used_by"] == [{"kind": "source", "name": "sam_gov", "lead_type": "tenders",
+                               "title": "sam gov"}]
+    assert sam["env_var"] == "LEADSCRAPER_SECRET_SAM_GOV_API_KEY"
+    assert sam["secret_file"].endswith("/sam-gov-api-key") and sam["register_url"]
+    assert by_name["github-token"]["required"] is False
+    assert by_name["pagespeed-api-key"]["required"] is False
+    assert by_name["companies-house-api-key"]["required"] is True
+    assert {u["lead_type"] for u in by_name["companies-house-api-key"]["used_by"]} == \
+        {"registrations", "decision_makers"}
+    assert by_name["anthropic-api-key"]["standard_env"] == ["ANTHROPIC_API_KEY"]
+    assert "sam-SECRET-value" not in client.get(f"{PREFIX}/secrets").text
+
+
+def test_a_key_is_written_to_the_keychain_and_never_returned(client, keychain):
+    put = client.put(f"{PREFIX}/secrets/sam-gov-api-key", json={"value": " k-123 "})
+    assert put.status_code == 200, put.text
+    assert put.json()["configured"] is True and put.json()["source"] == "keyring"
+    assert "k-123" not in put.text
+    assert keychain.values[("leadscraper", "sam-gov-api-key")] == "k-123"
+    # Pattern names: a workspace's own AI provider, a notification target.
+    assert client.put(f"{PREFIX}/secrets/ai-groq-key", json={"value": "g"}).status_code == 200
+    assert client.put(f"{PREFIX}/secrets/notify-smtp-password",
+                      json={"value": "p"}).status_code == 200
+    # Anything else is refused, as is an empty or multi-line value.
+    assert client.put(f"{PREFIX}/secrets/database-password",
+                      json={"value": "x"}).status_code == 422
+    assert client.put(f"{PREFIX}/secrets/ai-groq", json={"value": "x"}).status_code == 422
+    assert client.put(f"{PREFIX}/secrets/sam-gov-api-key",
+                      json={"value": "a\nb"}).status_code == 422
+    deleted = client.delete(f"{PREFIX}/secrets/sam-gov-api-key")
+    assert deleted.status_code == 200 and deleted.json()["configured"] is False
+    assert client.delete(f"{PREFIX}/secrets/sam-gov-api-key").status_code == 404
+
+
+def test_server_mode_refuses_writes_and_says_what_to_set(client, keychain, monkeypatch):
+    monkeypatch.setenv("LEADSCRAPER_MODE", "server")
+    listed = client.get(f"{PREFIX}/secrets").json()
+    assert listed["mode"] == "server" and listed["writable"] is False
+    assert all(item["writable"] is False for item in listed["items"])
+    refused = client.put(f"{PREFIX}/secrets/sam-gov-api-key", json={"value": "k"})
+    assert refused.status_code == 409
+    assert "LEADSCRAPER_SECRET_SAM_GOV_API_KEY" in refused.json()["detail"]
+    assert "sam-gov-api-key" in refused.json()["detail"]
+    assert keychain.values == {}
+    assert client.delete(f"{PREFIX}/secrets/sam-gov-api-key").status_code == 409
+
+
+def test_no_keychain_refuses_writes(client):
+    # The test suite runs with LEADSCRAPER_NO_KEYRING=1: there is no keychain.
+    refused = client.put(f"{PREFIX}/secrets/sam-gov-api-key", json={"value": "k"})
+    assert refused.status_code == 409 and "no OS keychain" in refused.json()["detail"]
+
+
+def test_health_key_list_comes_from_the_catalog(client, monkeypatch):
+    monkeypatch.setenv("LEADSCRAPER_SECRET_GITHUB_TOKEN", "t")
+    configured = client.get(f"{PREFIX}/health").json()["checks"]["keys"]["configured"]
+    for name in ("companies_house_api_key", "sam_gov_api_key", "opencorporates_api_token",
+                 "pagespeed_api_key", "github_token"):
+        assert name in configured, name
+    assert configured["github_token"] is True and configured["sam_gov_api_key"] is False
+
+
+def test_catalog_sources_carry_pagespeed_and_github_keys(client):
+    sources = {s["name"]: s for s in client.get(f"{PREFIX}/catalog/sources").json()}
+    assert sources["pagespeed"]["key"]["secret_name"] == "pagespeed-api-key"
+    assert sources["github"]["key"]["secret_name"] == "github-token"
+    assert sources["github"]["key"]["required"] is False
+    # An optional key that isn't set is not "key_not_configured": the source still runs.
+    assert sources["github"]["health"]["status"] != "key_not_configured"
+    assert sources["sam_gov"]["health"]["status"] == "key_not_configured"
+
+
+# --- 2. Inbox ------------------------------------------------------------------------------------
+
+def test_a_finished_run_lands_in_the_inbox_and_read_state_is_shared(client, engine,
+                                                                    fixture_sources):
+    fixture_sources({"google_maps": clocked_source("google_maps", 2, "www.google.com")})
+    run = client.post(f"{PREFIX}/runs", json={"config": config_document("Inbox")}).json()
+    run_worker(engine)
+    page = client.get(f"{PREFIX}/inbox").json()
+    assert page["unread"] == 1 and page["total"] == 1
+    item = page["items"][0]
+    assert item["kind"] == "run_completed" and item["run_id"] == run["id"]
+    assert item["title"] == f"Run {run['id']} (Inbox) finished: 4 new, 0 updated"
+    assert item["link"] == {"run_id": run["id"], "project_id": run["project_id"]}
+    read = client.post(f"{PREFIX}/inbox/{item['id']}/read").json()
+    assert read["read"] is True and read["read_at"]
+    # Another viewer (a new app on the same database) sees it read too.
+    with TestClient(create_app(engine)) as other:
+        assert other.get(f"{PREFIX}/inbox").json()["unread"] == 0
+    assert client.get(f"{PREFIX}/inbox", params={"unread": True}).json()["total"] == 0
+    assert client.post(f"{PREFIX}/inbox/999/read").status_code == 404
+
+
+def test_inbox_items_from_failures_skips_keys_candidates_and_schedules(client, engine):
+    from sqlalchemy import update
+
+    from leadscraper.db.models import Run, WorkUnitRow
+    from leadscraper.db.runs import plan_units, start_run
+    from leadscraper.services import inbox
+    from leadscraper.services.projects import ensure_project
+    from leadscraper.services.workspace import default_workspace
+
+    ws = default_workspace(engine)
+    project = ensure_project(engine, ws, "Signals")
+    run_id = start_run(engine, ws.id, project["id"], status="completed")
+    reason = ("key not configured: SAM.gov needs the secret sam-gov-api-key "
+              "(leadscraper secrets set sam-gov-api-key); get one at https://sam.gov")
+    plan_units(engine, ws.id, run_id, [
+        {"lead_type": "tenders", "source": "sam_gov", "scope": "run",
+         "unit_key": "tenders|sam_gov|*|*"}])
+    with engine.begin() as conn:
+        conn.execute(update(WorkUnitRow.__table__).values(status="skipped", skip_reason=reason))
+        conn.execute(update(Run.__table__).where(Run.__table__.c.id == run_id).values(stats={
+            "engine": {"new": 0, "merged": 0},
+            "digital_audit": {"post_discovery": "not run: time budget spent"}}))
+    assert inbox.list_items(engine, ws).items == []
+    inbox.record_run(engine, run_id)
+    inbox.record_run(engine, run_id)                 # the missing key is not repeated
+    items = client.get(f"{PREFIX}/inbox").json()["items"]
+    by_kind: dict[str, list] = {}
+    for item in items:
+        by_kind.setdefault(item["kind"], []).append(item)
+    assert len(by_kind["key_missing"]) == 1
+    assert by_kind["key_missing"][0]["link"]["secret"] == "sam-gov-api-key"
+    assert "digital_audit: time budget spent" in by_kind["post_skipped"][0]["body"]
+    assert by_kind["run_completed"]
+
+    inbox.record_candidates(engine, ws, 3, country="IN",
+                            discovered_by={"config_name": "Pune dentists"})
+    inbox.record_schedule(engine, ws, schedule_id=4, name="Monthly", run_id=run_id)
+    kinds = [i["kind"] for i in client.get(f"{PREFIX}/inbox").json()["items"]]
+    assert kinds[:2] == ["schedule_fired", "candidates_proposed"]
+    marked = client.post(f"{PREFIX}/inbox/read-all").json()
+    assert marked["marked"] == len(kinds) and marked["unread"] == 0
+    # Once read, the key condition can be raised again by a later run.
+    inbox.record_run(engine, run_id)
+    unread = client.get(f"{PREFIX}/inbox", params={"unread": True}).json()["items"]
+    assert [i["kind"] for i in unread if i["kind"] == "key_missing"] == ["key_missing"]
+    assert client.get(f"{PREFIX}/inbox", params={"kind": "nope"}).status_code == 422
+
+
+# --- 5. Catalog for forms ------------------------------------------------------------------------
+
+def test_every_lead_type_has_a_grid_descriptor(client):
+    lead_types = {lt["key"]: lt for lt in client.get(f"{PREFIX}/catalog/lead-types").json()}
+    grids = {key: lt["grid"] for key, lt in lead_types.items()}
+    local = grids["local_business"]
+    assert local["axes"] == 2 and local["switcher"] == "source"
+    assert local["rows"] == {"label": "Areas", "fields": ["area"], "margin": "Whole {place}",
+                             "option": "areas"}
+    assert local["columns"]["option"] == "categories"
+    assert local["columns"]["margin"] == "All categories"
+    # Two-axis lead types, one-axis lead types, post-discovery-only ones.
+    assert {k for k, g in grids.items() if g["axes"] == 2} == \
+        {"local_business", "registrations", "funding_news", "tech_stack"}
+    assert {k for k, g in grids.items() if g["axes"] == 1} == \
+        {"tenders", "hiring", "app_store", "digital_audit", "decision_makers"}
+    assert {k for k, g in grids.items() if g["post_only"]} == {"digital_audit", "decision_makers"}
+    assert grids["hiring"]["columns"]["fields"] == ["category", "source"]
+    assert grids["tenders"]["columns"]["label"] == "Portals"
+    for key in ("digital_audit", "decision_makers", "hiring", "tech_stack", "app_store"):
+        assert grids[key]["post_band"], key
+    # Only local_business's axes map to run options (selection); the rest are read-only.
+    selectable = {k for k, g in grids.items()
+                  if (g["rows"] or {}).get("option") or g["columns"]["option"]}
+    assert selectable == {"local_business"}
+
+
+def test_unit_fields_named_by_the_descriptor_exist(engine):
+    """Every axis field is a WorkUnit attribute, so the UI can place every planned unit."""
+    from leadscraper.leadtypes import registry
+    from leadscraper.leadtypes.base import WorkUnit
+
+    unit = WorkUnit("x", "s", "a", "c")
+    for lead_type in registry.all_lead_types():
+        grid = lead_type.grid
+        for axis in (grid.rows, grid.columns):
+            for field in (axis.fields if axis else ()):
+                assert hasattr(unit, field), (lead_type.key, field)
+
+
+def test_form_option_lists(client):
+    options = {lt["key"]: lt["options"]
+               for lt in client.get(f"{PREFIX}/catalog/lead-types").json()}
+    technologies = {t["name"]: t for t in options["tech_stack"]["technologies"]}
+    assert technologies["WordPress"]["outdated_below"] == "6.4"
+    assert technologies["Magento 1"]["outdated"] is True
+    assert options["digital_audit"]["technologies"] == options["tech_stack"]["technologies"]
+    assert [k["value"] for k in options["hiring"]["ats_kinds"]] == \
+        ["greenhouse", "lever", "ashby", "workable", "smartrecruiters"]
+    presets = {p["key"]: p for p in options["tenders"]["code_presets"]}
+    assert presets["it"]["cpv"] == ["72000000", "48000000", "30200000", "80533000"]
+    assert presets["it"]["naics"] == ["5415", "518210", "611420"]
+    divisions = {d["code"]: d["label"] for d in options["registrations"]["sic_divisions"]}
+    assert divisions["62"] == "computer programming and consultancy"
+    # Every preset is a valid tenders config.
+    from leadscraper.leadtypes.tenders.config import TendersConfig
+
+    for preset in presets.values():
+        TendersConfig(cpv=preset["cpv"], naics=preset["naics"])
+
+
+def test_every_lead_type_field_has_help_and_targets_file_is_hidden(client):
+    ui = client.get(f"{PREFIX}/schema/run-config").json()["ui"]
+    missing = [path for path, hint in ui.items()
+               if path.startswith("lead_types.") and not hint["help"]]
+    assert missing == []
+    hidden = sorted(path for path, hint in ui.items() if hint["hidden"])
+    assert hidden == ["lead_types.digital_audit.targets_file",
+                      "lead_types.tech_stack.targets_file"]
+
+
+def test_sources_expose_their_terms_review_flag(client):
+    sources = client.get(f"{PREFIX}/catalog/sources").json()
+    for source in sources:
+        assert isinstance(source["review"], bool) and "terms" in source, source["name"]
+    by_name = {s["name"]: s for s in sources}
+    # Final audit H2: the inherited Google SERP riders and Justdial are flagged.
+    for name in ("google_search", "facebook", "linkedin_serp", "justdial", "google_maps"):
+        assert by_name[name]["review"] is True, name
+    assert "robots.txt" in by_name["linkedin_serp"]["terms"]
+
+
+def _serp_ctx(google, ddg):
+    from types import SimpleNamespace
+
+    class Http:
+        def get(self, url, **kwargs):
+            outcome = google if "google.com" in url else ddg
+            if isinstance(outcome, Exception):
+                raise outcome
+            return SimpleNamespace(text=outcome)
+
+        def soup(self, markup):
+            from bs4 import BeautifulSoup
+
+            return BeautifulSoup(markup, "html.parser")
+
+    class Limiter:
+        pass
+
+    return SimpleNamespace(config=None, http=Http(), limiter=Limiter(), browser=None)
+
+
+def test_a_blocked_serp_is_recorded_as_blocked_not_as_no_results():
+    from leadscraper.net.ratelimit import BlockedError
+    from leadscraper.sources.google_search import SerpClient
+
+    blocked = SerpClient(_serp_ctx(BlockedError("429"), BlockedError("202")))
+    assert blocked.search("dentists pune") == [] and blocked.empty_reason == "blocked"
+    # Google refused us, DuckDuckGo answered with nothing: a real empty result.
+    empty = SerpClient(_serp_ctx(BlockedError("captcha"), "<html></html>"))
+    assert empty.search("dentists pune") == [] and empty.empty_reason == "no_results"
+    # Google answered with nothing, DuckDuckGo throttled: blocked.
+    throttled = SerpClient(_serp_ctx("<html></html>", BlockedError("202")))
+    assert throttled.search("q") == [] and throttled.empty_reason == "blocked"
+    # Three failed searches open the run's breaker: later ones say blocked too.
+    ctx = _serp_ctx(BlockedError("429"), BlockedError("202"))
+    client = SerpClient(ctx)
+    for _ in range(4):
+        client.search("q")
+    assert client.blocked is True
+
+
+def test_blocked_serp_failures_make_source_health_honest(engine):
+    from leadscraper.db.runs import record_failure, start_run
+    from leadscraper.services.catalog import source_health
+    from leadscraper.services.projects import ensure_project
+    from leadscraper.services.workspace import default_workspace
+
+    ws = default_workspace(engine)
+    project = ensure_project(engine, ws, "SERP")
+    run_id = start_run(engine, ws.id, project["id"], status="completed")
+    for _ in range(3):
+        record_failure(engine, ws.id, {"source": "google_search", "reason": "blocked"},
+                       project_id=project["id"], run_id=run_id)
+    health = source_health(engine, ws)["google_search"]
+    assert health["blocks"] == 3 and health["status"] == "degraded"

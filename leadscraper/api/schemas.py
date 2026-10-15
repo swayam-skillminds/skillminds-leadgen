@@ -110,7 +110,14 @@ class LeadTypeInfo(BaseModel):
         "description": "Businesses by category and location...", "applicable_countries": None,
         "applicable": True, "reason": None, "signals": [],
         "columns": [{"key": "phones", "header": "Phones", "kind": "phone", "field": "phones"}],
-        "config_schema": {"title": "LocalBusinessConfig"}})
+        "config_schema": {"title": "LocalBusinessConfig"},
+        "grid": {"axes": 2,
+                 "rows": {"label": "Areas", "fields": ["area"], "margin": "Whole {place}",
+                          "option": "areas"},
+                 "columns": {"label": "Categories", "fields": ["category"],
+                             "margin": "All categories", "option": "categories"},
+                 "switcher": "source", "post_band": "Enrichment", "post_only": False},
+        "options": {}})
 
     key: str
     title: str
@@ -121,6 +128,18 @@ class LeadTypeInfo(BaseModel):
     signals: list[dict[str, Any]]
     columns: list[dict[str, Any]]
     config_schema: dict[str, Any]
+    #: UI-0: how its work units lay out on the territory grid. ``axes`` 2 (``rows`` x
+    #: ``columns``) or 1 (a row of ``columns`` cells); each axis names the unit fields
+    #: giving a unit its place on it (first non-empty: area, category, source), the
+    #: ``margin`` for units with none ("Whole {place}": the run's first place), and the
+    #: run ``option`` a selection of whole rows/columns maps to (None: read-only).
+    #: ``switcher``: the unit field the source chips filter by; ``post_band``: the label
+    #: of the post-discovery progress band (``post_progress`` events); ``post_only``: it
+    #: only assesses organisations other lead types found.
+    grid: dict[str, Any] = Field(default_factory=dict)
+    #: UI-0: option lists for its settings form (technologies and version thresholds,
+    #: ATS kinds, tender code presets, SIC divisions ...).
+    options: dict[str, Any] = Field(default_factory=dict)
 
 
 class SourceInfo(BaseModel):
@@ -170,6 +189,9 @@ class SourceKey(BaseModel):
     secret_name: str
     configured: bool
     register_url: str = ""
+    #: UI-0: False for a key that only improves a source which also runs without it
+    #: (PageSpeed's keyless quota, GitHub's unauthenticated limit).
+    required: bool = True
 
 
 SourceInfo.model_rebuild()
@@ -1055,7 +1077,9 @@ class CandidateSourceOut(BaseModel):
         "country": "IN", "place": "Pune", "category": "Dentists", "kind": "directory",
         "page_type": "listing", "rationale": "Lists member clinics with phone numbers.",
         "terms_note": "", "status": "proposed", "proposed_by": "anthropic/claude-haiku-4-5",
-        "created_at": NOW, "decided_at": None, "last_run_at": None})
+        "created_at": NOW, "decided_at": None, "last_run_at": None,
+        "discovered_by": {"saved_config_id": 7, "config_name": "Pune dentists",
+                          "project_id": 3, "project": "Pune dentists"}})
 
     id: int
     name: str
@@ -1073,6 +1097,8 @@ class CandidateSourceOut(BaseModel):
     created_at: datetime | None = None
     decided_at: datetime | None = None
     last_run_at: datetime | None = None
+    #: UI-0: the saved config and/or project the discovery was run for ({} = added by hand).
+    discovered_by: dict[str, Any] = Field(default_factory=dict)
 
 
 class SourceDiscoveryRequest(BaseModel):
@@ -1084,6 +1110,9 @@ class SourceDiscoveryRequest(BaseModel):
     places: list[str] | None = None
     industry: str | None = None
     limit: int = Field(10, ge=1, le=25)
+    saved_config_id: int | None = Field(None, description="The saved config this discovery "
+                                                          "is for (recorded on each candidate).")
+    project_id: int | None = Field(None, description="The project it is for.")
 
 
 class SourceDiscoveryOut(BaseModel):
@@ -1135,3 +1164,100 @@ class AIUsageOut(BaseModel):
     by_provider: dict[str, float]
     by_feature: dict[str, float]
     rows: list[dict[str, Any]]
+
+
+# --- secrets (UI-0) ---------------------------------------------------------------------------
+
+SECRET_EXAMPLE = {
+    "name": "sam-gov-api-key", "label": "sam-gov-api-key",
+    "used_by": [{"kind": "source", "name": "sam_gov", "lead_type": "tenders",
+                 "title": "sam gov"}],
+    "required": True, "configured": False, "source": None,
+    "register_url": "https://sam.gov (sign in, then Account Details → Public API Key)",
+    "standard_env": [], "env_var": "LEADSCRAPER_SECRET_SAM_GOV_API_KEY",
+    "secret_file": "/run/secrets/sam-gov-api-key", "writable": True}
+
+
+class SecretOut(BaseModel):
+    """A key the installation can use: its status and how to set it. Never its value."""
+
+    model_config = examples(SECRET_EXAMPLE)
+
+    name: str
+    label: str
+    #: What uses it: sources (by lead type), AI providers, notification targets.
+    used_by: list[dict[str, Any]]
+    #: A source that needs it is skipped without it (False: it only helps).
+    required: bool
+    configured: bool
+    #: env / file / keyring / env:ANTHROPIC_API_KEY -- where it is set, or None.
+    source: str | None
+    register_url: str
+    #: Standard variables the provider also reads (ANTHROPIC_API_KEY).
+    standard_env: list[str]
+    #: Server mode: set this environment variable ...
+    env_var: str
+    #: ... or this mounted secret file.
+    secret_file: str
+    #: Can it be entered here (local mode with an OS keychain)?
+    writable: bool
+
+
+class SecretsOut(BaseModel):
+    model_config = examples({"items": [SECRET_EXAMPLE], "mode": "local", "writable": True,
+                             "note": "Keys are write-only: their values are never shown."})
+
+    items: list[SecretOut]
+    mode: Literal["local", "server"]
+    writable: bool
+    note: str
+
+
+class SecretValue(BaseModel):
+    model_config = examples({"value": "<your key>"}, extra="forbid")
+
+    value: str = Field(..., min_length=1, max_length=8192,
+                       description="The key. Stored in the OS keychain; never returned.")
+
+
+# --- inbox (UI-0) -----------------------------------------------------------------------------
+
+InboxKind = Literal["run_completed", "run_failed", "needs_attention", "post_skipped",
+                    "key_missing", "candidates_proposed", "schedule_fired"]
+
+
+class InboxItemOut(BaseModel):
+    model_config = examples({
+        "id": 12, "kind": "run_completed", "title": "Run 42 (Pune dentists) finished: 37 new, "
+                                                    "12 updated",
+        "body": "", "run_id": 42, "project_id": 3, "link": {"run_id": 42, "project_id": 3},
+        "created_at": NOW, "read_at": None, "read": False})
+
+    id: int
+    kind: InboxKind
+    title: str
+    body: str
+    run_id: int | None
+    project_id: int | None
+    #: Where it leads: {"run_id"} / {"setting": "keys", "secret"} / {"page": "sources", …}.
+    link: dict[str, Any]
+    created_at: datetime
+    read_at: datetime | None
+    read: bool
+
+
+class InboxPage(Page[InboxItemOut]):
+    """Newest first; ``unread`` counts every unread item in the workspace (the bell)."""
+
+    model_config = ConfigDict(json_schema_extra=lambda schema, model: schema.update(
+        examples=[{"items": InboxItemOut.model_config["json_schema_extra"]["examples"],
+                   "total": 1, "limit": 50, "offset": 0, "unread": 1}]))
+
+    unread: int
+
+
+class InboxReadAll(BaseModel):
+    model_config = examples({"marked": 3, "unread": 0})
+
+    marked: int
+    unread: int

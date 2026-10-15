@@ -89,6 +89,13 @@ def names() -> list[str]:
     return [rule.name for rule in rules()[1]]
 
 
+def catalog() -> list[dict[str, Any]]:
+    """Every technology with its category and version threshold, for forms (UI-0)."""
+    return [{"name": r.name, "category": r.category, "outdated_below": r.outdated_below,
+             "outdated": r.outdated, "eol": r.eol, "verified": r.verified,
+             "footprints": list(r.footprints)} for r in rules()[1]]
+
+
 def canonical(name: str) -> str:
     """A technology name compared without case, spaces or punctuation ("next.js" = "NextJS")."""
     return re.sub(r"[^a-z0-9+]", "", (name or "").casefold())

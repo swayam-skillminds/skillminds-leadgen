@@ -108,6 +108,24 @@ def secret_source(name: str) -> str | None:
     return None
 
 
+def keychain_available() -> bool:
+    """Is there a usable OS keychain to write to? (Never in a container: env / files.)"""
+    keyring = _keyring()
+    if keyring is None:
+        return False
+    try:
+        backend = keyring.get_keyring()
+    except Exception:
+        return False
+    kind = f"{type(backend).__module__}.{type(backend).__name__}".lower()
+    if "fail" in kind or "null" in kind:
+        return False
+    try:
+        return float(getattr(backend, "priority", 1)) > 0
+    except Exception:
+        return True
+
+
 def set_secret(name: str, value: str) -> None:
     """Store a secret in the OS keychain (local mode). Raises if there is none."""
     if not _valid_name(name):

@@ -79,6 +79,50 @@ class ColumnSpec:
     link_label: str | None = None
 
 
+@dataclass(frozen=True)
+class GridAxis:
+    """One axis of a lead type's territory grid (UI-0; UI-BUILD-PROMPT A.5).
+
+    A unit's value on the axis is the first of ``fields`` it has (``WorkUnit``
+    attributes: ``area``, ``category``, ``source``). A unit with none of them sits in
+    the axis's ``margin`` -- ``"Whole {place}"`` (a run-wide unit; ``{place}`` is the
+    run's first place) or ``"All categories"`` (an area-wide unit) -- or nowhere when
+    the axis has no margin.
+    """
+
+    label: str
+    fields: tuple[str, ...]
+    margin: str | None = None
+    #: The run option (``options.areas`` / ``options.categories``) a selection of whole
+    #: rows or columns maps to; None: the grid is read-only along this axis.
+    option: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"label": self.label, "fields": list(self.fields), "margin": self.margin,
+                "option": self.option}
+
+
+@dataclass(frozen=True)
+class GridAxes:
+    """How a lead type's units lay out on the territory grid: two axes (a grid), one
+    (a single row of cells: ``rows`` is None), and the post-discovery band under it."""
+
+    columns: GridAxis
+    rows: GridAxis | None = None
+    #: The unit field the source chips filter by; None when the cells are sources already.
+    switcher: str | None = "source"
+    #: Label of the post-discovery progress band (``post_progress`` events); None: none.
+    post_band: str | None = None
+    #: The lead type's work is post-discovery only (an audit of others' organisations).
+    post_only: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"axes": 2 if self.rows is not None else 1,
+                "rows": self.rows.to_dict() if self.rows is not None else None,
+                "columns": self.columns.to_dict(), "switcher": self.switcher,
+                "post_band": self.post_band, "post_only": self.post_only}
+
+
 @dataclass
 class WorkUnit:
     """One schedulable piece of work: (lead type, source, area, category)."""
@@ -172,6 +216,15 @@ class LeadType(ABC):
         """Its own sources for the catalog (``GET /catalog/sources``), beyond the
         shared source registry: name, kind, pack, applicable_countries, defaults."""
         return []
+
+    #: How its units lay out on the UI's territory grid (UI-0): the catalog's
+    #: ``grid`` descriptor, so the UI never hard-codes a lead type's layout.
+    grid: GridAxes = GridAxes(columns=GridAxis("Sources", ("source",)), switcher=None)
+
+    def form_options(self) -> dict[str, Any]:
+        """Option lists its settings form offers (UI-0): technologies, ATS kinds,
+        classification-code presets ... Values a config may use, with labels."""
+        return {}
 
 
 @dataclass

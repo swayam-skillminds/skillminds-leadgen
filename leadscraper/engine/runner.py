@@ -1048,6 +1048,11 @@ def execute(request: RunRequest) -> RunOutcome:
                 log.info("run %s: wrote %s", outcome.run_id, path)
         except Exception as exc:  # the run's data is safe in the database either way
             log.warning("run %s: the workbook was not written: %s", outcome.run_id, exc)
+    if (not request.dry_run and outcome.run_id is not None and request.kind == "run"
+            and outcome.status in ("completed", "failed")):
+        from ..services.inbox import record_run
+
+        record_run(run.engine, outcome.run_id)           # never raises
     if (request.notify and not request.dry_run and outcome.run_id is not None
             and request.kind == "run" and outcome.status != "lost"):
         try:

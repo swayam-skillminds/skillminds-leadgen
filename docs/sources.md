@@ -48,7 +48,7 @@ Re-verified against the providers' own documentation on **2026-10-07** (A.9.2). 
 
 | Source | Endpoint | Method | Default delays | Terms note | Last verified |
 |---|---|---|---|---|---|
-| `justdial` | `https://www.justdial.com/{City}/{query}-in-{locality}` | Playwright | 10–22 s | Blocks automated clients. `site:` SERP fallback is opt-in only | 2026-10-06 (Phase 0): 200 with a 14-byte body, i.e. blocked; recorded as a failure, not evaded |
+| `justdial` | `https://www.justdial.com/{City}/{query}-in-{locality}` | Playwright | 10–22 s | Blocks automated clients. `site:` SERP fallback is opt-in only. **To review against A.2.4** (flagged in UI-0, final audit H2) | 2026-10-06 (Phase 0): 200 with a 14-byte body, i.e. blocked; recorded as a failure, not evaded |
 | `sulekha` | `https://www.sulekha.com/{query}/{city}` | Playwright | 8–18 s | — | 2026-10-06 (Phase 0): 200, 551 KB |
 | `indiamart` | `https://dir.indiamart.com/search.mp?ss={query}&cq={city}` | Playwright | 5–11 s | IndiaMART runs a seller API, not a search API | Not re-verified in Phase 1 |
 
@@ -78,7 +78,7 @@ becomes "Bangalore" on Justdial).
 |---|---|---|---|---|---|
 | `facebook` | SERP `site:facebook.com …`, then `https://mbasic.facebook.com/{page}` | requests | 6–14 s | Public pages only. A login wall is recorded as `login_wall`, never logged into | Not re-verified in Phase 1 |
 | `instagram` (enricher) | `https://www.instagram.com/{handle}/` | requests | 8–20 s, at most 150 profiles a run | Public profiles only, never logged into. Rate-limits fast | Not re-verified in Phase 1 |
-| `linkedin_serp` | SERP `site:linkedin.com/in "…"` | via `google_search` | 15–30 s | **LinkedIn is never fetched**: only profile URLs a search engine already indexed are recorded (A.2.4) | n/a |
+| `linkedin_serp` | SERP `site:linkedin.com/in "…"` | via `google_search` | 15–30 s | **LinkedIn is never fetched**: only profile URLs a search engine already indexed are recorded (A.2.4). It queries `google.com/search`, which robots.txt disallows, like the off-by-default `linkedin_search`. **To review against A.2.4** (flagged in UI-0, final audit H2) | n/a |
 
 ## `hiring` lead type (Phase 6.2; every country)
 

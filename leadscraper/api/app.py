@@ -40,7 +40,7 @@ from sqlalchemy.engine import Engine
 from .. import __version__
 from ..services.errors import ServiceError
 from . import schemas as s
-from .routers import ai, configs, operations, projects, runs, system
+from .routers import ai, configs, operations, projects, runs, system, workspace
 
 PREFIX = "/api/v1"
 CORS_ENV = "LEADSCRAPER_CORS_ORIGINS"
@@ -66,6 +66,10 @@ TAGS = [
     {"name": "notifications", "description": "Telling our own users that a run finished."},
     {"name": "settings", "description": "Retention, keep-awake, robots.txt."},
     {"name": "bundles", "description": "Move configs, projects and leads between machines."},
+    {"name": "secrets", "description": "Keys: status and where each is set; write-only, local "
+                                       "mode only. Values are never returned."},
+    {"name": "inbox", "description": "What happened: runs ended, keys missing, sources "
+                                     "proposed, schedules fired. Read state is shared."},
 ]
 
 ERRORS = {404: {"model": s.Message, "description": "Not found."},
@@ -115,7 +119,7 @@ def create_app(engine: Engine | None = None, *, db_url: str | None = None) -> Fa
     if "*" not in hosts:
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
-    for module in (system, projects, configs, runs, operations, ai):
+    for module in (system, projects, configs, runs, operations, ai, workspace):
         app.include_router(module.router, prefix=PREFIX, responses=ERRORS)
 
     @app.get("/", include_in_schema=False)

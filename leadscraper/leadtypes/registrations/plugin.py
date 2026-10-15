@@ -21,7 +21,7 @@ from typing import Any
 
 from ...core.scoring import ScoreParts
 from ...sources.registers.sic import describe, division
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section, secret
 from .config import RegistrationsConfig
 from .session import SPEC_OF, SPECS, plan_units
@@ -89,6 +89,8 @@ def company_type(code: str) -> str:
 class RegistrationsLeadType(LeadType):
     key = "registrations"
     title = "New registrations"
+    grid = GridAxes(rows=GridAxis("Places", ("area",), margin="Whole country"),
+                    columns=GridAxis("Registers", ("source",)), switcher=None)
     description = ("Newly incorporated companies: the UK's Companies House (free key) and, "
                    "opt-in, OpenCorporates; their current directors become people.")
     config_model = RegistrationsConfig
@@ -123,6 +125,13 @@ class RegistrationsLeadType(LeadType):
 
     def apply_depth(self, cfg: Any, depth: str) -> list[str]:
         return self.depth_changes(self._section(cfg), depth)[1]
+
+    def form_options(self) -> dict[str, Any]:
+        """UK SIC 2007 divisions, for choosing industries by their first two digits (UI-0)."""
+        from ...sources.registers.sic import DIVISIONS
+
+        return {"sic_divisions": [{"code": code, "label": label}
+                                  for code, label in sorted(DIVISIONS.items())]}
 
     def signal_specs(self) -> list[SignalSpec]:
         return list(SPECS)

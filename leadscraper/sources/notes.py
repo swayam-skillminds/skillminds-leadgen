@@ -48,8 +48,9 @@ NOTES: dict[str, dict[str, Any]] = {
     "justdial": {
         "endpoint": "https://www.justdial.com/{City}/{query}-in-{locality}",
         "method": "Playwright",
-        "terms": "Blocks automated clients; recorded as a failure, never evaded.",
-        "review": False, "last_verified": "2026-10-06 (blocked)"},
+        "terms": "Blocks automated clients; recorded as a failure, never evaded. Flagged for "
+                 "the A.2.4 review (final audit H2).",
+        "review": True, "last_verified": "2026-10-06 (blocked)"},
     "sulekha": {
         "endpoint": "https://www.sulekha.com/{query}/{city}", "method": "Playwright",
         "terms": "", "review": False, "last_verified": "2026-10-06"},
@@ -91,8 +92,11 @@ NOTES: dict[str, dict[str, Any]] = {
         "last_verified": None},
     "linkedin_serp": {
         "endpoint": "SERP site:linkedin.com/in", "method": "via google_search",
-        "terms": "LinkedIn is never fetched: only search-indexed profile URLs are recorded.",
-        "review": False, "last_verified": None},
+        "terms": "LinkedIn is never fetched: only search-indexed profile URLs are recorded. "
+                 "It queries google.com/search, which robots.txt disallows and Google's "
+                 "terms restrict (as linkedin_search, which is off by default; final audit "
+                 "H2).",
+        "review": True, "last_verified": None},
 }
 
 #: Sources a lead type runs itself (Phase 6), served beside the registry's by the catalog.

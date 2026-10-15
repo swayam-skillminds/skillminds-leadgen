@@ -42,14 +42,15 @@ class LinkedInSerpSource(Source):
         for query_term in category.queries[:2]:
             query = f'site:linkedin.com/in "{query_term}" "{locality.name}" {self.ctx.config.city}'
             try:
-                results = SerpClient(self.ctx).search(query, pages=1, per_page=20)
+                client = SerpClient(self.ctx)
+                results = client.search(query, pages=1, per_page=20)
             except Exception as exc:
                 self.fail("serp_failed", query=query, locality=locality.name,
                           category=category.name, detail=repr(exc))
                 continue
 
             if not results:
-                self.fail("no_results", query=query, locality=locality.name,
+                self.fail(client.empty_reason, query=query, locality=locality.name,
                           category=category.name)
                 continue
 

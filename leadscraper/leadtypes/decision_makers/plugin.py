@@ -17,7 +17,7 @@ from typing import Any
 
 from ...core.scoring import ScoreParts, contact_reach
 from ...sources.people.roles import family_of
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section
 from .config import DecisionMakersConfig
 
@@ -27,6 +27,8 @@ KEY = "decision_makers"
 SOURCE_TITLES = {"team_pages": "Team page", "registry": "Company registry",
                  "linkedin_search": "LinkedIn (search)", "github": "GitHub"}
 #: Reach added for a named decision-maker with a title, and for a way to reach them.
+GITHUB_REGISTER_URL = ("https://github.com/settings/personal-access-tokens (a fine-grained "
+                       "token with public repository read access is enough)")
 NAMED_BONUS = 0.15
 DIRECT_BONUS = 0.05
 
@@ -48,6 +50,8 @@ def _role(person: dict[str, Any]) -> str:
 class DecisionMakersLeadType(LeadType):
     key = KEY
     title = "Decision-makers"
+    grid = GridAxes(columns=GridAxis("Sources", ("source",)), switcher=None,
+                    post_band="People", post_only=True)
     description = ("Founders, owners, CEOs, CTOs and IT heads of organisations any lead type "
                    "found: from their own team and about pages, company registries (UK "
                    "Companies House), and opt-in search-indexed LinkedIn profiles and GitHub "
@@ -114,7 +118,12 @@ class DecisionMakersLeadType(LeadType):
                 {"name": "linkedin_search", "kind": "enrichment", "scope": "run",
                  "defaults": config.sources.linkedin_search.model_dump()},
                 {"name": "github", "kind": "enrichment", "scope": "run",
-                 "defaults": config.sources.github.model_dump()},
+                 "defaults": config.sources.github.model_dump(),
+                 # UI-0: optional -- a token raises GitHub's limit (60 -> 5,000 an hour).
+                 "key": {"secret_name": config.sources.github.token_secret_name,
+                         "configured": secret(config.sources.github.token_secret_name)
+                         is not None,
+                         "register_url": GITHUB_REGISTER_URL, "required": False}},
                 {"name": "email_pattern", "kind": "enrichment", "scope": "run",
                  "defaults": config.email_pattern.model_dump()}]
 

@@ -226,11 +226,13 @@ class TechStackSession(LeadTypeSession):
         query = (f"({' OR '.join(words)})" if len(words) > 1 else words[0]) + f' "{place}"'
         ctx = SimpleNamespace(config=self.config, http=self.kit.http, limiter=self.kit.limiter,
                               failures=self.kit.failures, browser=None)
-        results = SerpClient(ctx).search(query, per_page=footprints.max_results)
+        client = SerpClient(ctx)
+        results = client.search(query, per_page=footprints.max_results)
         with self._lock:
             self.stats["searches"] += 1
         if not results:
-            self.kit.failures.record(FOOTPRINTS, "no_results", query=query, locality=place)
+            self.kit.failures.record(FOOTPRINTS, client.empty_reason, query=query,
+                                     locality=place)
             return outcome
         found = rule(technology)
         vendor = set(found.vendor) if found else set()

@@ -52,6 +52,75 @@ LABELS: dict[str, tuple[str, str]] = {
     "ai.enabled": ("Use AI", ""),
     "ai.budget_usd": ("AI budget (USD)", "A hard cap per run."),
 }
+#: Help for lead-type fields whose meaning the schema can't say on its own (UI-0: every
+#: lead-type field has help; the repeated ones -- enabled, delays, sources -- come from
+#: ``_generic_help``).
+LEAD_TYPE_HELP: dict[str, str] = {
+    "lead_types.local_business.scoring": "The original legitimacy score's knobs (the fit "
+                                         "part of the score). Advanced: the defaults match "
+                                         "the original runs.",
+    "lead_types.local_business.scoring.weights": "Weight of each fit component (reviews, "
+                                                 "sources, completeness ...).",
+    "lead_types.local_business.scoring.reviews_saturation": "Review count at which the "
+                                                            "reviews component is full.",
+    "lead_types.local_business.scoring.sources_saturation": "Number of sources that list a "
+                                                            "business at which the sources "
+                                                            "component is full.",
+    "lead_types.local_business.scoring.wedmegood_featured_bonus": "Extra fit for a "
+                                                                  "WedMeGood featured "
+                                                                  "listing (events "
+                                                                  "vertical).",
+    "lead_types.local_business.scoring.completeness_fields": "Field -> weight of each "
+                                                             "contact field in the "
+                                                             "completeness component.",
+    "lead_types.local_business.dedup": "How records of one business found by several sources "
+                                       "are merged. Advanced: the defaults reproduce the "
+                                       "original runs.",
+    "lead_types.local_business.dedup.geo_match_min_similarity": "Name similarity (0-100) "
+                                                                "two nearby pins also "
+                                                                "need to merge.",
+    "lead_types.local_business.dedup.cross_locality_names": "Merge identical names across "
+                                                            "areas, not only within one.",
+    "lead_types.local_business.dedup.domain_match_min_similarity": "Name similarity (0-100) "
+                                                                   "records sharing a "
+                                                                   "website also need to "
+                                                                   "merge.",
+    "lead_types.local_business.hospitality": "The hospitality vertical: operators, tier "
+                                             "thresholds and platform search places.",
+    "lead_types.local_business.hospitality.brands": "Known operators (brands) whose "
+                                                    "properties roll up under one name, with "
+                                                    "their tier and contacts.",
+    "lead_types.local_business.hospitality.venue_tiers": "Price thresholds for the Luxury / "
+                                                         "Premium / Standard tiers, in the "
+                                                         "run's currency.",
+    "lead_types.local_business.hospitality.premium_platforms": "Booking platforms whose "
+                                                               "listing marks a venue "
+                                                               "premium.",
+    "lead_types.local_business.hospitality.hotel_chains": "Hotel chains recognised in "
+                                                          "names.",
+    "lead_types.local_business.hospitality.premium_hotel_chains": "Hotel chains that count "
+                                                                  "as premium.",
+    "lead_types.local_business.hospitality.platform_searches": "Platform -> the place name "
+                                                               "to search it for.",
+    "lead_types.local_business.legacy": "Settings of an imported legacy config this schema "
+                                        "has no place for, kept so the import is lossless.",
+    "lead_types.hiring.sources.ats": "Public job-board APIs of applicant tracking systems "
+                                     "(Greenhouse, Lever, Ashby; Workable and "
+                                     "SmartRecruiters opt-in): one company's published "
+                                     "board each.",
+    "lead_types.decision_makers.sources.registry": "A company registry's officers (Companies "
+                                                   "House in the UK; needs its free key).",
+    "lead_types.app_store.installs": "Google Play's download band: keep apps between these "
+                                     "counts.",
+    "lead_types.decision_makers.email_pattern": "Infer addresses for named people from the "
+                                                "pattern of published ones (labelled, never "
+                                                "verified). Off by default.",
+    "lead_types.digital_audit.pagespeed": "Google PageSpeed Insights: a performance score "
+                                          "per site (needs a key in practice).",
+    "lead_types.digital_audit.pagespeed.strategy": "Which device PageSpeed measures as.",
+}
+#: Paths a form never shows (UI-0): they only make sense on the machine running the CLI.
+HIDDEN = ("targets_file",)
 STEPS = {"name": "basics", "project": "basics", "description": "basics", "geography": "where",
          "lead_types": "what", "fields": "what", "filters": "filters", "icp": "filters",
          "depth": "time", "time_budget_minutes": "time", "ai": "ai", "output": "output"}
@@ -96,6 +165,37 @@ def _title(path: str) -> str:
     return path.rsplit(".", 1)[-1].replace("_", " ").capitalize()
 
 
+def _generic_help(path: str) -> str:
+    """Help for the fields every lead type and source repeats (UI-0)."""
+    from ..leadtypes import registry
+    from ..sources.notes import note
+
+    parts = path.split(".")
+    if parts[0] != "lead_types" or len(parts) < 2:
+        return ""
+    lead_type = registry.get(parts[1])
+    if len(parts) == 2:
+        return getattr(lead_type, "description", "") or ""
+    leaf = parts[-1]
+    in_source = len(parts) >= 4 and parts[2] == "sources"
+    if leaf == "enabled":
+        return "Use this source." if in_source else "Run this lead type in this search."
+    if leaf == "min_delay":
+        return "Fewest seconds between two requests to its host (a random wait up to the " \
+               "max delay)."
+    if leaf == "max_delay":
+        return "Most seconds between two requests to its host."
+    if len(parts) == 3 and leaf == "sources":
+        return "Where it looks. Each source can be switched off; some are off by default " \
+               "(their terms restrict automated access)."
+    if in_source and len(parts) == 4:
+        info = note(leaf)
+        text = info.get("terms") or info.get("endpoint") or ""
+        return f"{info.get('endpoint')}. {text}" if info.get("endpoint") and \
+            info.get("terms") else text
+    return ""
+
+
 def ui_hints(schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
     hints: dict[str, dict[str, Any]] = {}
 
@@ -109,11 +209,14 @@ def ui_hints(schema: dict[str, Any]) -> dict[str, dict[str, Any]]:
                 node = {**node, "items": items}
             hints[path] = {
                 "label": label or _title(path),
-                "help": help_text or node.get("description", ""),
+                "help": help_text or node.get("description", "") or LEAD_TYPE_HELP.get(path)
+                or _generic_help(path),
                 "widget": _widget(node), "default": node.get("default"),
                 "enum": node.get("enum") or items.get("enum"),
                 "required": required, "step": STEPS.get(path.split(".")[0], "advanced"),
                 "advanced": any(path == a or path.startswith(a + ".") for a in ADVANCED),
+                # UI-0: never shown in a form (a path on the worker's disk: CLI only).
+                "hidden": path.rsplit(".", 1)[-1] in HIDDEN,
             }
         if depth > 4:
             return

@@ -157,8 +157,18 @@ def lead_types(country: str | None = None) -> list[dict[str, Any]]:
                         for s in lt.signal_specs()],
             "columns": columns,
             "config_schema": lt.config_model.model_json_schema(),
+            # UI-0: the territory grid's layout and the form's option lists.
+            "grid": lt.grid.to_dict(),
+            "options": _options(lt),
         })
     return out
+
+
+def _options(lead_type) -> dict[str, Any]:
+    try:
+        return dict(lead_type.form_options() or {})
+    except Exception:            # an option list never breaks the catalog
+        return {}
 
 
 def sources(engine: Engine | None = None, ws: Workspace | None = None, *,
@@ -230,9 +240,10 @@ def _lead_type_sources(health: dict[str, Any], country: str | None) -> list[dict
             key = entry.get("key")
             if key:
                 # Phase 7: a source that only answers with an API key says whether one is
-                # configured (never the key) and where to get one.
-                row["key"] = dict(key)
-                if not key.get("configured"):
+                # configured (never the key) and where to get one. UI-0: an optional key
+                # (PageSpeed, GitHub) only improves a source that also runs without it.
+                row["key"] = {"required": True, **key}
+                if not key.get("configured") and row["key"]["required"]:
                     # Whatever its history: without a key it is skipped every run.
                     row["health"] = {**row["health"], "status": KEY_NOT_CONFIGURED}
             out.append(row)

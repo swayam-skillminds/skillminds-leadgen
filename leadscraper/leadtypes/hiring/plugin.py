@@ -20,7 +20,7 @@ from typing import Any
 
 from ...core.scoring import ScoreParts
 from ...sources.jobs.ats import HOSTS
-from ..base import ColumnSpec, LeadType, LeadTypeResult, SignalSpec, WorkUnit
+from ..base import ColumnSpec, GridAxes, GridAxis, LeadType, LeadTypeResult, SignalSpec, WorkUnit
 from ..toolkit import lead_type_section
 from .config import HiringConfig
 from .roles import FAMILY_TITLES
@@ -71,6 +71,8 @@ def _families(rows: list[dict]) -> str | None:
 class HiringLeadType(LeadType):
     key = "hiring"
     title = "Hiring"
+    grid = GridAxes(columns=GridAxis("Boards", ("category", "source")), switcher="source",
+                    post_band="Careers pages")
     description = ("Companies hiring tech, IT and digital roles, from public ATS job boards "
                    "(Greenhouse, Lever, Ashby, Workable, SmartRecruiters), careers pages and "
                    "Hacker News 'Who is hiring?'. Several open roles = a stronger signal.")
@@ -119,6 +121,18 @@ class HiringLeadType(LeadType):
 
     def apply_depth(self, cfg: Any, depth: str) -> list[str]:
         return self.depth_changes(self._section(cfg), depth)[1]
+
+    def form_options(self) -> dict[str, Any]:
+        """ATS kinds and role families, with labels (UI-0)."""
+        from typing import get_args
+
+        from .config import AtsKind, Family
+
+        titles = {"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby",
+                  "workable": "Workable", "smartrecruiters": "SmartRecruiters"}
+        return {"ats_kinds": [{"value": k, "label": titles.get(k, k)} for k in get_args(AtsKind)],
+                "role_families": [{"value": f, "label": f.replace("_", " ")}
+                                  for f in get_args(Family)]}
 
     def signal_specs(self) -> list[SignalSpec]:
         return [SPEC]

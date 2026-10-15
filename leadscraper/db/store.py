@@ -776,7 +776,8 @@ class LeadStore:
             if row is None:
                 self._conn.execute(SIGNALS.insert().values(
                     workspace_id=self.workspace_id, organization_id=lead_id, type=type_[:50],
-                    lead_type=self.lead_type, key=key[:300], **values))
+                    lead_type=self.lead_type, key=key[:300], first_run_id=self.run_id,
+                    **values))
             else:
                 self._conn.execute(update(SIGNALS).where(SIGNALS.c.id == row.id).values(**values))
             self._conn.commit()
