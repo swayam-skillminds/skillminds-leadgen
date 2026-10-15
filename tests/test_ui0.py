@@ -530,3 +530,157 @@ def test_resumed_stats_add_up_across_attempts():
     assert total["new"] == 5 and total["merged"] == 1 and total["postings_seen"] == 316
     assert total["units_planned"] == 5 and total["failed"] is False
     assert total["boards"] == {"greenhouse": 3, "lever": 4} and total["only_before"] == 7
+
+
+# --- 6. Records and comparison -------------------------------------------------------------------
+
+def test_records_equal_the_workbook(client, engine, fixture_sources):
+    import io
+
+    from openpyxl import load_workbook
+
+    fixture_sources({"google_maps": clocked_source("google_maps", 3, "www.google.com")})
+    run = client.post(f"{PREFIX}/runs", json={"config": config_document("Recs")}).json()
+    run_worker(engine)
+    page = client.get(f"{PREFIX}/runs/{run['id']}/records", params={"limit": 500}).json()
+    assert page["total"] == 6 and page["counts"] == {"new": 6, "updated": 0, "unchanged": 0}
+    assert [i["position"] for i in page["items"]] == list(range(1, 7))
+    first = page["items"][0]
+    assert first["phone"].startswith("+91") and first["change"] == "new"
+    assert first["lead_types"] == ["local_business"] and first["area"] in ("Baner", "Kothrud")
+    # The workbook generated for the same moment has exactly these rows and scores.
+    book = client.get(f"{PREFIX}/runs/{run['id']}/export.xlsx",
+                      params={"as_of": page["generated_at"]})
+    sheet = load_workbook(io.BytesIO(book.content))["Records"]
+    header = [c.value for c in sheet[1]]
+    rows = [dict(zip(header, [c.value for c in row])) for row in sheet.iter_rows(min_row=2)]
+    assert [r["Name"] for r in rows] == [i["name"] for i in page["items"]]
+    assert [r["Score"] for r in rows] == [i["score"] for i in page["items"]]
+    assert [r["Org ID"] for r in rows] == [i["id"] for i in page["items"]]
+    assert [r["Primary Phone"] for r in rows] == [i["phone"] for i in page["items"]]
+    assert [c["header"] for c in page["columns"]] == header
+    # The same records as the project's.
+    project = client.get(f"{PREFIX}/projects/{run['project_id']}/records").json()
+    assert {i["id"] for i in project["items"]} == {i["id"] for i in page["items"]}
+    assert all(i["change"] is None for i in project["items"])
+
+
+def test_records_page_sort_and_filter(client, engine, fixture_sources):
+    fixture_sources({"google_maps": clocked_source("google_maps", 3, "www.google.com")})
+    run = client.post(f"{PREFIX}/runs", json={"config": config_document("Sorts")}).json()
+    run_worker(engine)
+    url = f"{PREFIX}/runs/{run['id']}/records"
+    names = [i["name"] for i in client.get(url, params={"sort": "name"}).json()["items"]]
+    assert names == sorted(names, key=str.casefold)
+    by_area = client.get(url, params={"sort": "-area,name"}).json()["items"]
+    assert [i["area"] for i in by_area][:3] == ["Kothrud"] * 3
+    paged = client.get(url, params={"limit": 2, "offset": 2}).json()
+    assert paged["total"] == 6 and [i["position"] for i in paged["items"]] == [3, 4]
+    assert client.get(url, params={"q": "kothrud 1"}).json()["total"] == 1
+    assert client.get(url, params={"has": "email"}).json()["total"] == 0
+    assert client.get(url, params={"change": "updated"}).json()["total"] == 0
+    assert client.get(url, params={"sort": "nope"}).status_code == 422
+
+
+def test_a_new_signal_on_a_known_organisation_counts_as_updated(client, engine):
+    """M4: next month's "what's new" keeps known organisations with fresh buying signals."""
+    from leadscraper.core.lead import Lead
+    from leadscraper.db.runs import finish_run, start_run
+    from leadscraper.db.store import LeadStore
+    from leadscraper.services.workspace import default_workspace
+
+    ws = default_workspace(engine)
+    document = config_document("Signals")
+
+    def run(leads, signal_on=(), refresh=()):
+        store = LeadStore(engine, project="Signals", country="IN")
+        run_id = start_run(engine, ws.id, store.project_id, config_snapshot=document)
+        store.run_id = run_id
+        ids = [store.upsert(lead)[0] for lead in leads]
+        store.tag_thread("hiring")
+        for index, key in [*signal_on, *refresh]:
+            store.add_signal(ids[index], "hiring", key=key, title=f"Hiring: {key}")
+        store.close()
+        finish_run(engine, run_id, stats={"engine": {}})
+        return run_id, ids
+
+    acme = Lead(business_name="Acme Dental", locality="Baner", category="Dentists",
+                phones=["+919820000001"], sources=["google_maps"])
+    beta = Lead(business_name="Beta Dental", locality="Baner", category="Dentists",
+                phones=["+919820000002"], sources=["google_maps"])
+    first, _ = run([acme, beta], signal_on=[(1, "old-posting")])
+    # Next run: both found again; Acme has a new posting, Beta's old one is only refreshed.
+    second, _ = run([acme, beta], signal_on=[(0, "react-dev")], refresh=[(1, "old-posting")])
+    diff = client.get(f"{PREFIX}/runs/{second}/diff").json()
+    by_name = {i["name"]: i for i in diff["items"]}
+    assert diff["against"] == first
+    assert by_name["Acme Dental"]["change"] == "updated"
+    assert by_name["Acme Dental"]["reason"] == "new signal: Hiring: react-dev"
+    assert by_name["Beta Dental"]["reason"] is None          # a refresh is not news
+    new_only = client.get(f"{PREFIX}/runs/{second}/export.json", params={"scope": "new"}).json()
+    assert [r["values"]["name"] for r in new_only["records"]] == ["Acme Dental"]
+    assert new_only["records"][0]["change"] == "updated"
+    records = client.get(f"{PREFIX}/runs/{second}/records", params={"scope": "new"}).json()
+    assert [i["name"] for i in records["items"]] == ["Acme Dental"]
+
+
+# --- 7. Configs and lists ------------------------------------------------------------------------
+
+def test_tech_stack_on_a_list_needs_no_places_but_its_search_does():
+    from leadscraper.config.schema import RunConfig
+
+    document = {"schema_version": 1, "name": "Stacks", "project": "Stacks",
+                "geography": {"country": "GB"},
+                "lead_types": {"tech_stack": {"check": "targets",
+                                              "targets": [{"website": "shop.example"}]}}}
+    assert RunConfig.model_validate(document).geography.places == []
+    searching = {**document, "lead_types": {"tech_stack": {
+        "check": "targets", "technologies": ["WordPress"],
+        "sources": {"footprints": {"enabled": True}}}}}
+    with pytest.raises(ValueError, match="geography.places is required: tech_stack"):
+        RunConfig.model_validate(searching)
+
+
+def test_the_api_validates_a_list_only_config(client):
+    document = {"schema_version": 1, "name": "Audit list", "project": "Audit list",
+                "geography": {"country": "IN"},
+                "lead_types": {"digital_audit": {"audit": "targets",
+                                                 "targets": [{"website": "a.example"}]}}}
+    checked = client.post(f"{PREFIX}/configs/validate", json=document).json()
+    assert checked["valid"] is True, checked["errors"]
+    estimate = client.post(f"{PREFIX}/estimate", json={"config": document})
+    assert estimate.status_code == 200, estimate.text
+    assert [u["source"] for u in estimate.json()["units"]] == ["upload"]
+    schema = client.get(f"{PREFIX}/schema/run-config").json()
+    assert schema["ui"]["geography.places"]["required"] is False
+    assert schema["ui"]["geography.country"]["required"] is True
+
+
+def test_suppression_import_dry_run_says_what_would_happen(client):
+    created = client.post(f"{PREFIX}/suppression-lists", json={
+        "name": "Customers", "entries": [{"kind": "domain", "value": "known-co.in"}]}).json()
+    csv = ("Company,Website,Phone,Notes\n"
+           "Acme Dental,acme-dental.in,+91 98200 11111,vip\n"
+           "Known Co,known-co.in,,\n"
+           ",,,call back later\n"
+           "Beta Clinic,,,\n").encode()
+    url = f"{PREFIX}/suppression-lists/{created['id']}/import"
+    preview = client.post(url, params={"dry_run": True},
+                          files={"file": ("list.csv", csv, "text/csv")}).json()
+    assert preview["dry_run"] is True and preview["by_header"] is True
+    assert [(c["header"], c["kind"]) for c in preview["columns"]] == [
+        ("Company", "name"), ("Website", "domain"), ("Phone", "phone"), ("Notes", None)]
+    assert preview["counts"] == {"name": 3, "domain": 1, "phone": 1}
+    assert preview["duplicates"] == 1 and preview["read"] == 4
+    assert preview["unclassified_count"] == 1
+    assert preview["unclassified"] == [{"row": 4, "values": ["call back later"],
+                                        "reason": "no column this import reads"}]
+    assert client.get(f"{PREFIX}/suppression-lists/{created['id']}").json()["entries"] == 1
+    done = client.post(url, files={"file": ("list.csv", csv, "text/csv")}).json()
+    assert done["added"] == preview["added"] == 5 and done["dry_run"] is False
+    # A file without a header is classified value by value.
+    bare = client.post(url, params={"dry_run": True}, files={"file": (
+        "bare.csv", b"new-clinic.in\n+91 98200 22222\nGamma Labs\n!!!\n", "text/csv")}).json()
+    assert bare["by_header"] is False and bare["columns"] == []
+    assert bare["counts"] == {"name": 1, "domain": 1, "phone": 1}
+    assert bare["unclassified_count"] == 1

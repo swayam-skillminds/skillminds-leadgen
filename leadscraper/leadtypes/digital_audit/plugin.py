@@ -111,6 +111,10 @@ class DigitalAuditLeadType(LeadType):
 
         return {"technologies": catalog()}
 
+    def needs_places(self, section: Any) -> bool:
+        """It audits other lead types' organisations and uploaded lists: never a place."""
+        return False
+
     def signal_specs(self) -> list[SignalSpec]:
         return [SignalSpec(f.type, f.title, f.strength, HALF_LIFE_DAYS, f.description)
                 for f in FINDINGS.values()]

@@ -28,6 +28,8 @@ def default_geocoder() -> Geocoder:
 
 def needs_geocoding(rc: RunConfig) -> bool:
     geo = rc.geography
+    if not geo.places:
+        return False                       # a list-only search: nothing to geocode
     if geo.center is None or not geo.admin_area:
         return True
     local_business = rc.lead_type("local_business")

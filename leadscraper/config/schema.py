@@ -58,7 +58,10 @@ class Area(_Strict):
 
 class Geography(_Strict):
     country: str = Field(..., description="ISO 3166-1 alpha-2: phones, currency, packs.")
-    places: list[str] = Field(..., min_length=1, description="Cities/regions, free text.")
+    places: list[str] = Field(default_factory=list,
+                              description="Cities/regions, free text. Needed unless the search "
+                                          "only works through an uploaded list (digital_audit "
+                                          "or tech_stack targets).")
     areas: list[Area] = Field(default_factory=list,
                               description="Optional sub-areas; empty = each place as a whole.")
     radius_km: float | None = Field(None, gt=0, description="Listings farther out are skipped.")
@@ -276,6 +279,30 @@ class RunConfig(_Strict):
     def _something_enabled(self) -> "RunConfig":
         if not any(getattr(section, "enabled", True) for section in self.lead_types.values()):
             raise ValueError("enable at least one lead type")
+        return self
+
+    @model_validator(mode="after")
+    def _places_unless_list_only(self) -> "RunConfig":
+        """A list-only search (UI-0: digital_audit / tech_stack on uploaded targets) may
+        leave out places; anything that searches a territory needs one. The country
+        stays required either way (phones, currency, packs)."""
+        if self.geography.places:
+            return self
+        from ..leadtypes import registry
+
+        needing = []
+        for key in self.enabled_lead_types():
+            lead_type = registry.get(key)
+            try:
+                needs = lead_type is None or lead_type.needs_places(self.lead_types[key])
+            except Exception:
+                needs = True
+            if needs:
+                needing.append(key)
+        if needing:
+            raise ValueError(f"geography.places is required: {', '.join(needing)} search "
+                             "places (only a list-only search -- digital_audit or tech_stack "
+                             "on an uploaded list -- may leave it out)")
         return self
 
     def lead_type(self, key: str) -> Any | None:

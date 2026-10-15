@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
@@ -13,7 +14,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.engine import Engine
 
 from ...db.runs import TERMINAL
-from ...services import exports, runs
+from ...services import exports, records, runs
 from ...services.workspace import Workspace
 from .. import schemas as s
 from ..deps import current_workspace, get_engine
@@ -131,6 +132,34 @@ def diff(run_id: int, against: int | None = None,
                           offset=offset)
 
 
+RECORD_SORT = ("Sortable: position (the workbook's order, the default), score, name, "
+               "category, area, place, fit, intent, reach, change, top_signal_expires; '-' "
+               "for descending, blanks last.")
+
+
+@router.get("/runs/{run_id}/records", response_model=s.RecordsPage, tags=["runs"],
+            summary="The run's records exactly as its workbook has them: paged, sortable, "
+                    "filterable")
+async def run_records(
+        run_id: int,
+        scope: Literal["run", "new", "project"] | None = Query(
+            None, description="As the export: run (default), new, project."),
+        against: int | None = None,
+        sort: str | None = Query(None, examples=["-score"], description=RECORD_SORT),
+        change: Literal["new", "updated", "unchanged"] | None = None,
+        lead_type: str | None = None, q: str | None = Query(None, description="Name contains."),
+        has: list[Literal["phone", "email", "website"]] = Query(default_factory=list),
+        min_score: float | None = None, max_score: float | None = None,
+        as_of: datetime | None = Query(None, description="Score signals as of this moment "
+                                                         "(default: now)."),
+        limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
+        engine: Engine = Depends(get_engine), ws: Workspace = Depends(current_workspace)):
+    return await run_in_threadpool(
+        records.records, engine, ws, run_id=run_id, scope=scope, against=against, sort=sort,
+        change=change, lead_type=lead_type, q=q, has=list(has), min_score=min_score,
+        max_score=max_score, as_of=as_of, limit=limit, offset=offset)
+
+
 @router.get("/runs/{run_id}/events/history", response_model=list[s.Event], tags=["runs"],
             summary="The run's events as a JSON list (after `after`); the SSE stream's replay")
 def event_history(run_id: int, after: int = Query(0, ge=0), limit: int = Query(1000, le=10000),
@@ -209,10 +238,16 @@ async def export_run(run_id: int, fmt: Literal["csv", "json", "xlsx"],
                                            "scheduled run)."),
                      against: int | None = Query(None, description="With scope=new: compare "
                                                                    "with this run."),
+                     as_of: datetime | None = Query(None, description="Score signals as of "
+                                                                      "this moment (default: "
+                                                                      "now); a records "
+                                                                      "page's generated_at "
+                                                                      "gives the same scores."),
                      engine: Engine = Depends(get_engine),
                      ws: Workspace = Depends(current_workspace)):
     filename, content, _ = await run_in_threadpool(exports.export, engine, ws, fmt,
-                                                   run_id=run_id, scope=scope, against=against)
+                                                   run_id=run_id, scope=scope, against=against,
+                                                   generated_at=as_of)
     return file_response(filename, content, fmt)
 
 

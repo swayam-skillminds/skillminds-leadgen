@@ -245,10 +245,69 @@ def parse_file(data: bytes, filename: str) -> list[dict[str, str]]:
 
 
 def import_file(engine: Engine, ws: Workspace, list_id: int, data: bytes,
-                filename: str) -> dict[str, int]:
+                filename: str, *, dry_run: bool = False) -> dict[str, Any]:
+    """Import a CSV/XLSX into a list; ``dry_run`` (UI-0) reads and classifies it, and says
+    what would be added, without writing anything."""
+    if dry_run:
+        return preview_file(engine, ws, list_id, data, filename)
     entries = parse_file(data, filename)
     result = add_entries(engine, ws, list_id, entries)
     return {**result, "read": len(entries)}
+
+
+#: Unclassified rows a preview lists (the count covers them all).
+PREVIEW_ROWS = 50
+
+
+def preview_file(engine: Engine, ws: Workspace, list_id: int, data: bytes,
+                 filename: str) -> dict[str, Any]:
+    """What importing this file would do (UI-0): the columns it detected (by header) or
+    that it classifies value by value; how many entries of each kind it would add; the
+    ones already on the list; and the rows from which nothing usable could be read."""
+    from ..core.tables import TableError, read_table
+
+    get_list(engine, ws, list_id)
+    try:
+        table = read_table(data, filename)
+    except TableError as exc:
+        raise Invalid(str(exc)) from None
+    header = [_HEADERS.get(cell.strip().lower()) for cell in table[0]] if table else []
+    by_header = any(header)
+    columns = ([{"index": n, "header": cell.strip(), "kind": kind}
+                for n, (cell, kind) in enumerate(zip(table[0], header))] if by_header else [])
+    rows = table[1:] if by_header else table
+    first_row = 2 if by_header else 1
+    with engine.connect() as conn:
+        existing = {(r.kind, r.value) for r in conn.execute(
+            select(ENTRIES.c.kind, ENTRIES.c.value).where(ENTRIES.c.list_id == list_id))}
+    counts = {kind: 0 for kind in KINDS}
+    seen: set[tuple[str, str]] = set()
+    duplicates = 0
+    unclassified: list[dict[str, Any]] = []
+    unclassified_count = 0
+    for number, row in enumerate(rows, start=first_row):
+        cells = [(kind, cell.strip()) for kind, cell in zip(header, row) if kind and
+                 cell.strip()] if by_header else \
+            [(guess_kind(cell), cell.strip()) for cell in row if cell.strip()]
+        usable = [(kind, value) for kind, value in cells if normalize_value(kind, value)]
+        if not usable:
+            if any(cell.strip() for cell in row):
+                unclassified_count += 1
+                if len(unclassified) < PREVIEW_ROWS:
+                    unclassified.append({"row": number, "values": [c for c in row if c.strip()],
+                                         "reason": "no usable name, domain or phone"
+                                         if cells else "no column this import reads"})
+            continue
+        for kind, value in usable:
+            if (kind, value) in existing or (kind, value) in seen:
+                duplicates += 1
+                continue
+            seen.add((kind, value))
+            counts[kind] += 1
+    return {"dry_run": True, "read": len(rows), "added": sum(counts.values()),
+            "skipped": duplicates + unclassified_count, "columns": columns,
+            "by_header": by_header, "counts": counts, "duplicates": duplicates,
+            "unclassified": unclassified, "unclassified_count": unclassified_count}
 
 
 # --- matching ------------------------------------------------------------------------------

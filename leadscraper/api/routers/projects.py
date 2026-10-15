@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Response
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.engine import Engine
 
-from ...services import exports, organizations, projects
+from ...services import exports, organizations, projects, records
 from ...services.workspace import Workspace
 from .. import schemas as s
 from ..deps import current_workspace, get_engine
@@ -81,11 +82,33 @@ def delete_project(project_id: int, engine: Engine = Depends(get_engine),
             responses=EXPORT_RESPONSES,
             summary="The whole project as CSV, JSON or XLSX, regenerated from the database")
 async def export_project(project_id: int, fmt: Literal["csv", "json", "xlsx"],
+                         as_of: datetime | None = Query(None, description="Score signals as "
+                                                                          "of this moment."),
                          engine: Engine = Depends(get_engine),
                          ws: Workspace = Depends(current_workspace)):
     filename, content, _ = await run_in_threadpool(exports.export, engine, ws, fmt,
-                                                   project_id=project_id, scope="project")
+                                                   project_id=project_id, scope="project",
+                                                   generated_at=as_of)
     return file_response(filename, content, fmt)
+
+
+@router.get("/projects/{project_id}/records", response_model=s.RecordsPage, tags=["projects"],
+            summary="The project's records exactly as its workbook has them: paged, sortable, "
+                    "filterable")
+async def project_records(
+        project_id: int,
+        sort: str | None = Query(None, examples=["-score"],
+                                 description="As GET /runs/{id}/records."),
+        lead_type: str | None = None, q: str | None = Query(None, description="Name contains."),
+        has: list[Literal["phone", "email", "website"]] = Query(default_factory=list),
+        min_score: float | None = None, max_score: float | None = None,
+        as_of: datetime | None = None,
+        limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
+        engine: Engine = Depends(get_engine), ws: Workspace = Depends(current_workspace)):
+    return await run_in_threadpool(
+        records.records, engine, ws, project_id=project_id, sort=sort, lead_type=lead_type,
+        q=q, has=list(has), min_score=min_score, max_score=max_score, as_of=as_of,
+        limit=limit, offset=offset)
 
 
 @router.get("/organizations", response_model=s.Page[s.OrganizationSummary],

@@ -52,7 +52,7 @@ def compile_dict(rc: RunConfig) -> dict[str, Any]:
     data: dict[str, Any] = {
         "name": rc.name,
         "project": rc.project,
-        "city": geo.places[0],
+        "city": geo.places[0] if geo.places else "",
         "places": list(geo.places),
         "country": geo.country,
     }

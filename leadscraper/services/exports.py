@@ -351,8 +351,11 @@ def build_table(engine: Engine, ws: Workspace, *, run_id: int | None = None,
     elif scope == "new":
         used_against, items = diff_items(engine, ws, run_id, against)
         # New ones are among the run's own members: select those, keep the new
-        # ones below (no IN list of possibly tens of thousands of ids).
-        new_ids = {i["organization_id"] for i in items if i["change"] == "new"}
+        # ones below (no IN list of possibly tens of thousands of ids). A known
+        # organisation with a new signal is news too (UI-0, audit M4).
+        new_changes = {i["organization_id"]: i["change"] for i in items
+                       if i["change"] == "new" or i.get("reason")}
+        new_ids = set(new_changes)
         query = query.where(ORGS.c.id.in_(select(MEMBERS.c.organization_id).where(
             MEMBERS.c.run_id == run_id)))
     with engine.connect() as conn:
@@ -390,7 +393,8 @@ def build_table(engine: Engine, ws: Workspace, *, run_id: int | None = None,
             signals=facts["signals"].get(org_id, []), people=facts["people"].get(org_id, []),
             inferred=facts["inferred"].get(org_id, []), first_seen=_epoch(lead.first_seen),
             last_seen=max(seen) if seen else None,
-            change="new" if scope == "new" else actions.get(int(org_id)),
+            change=new_changes.get(int(org_id), "new") if scope == "new"
+            else actions.get(int(org_id)),
             flags=matcher.flags(lead), place=place_of(lead, places),
             attributes=facts["attributes"].get(org_id, {}), as_of=now))
     score_records(records, cfg, scorer.score_weights, now=now)

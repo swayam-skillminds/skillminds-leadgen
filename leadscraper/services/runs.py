@@ -445,20 +445,26 @@ def diff_items(engine: Engine, ws: Workspace, run_id: int,
     items: list[dict[str, Any]] = []
     seen: set[int] = set()
 
-    def item(m, change: str) -> dict[str, Any]:
+    def item(m, change: str, reason: str | None = None) -> dict[str, Any]:
         return {"organization_id": int(m["organization_id"]), "name": m["name"],
                 "locality": m["locality"], "category": m["category"],
-                "score": m["score"], "change": change}
+                "score": m["score"], "change": change, "reason": reason}
 
+    fresh = new_signals(engine, run_id, against, [int(m["organization_id"]) for m in mine])
     for m in mine:
         seen.add(int(m["organization_id"]))
         created = aware(m["created_at"])
+        reason = None
         if m["action"] == "new" or (cutoff is not None and created is not None
                                     and created > cutoff):
             change = "new"
+        elif int(m["organization_id"]) in fresh:
+            # A new buying signal on a known organisation is news (audit M4): a tender,
+            # a job posting, a funding round it didn't have when `against` ended.
+            change, reason = "updated", fresh[int(m["organization_id"])]
         else:
             change = "updated" if m["action"] == "updated" else "unchanged"
-        items.append(item(m, change))
+        items.append(item(m, change, reason))
     for t in theirs:
         if int(t["organization_id"]) not in seen:
             seen.add(int(t["organization_id"]))
@@ -468,6 +474,37 @@ def diff_items(engine: Engine, ws: Workspace, run_id: int,
     return against, items
 
 
+def new_signals(engine: Engine, run_id: int, against: int | None,
+                org_ids: list[int]) -> dict[int, str]:
+    """Organisations among `org_ids` with a signal first recorded by `run_id` (or by any
+    run after `against`, up to `run_id`): {org id: "new signal: <title>" (+ how many more)}.
+
+    A refreshed signal (seen again) keeps the run that first recorded it
+    (``signals.first_run_id``), so it is not news.
+    """
+    from ..db.models import Signal
+
+    signals = Signal.__table__
+    if not org_ids:
+        return {}
+    first = signals.c.first_run_id
+    window = (first == run_id) if against is None else ((first > against) & (first <= run_id))
+    found: dict[int, list[str]] = {}
+    with engine.connect() as conn:
+        for start in range(0, len(org_ids), 500):
+            chunk = org_ids[start:start + 500]
+            for org_id, title, kind in conn.execute(
+                    select(signals.c.organization_id, signals.c.title, signals.c.type)
+                    .where(signals.c.organization_id.in_(chunk), window)
+                    .order_by(signals.c.id)):
+                found.setdefault(int(org_id), []).append(title or kind)
+    out = {}
+    for org_id, titles in found.items():
+        more = f" (+{len(titles) - 1} more)" if len(titles) > 1 else ""
+        out[org_id] = f"new signal: {titles[0]}{more}"
+    return out
+
+
 def diff_runs(engine: Engine, ws: Workspace, run_id: int, *, against: int | None = None,
               change: str | None = None, limit: int | None = None,
               offset: int | None = None) -> dict[str, Any]:
@@ -475,7 +512,8 @@ def diff_runs(engine: Engine, ws: Workspace, run_id: int, *, against: int | None
 
     * ``new`` -- organisations that did not exist when `against` ended (created
       by this run, or by anything after `against`);
-    * ``updated`` -- existed already, and this run added to them;
+    * ``updated`` -- existed already, and this run added to them; with a ``reason``
+      when what it added is a new buying signal (UI-0, audit M4: those count as news);
     * ``unchanged`` -- existed already, and this run found them again with
       nothing to add;
     * ``only_in_against`` -- `against` had them, this run did not find them.

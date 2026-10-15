@@ -221,6 +221,11 @@ class LeadType(ABC):
     #: ``grid`` descriptor, so the UI never hard-codes a lead type's layout.
     grid: GridAxes = GridAxes(columns=GridAxis("Sources", ("source",)), switcher=None)
 
+    def needs_places(self, section: Any) -> bool:
+        """Does this section search a territory (``geography.places``)? A lead type that
+        only works through an uploaded list says False (UI-0: a list-only search)."""
+        return True
+
     def form_options(self) -> dict[str, Any]:
         """Option lists its settings form offers (UI-0): technologies, ATS kinds,
         classification-code presets ... Values a config may use, with labels."""

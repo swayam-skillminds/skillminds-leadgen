@@ -472,6 +472,33 @@ def test_an_uploaded_list_alone_is_audited(tmp_path, monkeypatch, offline):
     assert all(o["lead_types"] == ["digital_audit"] for o in orgs.values())
 
 
+def test_a_list_only_run_needs_no_places(tmp_path, monkeypatch, offline):
+    """UI-0: a search that only audits an uploaded list may leave out geography.places
+    (the country stays required); anything that searches places still needs one."""
+    (tmp_path / "list-only").mkdir()
+    monkeypatch.setenv("LEADSCRAPER_DATA_DIR", str(tmp_path / "list-only"))
+    document = {"schema_version": 1, "name": "List only", "project": "list-only",
+                "geography": {"country": "IN"},
+                "lead_types": {"digital_audit": {
+                    **AUDIT, "audit": "targets",
+                    "targets": [{"name": "Old Mill Bistro", "website": BISTRO}]}},
+                "runtime": {"db_url": run_database(tmp_path, "list-only")}}
+    from leadscraper.config.geography import needs_geocoding
+
+    run_config = RunConfig.model_validate(document)
+    assert not needs_geocoding(run_config)
+    config = compile_run_config(run_config)
+    assert config.city == "" and config.get("localities") == []
+    outcome = execute(RunRequest(config=config, install_signals=False))
+    assert outcome.ok, outcome.results
+    assert outcome.results["digital_audit"].stats["audited"] == 1
+    with pytest.raises(ValueError, match="geography.places is required: local_business"):
+        RunConfig.model_validate({**document, "lead_types": {
+            **document["lead_types"], "local_business": {"categories": [{"name": "Cafes"}]}}})
+    with pytest.raises(ValueError, match="country"):
+        RunConfig.model_validate({**document, "geography": {}})
+
+
 def local_business_output(config) -> tuple[list, list]:
     """local_business's own output: its rows, score columns and its own evidence."""
     orgs = sorted((o for o in rows(config, Organization) if "local_business" in o["lead_types"]),

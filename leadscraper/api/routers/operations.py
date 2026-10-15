@@ -87,10 +87,13 @@ def delete_entry(list_id: int, entry_id: int, engine: Engine = Depends(get_engin
              tags=["suppression"],
              summary="Import names, domains and phones from a CSV or XLSX upload")
 async def import_entries(list_id: int, file: UploadFile = File(...),
+                         dry_run: bool = Query(False, description="Read and classify the file, "
+                                                                  "say what would be added; "
+                                                                  "write nothing."),
                          engine: Engine = Depends(get_engine),
                          ws: Workspace = Depends(current_workspace)):
     return suppression.import_file(engine, ws, list_id, await read_upload(file),
-                                   file.filename or "upload.csv")
+                                   file.filename or "upload.csv", dry_run=dry_run)
 
 
 # --- lead-type uploads ------------------------------------------------------------------------------

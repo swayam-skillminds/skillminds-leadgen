@@ -580,6 +580,9 @@ class DiffItem(BaseModel):
     category: str | None
     score: float | None
     change: Literal["new", "updated", "unchanged", "only_in_against"]
+    #: UI-0: why an organisation the project already held counts as news -- a buying
+    #: signal first recorded since ``against`` ("new signal: <title>"). None otherwise.
+    reason: str | None = None
 
 
 class RunDiff(BaseModel):
@@ -770,11 +773,34 @@ class EntriesAdd(BaseModel):
 
 
 class EntriesResult(BaseModel):
-    model_config = examples({"added": 138, "skipped": 2, "read": 140})
+    model_config = examples(
+        {"added": 138, "skipped": 2, "read": 140},
+        {"dry_run": True, "read": 3, "added": 2, "skipped": 1, "by_header": True,
+         "columns": [{"index": 0, "header": "Company", "kind": "name"},
+                     {"index": 1, "header": "Website", "kind": "domain"},
+                     {"index": 2, "header": "Notes", "kind": None}],
+         "counts": {"name": 1, "domain": 1, "phone": 0}, "duplicates": 0,
+         "unclassified": [{"row": 4, "values": ["call back later"],
+                           "reason": "no usable name, domain or phone"}],
+         "unclassified_count": 1})
 
+    #: Entries added (with ``dry_run``: that would be added).
     added: int
     skipped: int
     read: int | None = None
+    #: UI-0, ``dry_run`` only: nothing was written.
+    dry_run: bool = False
+    #: The columns detected from the header (kind None = not read); [] when the file has
+    #: no header and each value is classified on its own (``by_header`` False).
+    columns: list[dict[str, Any]] | None = None
+    by_header: bool | None = None
+    #: Entries that would be added, per kind (name / domain / phone).
+    counts: dict[str, int] | None = None
+    #: Already on the list (or repeated in the file).
+    duplicates: int | None = None
+    #: Rows nothing usable could be read from (the first 50), and how many in all.
+    unclassified: list[dict[str, Any]] | None = None
+    unclassified_count: int | None = None
 
 
 class AuditTargetsOut(BaseModel):
@@ -1308,3 +1334,80 @@ class InboxReadAll(BaseModel):
 
     marked: int
     unread: int
+
+
+# --- records (UI-0) ---------------------------------------------------------------------------
+
+RECORD_EXAMPLE = {
+    "id": 901, "position": 1, "score": 78.5, "name": "Smile Dental", "category": "Dentists",
+    "area": "Baner", "place": "Pune", "phone": "+91 98200 12345",
+    "email": "hello@smiledental.in", "website": "https://smiledental.in",
+    "fit": 79.0, "intent": None, "reach": 78.0,
+    "top_signal": {"type": "tender", "lead_type": "tenders", "type_title": "Open tender",
+                   "title": "Website redesign", "published_at": NOW, "observed_at": NOW,
+                   "expires_at": NOW, "strength": 0.8,
+                   "source_url": "https://ted.europa.eu/notice/1"},
+    "signals": 1, "lead_types": ["local_business"], "change": "new", "suppressed": [],
+    "values": {"score": 78.5, "name": "Smile Dental", "primary_phone": "+91 98200 12345"}}
+
+
+class RecordOut(BaseModel):
+    """One workbook row: the short set, then every column value (``values``)."""
+
+    model_config = examples(RECORD_EXAMPLE)
+
+    id: int
+    #: Its row in the workbook's Records tab (1 = the first record).
+    position: int
+    score: float | None
+    name: str
+    category: str | None
+    area: str | None
+    place: str | None
+    phone: str | None
+    email: str | None
+    website: str | None
+    #: The workbook's Fit / Intent / Reach columns, 0-100.
+    fit: float | None
+    intent: float | None
+    reach: float | None
+    #: The strongest unexpired signal, with its deadline (``expires_at``, UTC).
+    top_signal: dict[str, Any] | None
+    signals: int
+    lead_types: list[str]
+    #: What the run did to it: new | updated | unchanged (None for a project).
+    change: str | None
+    #: Names of "flag" suppression lists it is on.
+    suppressed: list[str]
+    #: Every column of its workbook row, by column key (``columns``).
+    values: dict[str, Any]
+
+
+class RecordsPage(BaseModel):
+    model_config = examples({
+        "items": [RECORD_EXAMPLE], "total": 1, "limit": 50, "offset": 0,
+        "counts": {"new": 1, "updated": 0, "unchanged": 0},
+        "columns": [{"key": "score", "header": "Score", "kind": "score", "group": "core",
+                     "description": None}],
+        "scope": "run", "run_id": 42, "project_id": 3, "against": None,
+        "sorted_by": "score (highest first)", "generated_at": NOW, "excluded": 0})
+
+    items: list[RecordOut]
+    total: int
+    limit: int
+    offset: int
+    #: Records by change before filtering (the run's new / updated / unchanged).
+    counts: dict[str, int]
+    #: The workbook's columns for this run, in order.
+    columns: list[dict[str, Any]]
+    scope: str
+    run_id: int | None
+    project_id: int
+    against: int | None
+    #: The workbook's row order, in words; ``position`` follows it.
+    sorted_by: str
+    #: The moment scores were computed for: pass it as ``as_of`` to an export to get a
+    #: workbook with exactly these scores.
+    generated_at: datetime
+    #: Records left out by exclude suppression lists.
+    excluded: int

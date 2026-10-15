@@ -123,6 +123,10 @@ class TechStackLeadType(LeadType):
 
         return {"technologies": catalog()}
 
+    def needs_places(self, section: Any) -> bool:
+        """Only its opt-in web search (footprints) searches places; uploads don't."""
+        return bool(section.sources.footprints.enabled)
+
     def signal_specs(self) -> list[SignalSpec]:
         return list(SPECS)
 
