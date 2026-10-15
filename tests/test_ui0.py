@@ -684,3 +684,94 @@ def test_suppression_import_dry_run_says_what_would_happen(client):
     assert bare["by_header"] is False and bare["columns"] == []
     assert bare["counts"] == {"name": 1, "domain": 1, "phone": 1}
     assert bare["unclassified_count"] == 1
+
+
+# --- 8. Small items ------------------------------------------------------------------------------
+
+def test_schedules_show_their_next_three_firings(client):
+    saved = client.post(f"{PREFIX}/configs", json={"document": config_document("Sched")}).json()
+    created = client.post(f"{PREFIX}/schedules", json={
+        "saved_config_id": saved["id"], "cron": "30 6 1 * *",
+        "timezone": "Asia/Kolkata"}).json()
+    runs = created["next_runs"]
+    assert len(runs) == 3 and runs[0] == created["next_run_at"]
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    local = [datetime.fromisoformat(r.replace("Z", "+00:00")).astimezone(
+        ZoneInfo("Asia/Kolkata")) for r in runs]
+    assert {(d.day, d.hour, d.minute) for d in local} == {(1, 6, 30)}
+    assert len({(d.year, d.month) for d in local}) == 3
+    disabled = client.patch(f"{PREFIX}/schedules/{created['id']}",
+                            json={"enabled": False}).json()
+    assert disabled["next_runs"] == []
+
+
+def test_candidate_sources_say_what_discovered_them_and_travel_in_bundles(client, engine,
+                                                                           tmp_path):
+    import io
+    import json as _json
+    import zipfile
+
+    from leadscraper.services import ai
+    from leadscraper.services.workspace import default_workspace
+
+    ws = default_workspace(engine)
+    saved = client.post(f"{PREFIX}/configs", json={"document": config_document("Disc")}).json()
+    origin = ai.discovered_by(engine, ws, saved_config_id=saved["id"])
+    assert origin["config_name"] == "Disc" and origin["saved_config_id"] == saved["id"]
+    row = ai._store_candidate(engine, ws, {"url": "https://dentists-directory.example/pune",
+                                           "name": "Pune dentists"},
+                              country="IN", proposed_by="ai", discovered_by=origin)
+    assert row.pop("_new") is True
+    listed = client.get(f"{PREFIX}/ai/candidate-sources").json()["items"]
+    assert listed[0]["discovered_by"]["config_name"] == "Disc"
+    client.post(f"{PREFIX}/ai/candidate-sources/{row['id']}/decision",
+                json={"status": "approved"})
+    bundle = client.get(f"{PREFIX}/bundle/export").content
+    with zipfile.ZipFile(io.BytesIO(bundle)) as zf:
+        carried = _json.loads(zf.read("candidate_sources.json"))
+    assert carried[0]["status"] == "approved"
+    assert carried[0]["discovered_by"] == {"config_name": "Disc"}       # names, not ids
+    # Into another installation: the candidate arrives approved, re-linked by name.
+    from leadscraper.db.engine import open_database
+
+    other = open_database(f"sqlite:///{(tmp_path / 'other.sqlite3').as_posix()}")
+    try:
+        with TestClient(create_app(other)) as second:
+            second.post(f"{PREFIX}/configs", json={"document": config_document("Disc")})
+            report = second.post(f"{PREFIX}/bundle/import",
+                                 files={"file": ("b.zip", bundle, "application/zip")}).json()
+            assert report["candidate_sources"] == {"added": 1, "skipped": 0}
+            got = second.get(f"{PREFIX}/ai/candidate-sources").json()["items"][0]
+            assert got["status"] == "approved"
+            assert got["discovered_by"]["config_name"] == "Disc"
+            assert got["discovered_by"]["saved_config_id"]
+            again = second.post(f"{PREFIX}/bundle/import",
+                                files={"file": ("b.zip", bundle, "application/zip")}).json()
+            assert again["candidate_sources"] == {"added": 0, "skipped": 1}
+    finally:
+        other.dispose()
+
+
+def test_webhook_urls_are_masked_everywhere_the_api_shows_them(client, engine):
+    from sqlalchemy import update
+
+    from leadscraper.db.models import NotificationTarget
+
+    secret = "https://hooks.slack.com/services/T000/B000/SECRETPATH"
+    created = client.post(f"{PREFIX}/notifications", json={
+        "name": "Sales", "kind": "webhook", "config": {"url": secret}})
+    assert created.status_code == 201, created.text
+    target = created.json()
+    assert target["config"]["url"] == "https://hooks.slack.com/***"
+    # An HTTP library's error repeats the URL and its path; neither is shown.
+    with engine.begin() as conn:
+        conn.execute(update(NotificationTarget.__table__).values(last_error=(
+            "ConnectionError: HTTPSConnectionPool(host='hooks.slack.com', port=443): Max "
+            f"retries exceeded with url: /services/T000/B000/SECRETPATH ({secret})")))
+    shown = client.get(f"{PREFIX}/notifications/{target['id']}").text
+    listed = client.get(f"{PREFIX}/notifications").text
+    for text in (shown, listed):
+        assert "SECRETPATH" not in text and "T000" not in text
+    assert "/***" in client.get(f"{PREFIX}/notifications/{target['id']}").json()["last_error"]

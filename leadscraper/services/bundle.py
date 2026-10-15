@@ -11,6 +11,8 @@ A bundle is a zip:
 ``projects.json``           projects (name, description, lead retention)
 ``schedules.json``          schedules, by saved-config name (imported disabled)
 ``settings.json``           workspace settings
+``candidate_sources.json``  sources source discovery proposed, with their
+                            decision and what discovered them (UI-0)
 ``leads/<project>.json``    optional: organisations with their contacts,
                             people, signals, evidence and identity keys
 ``history/<project>.json``  optional: runs with units, failures, AI usage,
@@ -60,7 +62,8 @@ from .. import __version__
 from ..core.secrets import scrub
 from ..db.models import (
     AIUsage, Contact, Evidence, FailureRow, IdentityKey, Organization, OrgAttribute, Person,
-    Project, Run, RunOrganization, SavedConfig, Schedule, Signal, SuppressionList, WorkUnitRow,
+    CandidateSource, Project, Run, RunOrganization, SavedConfig, Schedule, Signal,
+    SuppressionList, WorkUnitRow,
 )
 from ..db.store import slugify_project
 from .errors import Invalid, ServiceError
@@ -88,10 +91,11 @@ CONFIGS = SavedConfig.__table__
 LISTS = SuppressionList.__table__
 SCHEDULES = Schedule.__table__
 PROJECTS = Project.__table__
+CANDIDATES = CandidateSource.__table__
 
 #: Columns never carried across: local ids and foreign keys are remapped.
 _LOCAL = frozenset({"id", "workspace_id", "project_id", "organization_id", "run_id", "list_id",
-                    "saved_config_id", "worker_id", "heartbeat_at"})
+                    "saved_config_id", "worker_id", "heartbeat_at", "first_run_id"})
 _LEAD_CHILDREN = (("identity_keys", KEYS), ("contacts", CONTACTS), ("people", PEOPLE),
                   ("signals", SIGNALS), ("evidence", EVIDENCE), ("attributes", ATTRS))
 
@@ -189,6 +193,16 @@ def export_bundle(engine: Engine, ws: Workspace, *, project_ids: list[int] | Non
             for s in schedules]))
         counts["schedules"] = len(schedules)
         zf.writestr("settings.json", _dump(stored(engine, ws.id)))
+
+        candidates = [dict(r) for r in conn.execute(select(CANDIDATES).where(
+            CANDIDATES.c.workspace_id == ws.id).order_by(CANDIDATES.c.id)).mappings()]
+        zf.writestr("candidate_sources.json", _dump([
+            {**_plain_row(CANDIDATES, c, frozenset({"discovered_by"})),
+             # Names travel, local ids don't: they are looked up again on import.
+             "discovered_by": {k: v for k, v in (c["discovered_by"] or {}).items()
+                               if k in ("config_name", "project")}}
+            for c in candidates]))
+        counts["candidate_sources"] = len(candidates)
 
         presets = 0
         for directory in preset_dirs():
@@ -331,6 +345,7 @@ def import_bundle(engine: Engine, ws: Workspace, data: bytes, *,
         "suppression_lists": {"lists": 0, "entries": 0},
         "projects": {"created": 0, "existing": 0},
         "schedules": {"added": 0, "skipped": 0},
+        "candidate_sources": {"added": 0, "skipped": 0},
         "organizations": {}, "runs": 0}
     with zipfile.ZipFile(io.BytesIO(data)) as zf:
         names = set(zf.namelist())
@@ -345,6 +360,7 @@ def import_bundle(engine: Engine, ws: Workspace, data: bytes, *,
         project_ids = _import_projects(engine, ws, load("projects.json", []), report)
         _import_schedules(engine, ws, load("schedules.json", []), report)
         _import_settings(engine, ws, load("settings.json", {}))
+        _import_candidates(engine, ws, load("candidate_sources.json", []), report)
         org_maps: dict[str, dict[int, int]] = {}
         if leads:
             for slug, project_id in project_ids.items():
@@ -404,6 +420,35 @@ def _import_presets(zf: zipfile.ZipFile, names: list[str], report: dict) -> None
             path = target / f"{Path(filename).stem}-imported.yaml"
         path.write_bytes(content)
         report["presets"]["added"] += 1
+
+
+def _import_candidates(engine: Engine, ws: Workspace, rows: list[dict], report: dict) -> None:
+    """Candidate sources by URL: one already here is kept as it is (its decision stands);
+    a new one arrives with its status, and its origin re-linked by name."""
+    with engine.connect() as conn:
+        held = {r[0] for r in conn.execute(select(CANDIDATES.c.url).where(
+            CANDIDATES.c.workspace_id == ws.id))}
+        configs = {r.name: int(r.id) for r in conn.execute(
+            select(CONFIGS.c.name, CONFIGS.c.id).where(CONFIGS.c.workspace_id == ws.id,
+                                                       CONFIGS.c.version == 1))}
+        projects = {r.name: int(r.id) for r in conn.execute(
+            select(PROJECTS.c.name, PROJECTS.c.id).where(PROJECTS.c.workspace_id == ws.id))}
+    for row in rows:
+        url = str(row.get("url") or "")
+        if not url or url in held:
+            report["candidate_sources"]["skipped"] += 1
+            continue
+        origin = dict(row.get("discovered_by") or {})
+        if origin.get("config_name") in configs:
+            origin["saved_config_id"] = configs[origin["config_name"]]
+        if origin.get("project") in projects:
+            origin["project_id"] = projects[origin["project"]]
+        values = {**_restore(CANDIDATES, row), "discovered_by": origin}
+        values.setdefault("created_at", utcnow())
+        with engine.begin() as conn:
+            conn.execute(CANDIDATES.insert().values(workspace_id=ws.id, **values))
+        held.add(url)
+        report["candidate_sources"]["added"] += 1
 
 
 def _import_lists(engine: Engine, ws: Workspace, rows: list[dict], report: dict) -> None:

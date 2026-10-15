@@ -823,7 +823,8 @@ class ScheduleOut(BaseModel):
         "id": 1, "name": "Monthly Pune dentists", "saved_config_id": 7,
         "config_name": "Pune dentists", "cron": "0 6 1 * *", "timezone": "Asia/Kolkata",
         "enabled": True, "only_new": True, "overrides": {"time_budget_minutes": 120},
-        "next_run_at": NOW, "last_run_at": None, "last_run_id": None, "created_at": NOW})
+        "next_run_at": NOW, "last_run_at": None, "last_run_id": None, "created_at": NOW,
+        "next_runs": ["2026-11-01T00:30:00Z", "2026-12-01T00:30:00Z", "2027-01-01T00:30:00Z"]})
 
     id: int
     name: str
@@ -838,6 +839,9 @@ class ScheduleOut(BaseModel):
     last_run_at: datetime | None
     last_run_id: int | None
     created_at: datetime
+    #: UI-0: the next three firings (UTC; the cron is read in ``timezone``); [] when
+    #: disabled.
+    next_runs: list[datetime] = Field(default_factory=list)
 
 
 class ScheduleCreate(BaseModel):
@@ -986,6 +990,7 @@ class BundleImportResult(BaseModel):
         "saved_configs": {"added": 3, "skipped": 0, "invalid": []},
         "presets": {"added": 0, "skipped": 2}, "suppression_lists": {"lists": 1, "entries": 140},
         "projects": {"created": 1, "existing": 0}, "schedules": {"added": 1, "skipped": 0},
+        "candidate_sources": {"added": 2, "skipped": 0},
         "organizations": {"pune-dentists": {"mode": "verbatim", "imported": 412}}, "runs": 5})
 
     manifest: dict[str, Any]
@@ -994,6 +999,8 @@ class BundleImportResult(BaseModel):
     suppression_lists: dict[str, int]
     projects: dict[str, int]
     schedules: dict[str, int]
+    #: UI-0: candidate sources by URL (one already here keeps its own decision).
+    candidate_sources: dict[str, int] = Field(default_factory=dict)
     organizations: dict[str, Any]
     runs: int
 

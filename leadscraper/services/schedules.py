@@ -51,8 +51,30 @@ def _overrides(values: dict[str, Any] | None) -> dict[str, Any]:
     return values
 
 
+#: How many upcoming firings a schedule shows (UI-0).
+NEXT_RUNS = 3
+
+
+def upcoming(cron: str, tz: str, *, first: datetime | None = None,
+             count: int = NEXT_RUNS) -> list[datetime]:
+    """The next `count` firings (UTC), from `first` (the stored next firing) or from now."""
+    try:
+        when = first or next_run(cron, utcnow(), tz)
+        out = [when]
+        while len(out) < count:
+            when = next_run(cron, when, tz)
+            out.append(when)
+    except CronError:
+        return []
+    return out
+
+
 def _shape(row: dict[str, Any], config_name: str | None) -> dict[str, Any]:
+    next_at = aware(row.get("next_run_at"))
     return {"id": int(row["id"]), "name": row["name"] or config_name or f"schedule {row['id']}",
+            "next_runs": upcoming(row["cron"], row["timezone"] or "UTC",
+                                  first=next_at if row["enabled"] else None)
+            if row["enabled"] else [],
             "saved_config_id": int(row["saved_config_id"]), "config_name": config_name,
             "cron": row["cron"], "timezone": row["timezone"] or "UTC",
             "enabled": bool(row["enabled"]), "only_new": bool(row["only_new"]),

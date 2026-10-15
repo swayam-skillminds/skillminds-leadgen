@@ -107,16 +107,34 @@ def _validate(kind: str, config: dict[str, Any] | None,
     return parsed.model_dump(by_alias=True, exclude_none=True), events
 
 
+def mask_in_text(text: str, url: str | None) -> str:
+    """`text` with a webhook URL -- and its secret path, which an HTTP library's error
+    message repeats on its own ("... with url: /services/T000/B000/XXXX") -- masked."""
+    if not text or not url:
+        return text or ""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url)
+    secret_path = parts.path + (f"?{parts.query}" if parts.query else "")
+    text = text.replace(url, mask_url(url) or "")
+    if len(secret_path) > 1:
+        text = text.replace(secret_path, "/***")
+    return text
+
+
 def _public(row: dict[str, Any]) -> dict[str, Any]:
-    """A target as the API shows it: webhook URLs masked, secrets as configured/not."""
+    """A target as the API shows it: webhook URLs masked (also in its last error),
+    secrets as configured/not (UI-0, audit L4)."""
     config = dict(row.get("config") or {})
+    url = config.get("url")
     if "url" in config:
         config["url"] = mask_url(config["url"])
     secret = config.get("password_secret_name")
     out = {"id": int(row["id"]), "name": row["name"], "kind": row["kind"], "config": config,
            "events": list(row.get("events") or []), "enabled": bool(row["enabled"]),
            "created_at": aware(row["created_at"]), "last_sent_at": aware(row.get("last_sent_at")),
-           "last_error": row.get("last_error") or "", "secret_configured": None}
+           "last_error": mask_in_text(row.get("last_error") or "", url),
+           "secret_configured": None}
     if secret:
         out["secret_configured"] = secret_source(secret) is not None
     return out
@@ -398,4 +416,5 @@ def send_test(engine: Engine, ws: Workspace, target_id: int) -> dict[str, Any]:
     except Exception as exc:
         error = _short(exc)
     _record(engine, target_id, error)
-    return {"ok": not error, "error": error}
+    return {"ok": not error,
+            "error": mask_in_text(error, (target.get("config") or {}).get("url"))}
