@@ -9,7 +9,7 @@ exports the table to CSV and a Google Sheet.
 the free tier of the Google Sheets API.
 
 It started as a Mumbai event-vendor scraper. That run and the **Nashik
-high-end venues** run now ship as presets (`presets/`); see
+high-end venues** run now ship as presets (`leadscraper/presets/`, package data; `presets/<name>.yaml` still resolves); see
 [Nashik venue run](#nashik-venue-run) below. Being built into a backend
 application: see `APP-BUILD-PROMPT.md` and `docs/phase-1-report.md`.
 

@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A failure-tolerant Python lead generator. It discovers businesses from free public sources (Playwright + `requests`, no paid APIs), merges them into one deduplicated **organisation** per business inside a **project**, scores and ranks them, and exports to XLSX / CSV / JSON / Google Sheets. It is a backend application with an HTTP API, a CLI and a worker over one services layer (`APP-BUILD-PROMPT.md`; Phases 0–8 are done (Phase 6: `digital_audit`, `hiring` in `docs/phase-6a-report.md`; `funding_news`, `decision_makers` in `docs/phase-6b-report.md`; Phase 7: `tenders`, `registrations` in `docs/phase-7-report.md`; Phase 8: `tech_stack`, `app_store` in `docs/phase-8-report.md`), see `docs/phase-*-report.md`; the API is documented in `docs/api.md`, deployment in `docs/deploy.md`, the AI layer in `docs/ai.md`). Despite the directory name it does **not** use LangGraph; orchestration is plain Python (`engine/runner.py` drives each lead type's session unit by unit; `docs/engine.md`).
+A failure-tolerant Python lead generator. It discovers businesses from free public sources (Playwright + `requests`, no paid APIs), merges them into one deduplicated **organisation** per business inside a **project**, scores and ranks them, and exports to XLSX / CSV / JSON / Google Sheets. It is a backend application with an HTTP API, a CLI and a worker over one services layer (`APP-BUILD-PROMPT.md`; Phases 0–8 are done (Phase 6: `digital_audit`, `hiring` in `docs/phase-6a-report.md`; `funding_news`, `decision_makers` in `docs/phase-6b-report.md`; Phase 7: `tenders`, `registrations` in `docs/phase-7-report.md`; Phase 8: `tech_stack`, `app_store` in `docs/phase-8-report.md`), see `docs/phase-*-report.md`; the API is documented in `docs/api.md`, deployment in `docs/deploy.md`, the AI layer in `docs/ai.md`). The web UI ("Fieldbook") is being built from `UI-BUILD-PROMPT.md`, one phase per session; UI-0 (the backend prerequisites) is done (`docs/ui-0-report.md`). Despite the directory name it does **not** use LangGraph; orchestration is plain Python (`engine/runner.py` drives each lead type's session unit by unit; `docs/engine.md`).
 
 Runs are described by **run configs** (`config/schema.py`, `schema_version: 1`). Two presets reproduce the original runs:
-- `presets/mumbai-event-vendors.yaml` (Mumbai event vendors), imported from `config.yaml`.
-- `presets/nashik-venues.yaml` (Nashik high-end venues; hospitality vertical), imported from `config.nashik.yaml`. It has its own project, CSV, logs and Sheet tabs (`Nashik Venues` / `Nashik Skipped`), and must never write the Mumbai `Leads` / `Skipped` tabs.
+- `leadscraper/presets/mumbai-event-vendors.yaml` (Mumbai event vendors), imported from `config.yaml`.
+- `leadscraper/presets/nashik-venues.yaml` (Nashik high-end venues; hospitality vertical), imported from `config.nashik.yaml`. It has its own project, CSV, logs and Sheet tabs (`Nashik Venues` / `Nashik Skipped`), and must never write the Mumbai `Leads` / `Skipped` tabs.
 
-The legacy YAMLs still load: `Config.load` imports them on the fly (`config/importer.py`), and the compiled view equals the file key for key.
+The presets are package data (UI-0, audit M5: a plain `pip install` has them); `presets/<name>.yaml` still resolves to them from anywhere (`paths.resolve_config_path`), so `--config presets/…` works as before. The legacy YAMLs still load: `Config.load` imports them on the fly (`config/importer.py`), and the compiled view equals the file key for key.
 
 ## Commands
 
@@ -51,6 +51,7 @@ python -m leadscraper runs list | show ID | pause ID | resume ID | cancel ID | e
 
 # API and server mode (Phase 3; docs/api.md, docs/deploy.md)
 python -m leadscraper api [--host H --port P] | api --openapi FILE   # /api/v1/docs; never scrapes itself
+python -m leadscraper api --openapi docs/openapi.json         # regenerate the committed document (a test fails when stale)
 docker compose up -d [--profile postgres]                     # API + worker (+ Postgres) on a server
 python -m leadscraper status | projects | export --run ID --format xlsx|csv|json [--scope run|new|project]
 python -m leadscraper runs rerun ID | diff ID [--against ID] | failures ID
@@ -150,9 +151,12 @@ services/    the one core under API, CLI and worker (Phase 3): projects, configs
              (queue/control/rerun/diff/events), organizations (filter/provenance/erase), exports, suppression,
              schedules, notifications, settings, retention, health, catalog (+ source health), schema_hints,
              estimates (estimate/preview), bundle, ai (providers, config assist, candidates, usage);
+             UI-0: secrets (key inventory, keychain writes), inbox, records (workbook-equal pages);
              errors.py (NotFound/Conflict/Invalid), workspace.py, query.py
 api/         app.py (create_app, /api/v1), deps.py (current_workspace), schemas.py (models + examples),
-             routers/ (system, projects, configs, runs, operations, ai)
+             routers/ (system, projects, configs, runs, operations, ai, workspace: secrets + inbox);
+             serves the built web UI at / (LEADSCRAPER_WEB_DIR or the package's webui/; UI-1 builds it)
+presets/     (inside the package) the shipped presets, package data
 cli/         python -m leadscraper …; run.py is a shim over cli/run_cmd.py; app_cmds.py = Phase 3 commands
 ```
 
@@ -178,13 +182,16 @@ Output is flushed periodically and on exit. Ctrl-C pauses (in-flight units finis
 - Stages (Phase 6): a unit waits for every unit of a lower `LeadTypeSession.discovery_stage` (hiring, funding_news, tenders, registrations, app_store, tech_stack's and the audit's uploads are stage 1, after the finders).
 - Units that can't run (Phase 7): `LeadTypeSession.unit_skip_reason(unit)` (a source whose API key isn't configured) → planned, never started, recorded `skipped` with "key not configured: … (leadscraper secrets set …); get one at …", listed under the estimate's `unavailable` ("Not run"); asked again on resume. The catalog shows `key.configured` + `register_url`, `/health` the source keys. Post-discovery runs in `LeadType.post_order` (local_business 0, funding_news 0, hiring 5, app_store 6, decision_makers 7, tech_stack 8, digital_audit 10); `post_scope = "run"` sizes a session's estimate by every lead type's expected new orgs.
 - `LEADSCRAPER_PLUGINS=module` loads extra lead types in any process (used by the worker-kill test).
+- UI-0: the estimator simulates stages and the later-stage promise like the scheduler; `estimate()["units"]` is the per-unit plan (kept off the run row). `post_progress` events (lead_type, done, total, status, step) come from the runner and every post-discovery loop (`events.post_progress`). Skip classes: `scheduler.skip_class` (budget / key / stop). A resumed run sums lead-type stats across attempts (`runner.accumulate_stats`) and sizes post-discovery with `done_new`.
+- UI-0: previews jump the queue (`db.runs.next_queued`); a run the worker executes asks `RunRequest.should_yield` on each heartbeat and, if a preview waits, ends `queued` through the `yield` stop request (no workbook, no notification) and resumes after it. A preview samples every lead type: `RunRequest.unit_caps` (first unit of each non-local_business lead type; stored in `request`), lists cut to five rows. Run one worker per installation (`docs/deploy.md`: the RateLimiter is per process).
 
 **Services and API (Phase 3, `docs/api.md`):**
 - Business logic lives in `services/` only. Routers and CLI commands parse input, call one service function `(engine, workspace, …)` and render the result. Services raise `NotFound` / `Conflict` / `Invalid` (→ 404 / 409 / 422; CLI exit 2).
 - Every request resolves its workspace in `api/deps.py: current_workspace` (one default workspace until login exists). The API has no auth: it binds to localhost by default.
 - The API never scrapes. `POST /runs` and `POST /preview` insert queued runs. The worker executes them in its own database (`RunRequest.engine`), geocodes API-queued configs, fires due schedules, purges by retention hourly, and stores a preview's sample on the run (`stats.preview`). `runner.execute` notifies the workspace's targets after a run; a failure there is logged, never raised.
 - A dry run (estimate) drops the project it created if nothing was written (`LeadStore.drop_project_if_unused`).
-- Run membership: `run_organizations.action` is new / updated / **unchanged** (found again with nothing to add; upgraded to updated by a later write). It powers `GET /runs/{id}/diff` and `scope=new` exports.
+- Run membership: `run_organizations.action` is new / updated / **unchanged** (found again with nothing to add; upgraded to updated by a later write). It powers `GET /runs/{id}/diff` and `scope=new` exports. A signal first recorded since `against` (`signals.first_run_id`, migration 0007; a refresh keeps it) makes a known organisation `updated` with a `reason` and keeps it in `scope=new` (audit M4).
+- UI-0 services: `secrets` (inventory from the catalog's `key{}`, the AI providers and `notify-…` targets; writes to the keychain only, refused in server mode; never values), `inbox` (`inbox_items`, migration 0007; `record_run` after every run, schedules, source discovery; shared read state), `records` (pages of the workbook's own `ExportTable`, cached by a data fingerprint; `as_of` pins scores). Lead types declare `grid` (`GridAxes`), `form_options()` and `needs_places()` (a list-only search may omit `geography.places`).
 - Exports are rebuilt from the DB with the run's own config. Suppression lists named in `filters.suppression_lists`, plus the workspace's "Erasure requests" list, apply to exports and to the run's CSV/Sheet (exclude only; flags are API/CLI-export columns).
 - Secrets never reach the DB, logs, bundles or exports: `core/secrets.py` (env `LEADSCRAPER_SECRET_<NAME>` → `/run/secrets` / `LEADSCRAPER_SECRETS_DIR` → keyring). Configs refer to secrets by name (`*_secret_name`); `scrub()` removes secret-looking keys from exported documents.
 - Saved configs are compared in their stored (JSON) form: YAML integer keys become strings in the JSON column (venue price bands; `venues.py` reads them with `float(k)`).

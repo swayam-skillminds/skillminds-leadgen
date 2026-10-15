@@ -963,3 +963,35 @@ def test_deploy_docs_recommend_one_worker():
     text = (Path(__file__).resolve().parent.parent / "docs" / "deploy.md").read_text()
     assert "one worker" in text.lower()
     assert "RateLimiter" in text
+
+
+def test_a_firing_schedule_lands_in_the_inbox(client, engine):
+    from datetime import timedelta
+
+    from sqlalchemy import update
+
+    from leadscraper.db.models import Schedule
+    from leadscraper.services.query import utcnow
+    from leadscraper.services.schedules import fire_due
+
+    saved = client.post(f"{PREFIX}/configs", json={"document": config_document("Fire")}).json()
+    schedule = client.post(f"{PREFIX}/schedules", json={
+        "saved_config_id": saved["id"], "cron": "@daily", "name": "Daily Fire"}).json()
+    with engine.begin() as conn:
+        conn.execute(update(Schedule.__table__).values(next_run_at=utcnow() - timedelta(1)))
+    [run_id] = fire_due(engine)
+    item = client.get(f"{PREFIX}/inbox").json()["items"][0]
+    assert item["kind"] == "schedule_fired" and item["run_id"] == run_id
+    assert item["link"] == {"run_id": run_id, "schedule_id": schedule["id"]}
+    assert item["title"] == f"Schedule 'Daily Fire' started run {run_id}"
+
+
+def test_the_committed_openapi_document_is_current(engine):
+    """The web UI's client is generated from docs/openapi.json (UI-1); it must match the
+    API. Regenerate: python -m leadscraper api --openapi docs/openapi.json"""
+    import json as _json
+
+    committed = (Path(__file__).resolve().parent.parent / "docs" / "openapi.json").read_text(
+        encoding="utf-8")
+    current = _json.dumps(create_app(engine).openapi(), indent=1) + "\n"
+    assert committed == current, "docs/openapi.json is stale: regenerate it"

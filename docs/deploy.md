@@ -30,7 +30,7 @@ It holds:
 - `leadscraper.sqlite3`, the database, in SQLite mode;
 - `cache/` (geocoding, AI responses);
 - `projects/<slug>/` (each project's CSV and logs);
-- `presets/` (presets imported from bundles);
+- `presets/` (presets imported from bundles; the shipped ones are package data);
 - `legacy-copies/`.
 
 `LEADSCRAPER_DB_URL` points the application at another database instead, e.g. Postgres.
