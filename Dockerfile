@@ -2,6 +2,16 @@
 #   docker compose up            -> the API (port 8000) + a worker (+ optional Postgres)
 # The same image runs `leadscraper api` or `leadscraper worker`; see docker-compose.yml
 # and docs/deploy.md.
+# The web UI is built in its own stage (UI-1), so the final image has the built files
+# inside the package and no Node.
+FROM node:24-slim AS web
+WORKDIR /src/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+# Vite writes to ../leadscraper/webui (= /src/leadscraper/webui).
+RUN npm run build
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -29,6 +39,7 @@ RUN pip install --upgrade pip \
 
 # The application (an editable install; the presets and the built web UI are package data).
 COPY leadscraper ./leadscraper
+COPY --from=web /src/leadscraper/webui ./leadscraper/webui
 COPY run.py ./
 
 RUN useradd --create-home --uid 1000 leads \

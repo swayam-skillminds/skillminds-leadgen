@@ -5,7 +5,9 @@
 #   bundle-*      a bundle made on each OS is imported on every OS
 #   docker        `docker compose up` builds, starts API + worker, and passes /health
 #   wheel         a plain (non-editable) install from a built wheel has the presets
-#                 (audit M5) and serves the API, run from outside the checkout
+#                 (audit M5) and the built web UI, and serves both, run from outside the checkout
+#   web           the web UI (UI-1): generated API client drift, lint, types, unit tests,
+#                 build, and the Playwright e2e suite against the real API and worker
 name: ci
 
 on:
@@ -62,6 +64,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the web UI into the package (leadscraper/webui, package data)
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
       - name: Build a wheel and install it (not editable) in a clean venv
         run: |
           python -m pip install build
@@ -84,7 +96,49 @@ jobs:
               files = {p["file"] for p in client.get("/api/v1/presets").json()}
               assert {"nashik-venues.yaml", "mumbai-event-vendors.yaml"} <= files, files
               assert client.get("/api/v1/health").status_code == 200
+              # The UI ships inside the wheel: / and client routes serve the app.
+              for path in ("/", "/specimen", "/settings/system"):
+                  page = client.get(path)
+                  assert page.status_code == 200 and 'id="root"' in page.text, path
           PY
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the backend (the e2e suite runs the real API and worker)
+        working-directory: .
+        run: python -m pip install -e .
+      - run: npm ci --no-audit --no-fund
+      - name: The generated API client matches docs/openapi.json
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/api/schema.d.ts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: e2e (Playwright + axe) against the real API and worker
+        env:
+          PYTHON: python
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/playwright-report/
 
   bundle-make:
     strategy:
@@ -153,6 +207,10 @@ jobs:
           print("health:", health["status"], {k: v["status"] for k, v in checks.items()})
           EOF
           curl -fsS http://127.0.0.1:8000/api/v1/openapi.json -o /dev/null
+          # The image serves the built web UI at / (and client routes), with no Node in it.
+          curl -fsS http://127.0.0.1:8000/ | grep -q 'id="root"'
+          curl -fsS http://127.0.0.1:8000/specimen | grep -q 'id="root"'
+          if docker compose exec -T api sh -c 'command -v node'; then echo "node in the image"; exit 1; fi
       - name: Logs
         if: always()
         run: docker compose logs --no-color | tail -200

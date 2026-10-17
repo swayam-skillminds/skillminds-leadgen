@@ -23,3 +23,8 @@ venv/
 tests/
 tools/
 docs/
+# The web UI is built inside the image (the `web` stage), never copied from the host.
+web/node_modules/
+web/test-results/
+web/playwright-report/
+leadscraper/webui/
