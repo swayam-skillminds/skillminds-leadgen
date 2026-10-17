@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
-/* Type (A.4): Atkinson Hyperlegible Next + Mono, self-hosted (bundled by Vite), with
-   Noto fallbacks for Devanagari and Arabic business names. Each face's unicode-range
-   means a fallback only downloads when such a name is on screen. */
+/* Type (docs/ui-design-direction.md §4): Bricolage Grotesque for display and big numbers
+   (wght + opsz, so large sizes get its display cut), Atkinson Hyperlegible Next + Mono for
+   body and data, Noto fallbacks for Devanagari and Arabic business names. All self-hosted;
+   each face's unicode-range means a fallback only downloads when such text is on screen. */
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 /* The real italic (margin labels are italic): never a slanted roman. */
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
@@ -12,57 +14,84 @@
 @import "@fontsource/noto-sans-arabic/arabic-400.css";
 @import "@fontsource/noto-sans-arabic/arabic-700.css";
 
-/* Design tokens (UI-BUILD-PROMPT A.4). Colour = data only: navy is the one accent
-   (primary action, focus, selection); the score fills appear only where a score is.
-   Light is the agreed set; dark is derived in UI-1 and approved at /specimen.
-   Tokens hang off [data-theme] so a subtree can show the other theme (the specimen). */
+/* Design tokens (UI-REDESIGN-PROMPT A.4, docs/ui-design-direction.md §3): a warm notebook
+   ground, ink-navy text and outlines, four bright accents used as fills (ink text on them;
+   text in an accent hue uses its -deep shade), and navy as the one interaction colour.
+   Score fills keep their low / mid / high meaning. Night is composed, not inverted.
+   Tokens hang off [data-theme] so a subtree can show the other theme (the style guide). */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --fb-ink: #1c2430;
-  --fb-ink-2: #505c6e; /* secondary text: 6.5:1 on paper */
-  --fb-paper: #fafbfc;
-  --fb-paper-2: #eef1f5; /* header and band fills */
-  --fb-rule: #d6dce4;
-  --fb-rule-strong: #7d8898; /* control boundaries: 3.5:1 on paper (WCAG 1.4.11) */
-  --fb-navy: #1f3864;
+  --fb-ink: #1a2238;
+  --fb-ink-2: #4d5670; /* secondary text: 6.8:1 on paper */
+  --fb-paper: #fbf6ec;
+  --fb-paper-2: #f3eadb; /* sunken bands, headers */
+  --fb-surface: #fffdf8; /* raised cards and popovers */
+  --fb-rule: #e4d9c6;
+  --fb-rule-strong: #857a68; /* control boundaries: 3.9:1 on paper (WCAG 1.4.11) */
+  --fb-outline: #1a2238; /* illustration and sticker outlines */
+  --fb-navy: #1f3864; /* the workbook's navy: action, focus, selection */
   --fb-on-navy: #ffffff;
-  --fb-score-low: #f8c9c4;
-  --fb-score-mid: #fff0c2;
-  --fb-score-high: #c6e7c8;
-  --fb-on-score: #1c2430;
+  --fb-tangerine: #ff7a3d;
+  --fb-tangerine-soft: #ffe1d0;
+  --fb-tangerine-deep: #a83c08;
+  --fb-mint: #4fd1a1;
+  --fb-mint-soft: #d2f4e6;
+  --fb-mint-deep: #0d7552;
+  --fb-sky: #6cb8ff;
+  --fb-sky-soft: #dbedff;
+  --fb-sky-deep: #1d5ea6;
+  --fb-sunflower: #ffc93c;
+  --fb-sunflower-soft: #fff0c2;
+  --fb-sunflower-deep: #855600;
+  --fb-on-accent: #1a2238; /* text and glyphs on a bright fill */
+  --fb-cream: #fff6dc; /* Pip's belly */
+  --fb-score-low: #ffc6bb;
+  --fb-score-mid: #ffe596;
+  --fb-score-high: #bdeccd;
+  --fb-on-score: #1a2238;
+  --fb-shadow: 26 34 56; /* shadows are tinted from ink, as rgb channels */
+  --fb-glow: 0; /* night turns on a soft accent glow for stickers and running tiles */
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --fb-ink: #e3e8ef;
-  --fb-ink-2: #a3aebd;
-  --fb-paper: #11161d;
-  --fb-paper-2: #1a212b;
-  --fb-rule: #2c3542;
-  --fb-rule-strong: #647185;
-  /* The workbook navy is too dark to see on a dark page; the accent keeps its hue,
-     lightened, and text on it turns dark. */
-  --fb-navy: #8ea9db;
-  --fb-on-navy: #0e1726;
-  /* Scores keep their meaning: the workbook's own fills, with dark text (option A).
-     Option B (deep fills) is on the specimen for the user's choice. */
-  --fb-score-low: #f8c9c4;
-  --fb-score-mid: #fff0c2;
-  --fb-score-high: #c6e7c8;
-  --fb-on-score: #1c2430;
-}
-
-[data-theme="dark"][data-scores="deep"],
-[data-theme="dark"] [data-scores="deep"] {
-  --fb-score-low: #5e2c28;
-  --fb-score-mid: #5a4b1a;
-  --fb-score-high: #244a2b;
-  --fb-on-score: #f1f4f8;
+  --fb-ink: #f5efe3;
+  --fb-ink-2: #b9bdcc;
+  --fb-paper: #0f1526;
+  --fb-paper-2: #161e34;
+  --fb-surface: #1b2440;
+  --fb-rule: #2b3657;
+  --fb-rule-strong: #77819f;
+  --fb-outline: #0a0f1c;
+  /* The workbook navy can't be seen on a night sky: a glowing periwinkle, dark text on it. */
+  --fb-navy: #a9c1ff;
+  --fb-on-navy: #0f1526;
+  --fb-tangerine: #ff8a52;
+  --fb-tangerine-soft: #3b2419;
+  --fb-tangerine-deep: #ff9b6a;
+  --fb-mint: #5ee0b0;
+  --fb-mint-soft: #12362c;
+  --fb-mint-deep: #6ee8bb;
+  --fb-sky: #7cc4ff;
+  --fb-sky-soft: #142b48;
+  --fb-sky-deep: #8ccbff;
+  --fb-sunflower: #ffd45c;
+  --fb-sunflower-soft: #3a3015;
+  --fb-sunflower-deep: #ffd45c;
+  --fb-on-accent: #0f1526;
+  --fb-cream: #fff3d1;
+  /* Scores keep their meaning and the workbook's look: light fills, dark text. */
+  --fb-score-low: #ffc6bb;
+  --fb-score-mid: #ffe596;
+  --fb-score-high: #bdeccd;
+  --fb-on-score: #1a2238;
+  --fb-shadow: 2 4 12;
+  --fb-glow: 1;
 }
 
 /* Only the tokens exist as colours: Tailwind's palette is switched off, so a stray
-   `bg-blue-500` doesn't compile. One corner radius. */
+   `bg-blue-500` doesn't compile. Radii and shadows are ours too. */
 @theme {
   --color-*: initial;
   --radius-*: initial;
@@ -76,22 +105,70 @@
   --color-ink-2: var(--fb-ink-2);
   --color-paper: var(--fb-paper);
   --color-paper-2: var(--fb-paper-2);
+  --color-surface: var(--fb-surface);
   --color-rule: var(--fb-rule);
   --color-rule-strong: var(--fb-rule-strong);
+  --color-outline: var(--fb-outline);
   --color-navy: var(--fb-navy);
   --color-on-navy: var(--fb-on-navy);
+  --color-tangerine: var(--fb-tangerine);
+  --color-tangerine-soft: var(--fb-tangerine-soft);
+  --color-tangerine-deep: var(--fb-tangerine-deep);
+  --color-mint: var(--fb-mint);
+  --color-mint-soft: var(--fb-mint-soft);
+  --color-mint-deep: var(--fb-mint-deep);
+  --color-sky: var(--fb-sky);
+  --color-sky-soft: var(--fb-sky-soft);
+  --color-sky-deep: var(--fb-sky-deep);
+  --color-sunflower: var(--fb-sunflower);
+  --color-sunflower-soft: var(--fb-sunflower-soft);
+  --color-sunflower-deep: var(--fb-sunflower-deep);
+  --color-on-accent: var(--fb-on-accent);
+  --color-cream: var(--fb-cream);
   --color-score-low: var(--fb-score-low);
   --color-score-mid: var(--fb-score-mid);
   --color-score-high: var(--fb-score-high);
   --color-on-score: var(--fb-on-score);
+  /* The block's lead-type accent (set per block as --fb-accent*). */
+  --color-accent: var(--fb-accent, var(--fb-tangerine));
+  --color-accent-soft: var(--fb-accent-soft, var(--fb-tangerine-soft));
+  --color-accent-deep: var(--fb-accent-deep, var(--fb-tangerine-deep));
 
   --font-sans: var(--fb-font-sans);
   --font-mono: var(--fb-font-mono);
 
-  --radius-fb: 3px;
+  --radius-tile: 6px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* Offset + soft blur, tinted from ink (no zero-blur block shadows). */
+  --shadow-sm: 0 1px 0 rgb(var(--fb-shadow) / 0.06), 0 2px 6px -2px rgb(var(--fb-shadow) / 0.14);
+  --shadow-md: 0 2px 0 rgb(var(--fb-shadow) / 0.06), 0 10px 24px -10px rgb(var(--fb-shadow) / 0.28);
+  --shadow-lift: 0 3px 0 rgb(var(--fb-shadow) / 0.08), 0 18px 36px -14px rgb(var(--fb-shadow) / 0.36);
+
+  --text-display: clamp(2.75rem, 6vw + 1rem, 5.75rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
 }
 
+/* Motion tokens (docs/ui-design-direction.md §6), mirrored in src/motion/tokens.ts; a test
+   keeps the two equal. CSS owns everything that runs per grid tile. */
 :root {
+  --fb-dur-instant: 80ms;
+  --fb-dur-fast: 160ms;
+  --fb-dur-normal: 280ms;
+  --fb-dur-slow: 400ms;
+  --fb-dur-story: 700ms;
+  --fb-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --fb-ease-move: cubic-bezier(0.25, 1, 0.5, 1);
+  --fb-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* A spring in CSS: one 6 % overshoot, then settle (press release, tile pop). */
+  --fb-ease-spring: linear(0, 0.18 7%, 0.62 18%, 0.95 30%, 1.06 42%, 1.04 52%, 1 64%, 0.995 78%, 1);
+
+  --fb-font-display: "Bricolage Grotesque Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --fb-font-sans: "Atkinson Hyperlegible Next Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
     system-ui, sans-serif;
   --fb-font-mono: "Atkinson Hyperlegible Mono Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
@@ -104,25 +181,28 @@
     color: var(--fb-ink);
     font-family: var(--fb-font-sans);
     font-size: 100%;
-    line-height: 1.5;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    scrollbar-color: var(--fb-rule-strong) transparent;
   }
 
   body {
     min-height: 100dvh;
+    background: var(--fb-paper);
+    caret-color: var(--fb-tangerine-deep);
   }
 
   /* One visible focus style everywhere: the navy ring (A.9). */
   :focus-visible,
   [data-focus-visible] {
-    outline: 2px solid var(--fb-navy);
+    outline: 3px solid var(--fb-navy);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--fb-navy);
-    color: var(--fb-on-navy);
+    background: var(--fb-sunflower);
+    color: var(--fb-on-accent);
   }
 
   h1,
@@ -130,43 +210,305 @@
   h3 {
     text-wrap: balance;
   }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.08em;
+  }
+
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
 }
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
+/* Display type: Bricolage at its display cut. */
+@utility font-display {
+  font-family: var(--fb-font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+}
+
+/* The notebook ground: a faint survey grid on the paper. */
+@utility graph-paper {
+  background-color: var(--fb-paper);
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+/* A sticker: ink outline, flat fill, soft tinted shadow (night adds the accent's glow). */
+@utility sticker {
+  border: 2.5px solid var(--fb-outline);
+  box-shadow:
+    0 3px 0 rgb(var(--fb-shadow) / 0.12),
+    0 14px 28px -14px rgb(var(--fb-shadow) / 0.4),
+    0 0 calc(var(--fb-glow) * 28px) calc(var(--fb-glow) * -6px) var(--fb-accent, transparent);
+}
+
 /* "Skipped (budget)" is hatched: texture, never colour (A.5). */
 @utility hatch {
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--fb-rule) 0 1px,
-    transparent 1px 6px
-  );
+  background-image: repeating-linear-gradient(135deg, var(--fb-rule-strong) 0 1px, transparent 1px 6px);
 }
 
-/* Motion is for state changes only (A.3), and none when the viewer asks for none. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0s !important;
-    animation-duration: 0s !important;
+/* Pressable controls: they press on :active at once and spring back on release. */
+@utility press {
+  transition:
+    transform var(--fb-dur-normal) var(--fb-ease-spring),
+    background-color var(--fb-dur-fast) ease,
+    color var(--fb-dur-fast) ease,
+    box-shadow var(--fb-dur-fast) ease;
+  &:active,
+  &[data-pressed] {
+    transform: scale(0.96);
+    transition-duration: 0ms;
   }
 }
 
-/* A cell fills when its unit's state changes (A.3). Removed by reduced motion above. */
-@keyframes fb-fill {
-  from {
-    transform: scale(0.45);
-    opacity: 0.35;
+/* ---- The map's motion: CSS, so 648 tiles stay on the compositor ------------------------ */
+
+/* A tile pops when its part of the map finishes (state changes only, never on load). */
+@keyframes fb-pop {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.4;
   }
-  to {
+  100% {
     transform: scale(1);
     opacity: 1;
   }
 }
 
-.fb-fill {
-  animation: fb-fill 180ms ease-out;
+.fb-pop {
+  animation: fb-pop var(--fb-dur-normal) var(--fb-ease-spring) both;
+}
+
+/* A failed tile shakes once. */
+@keyframes fb-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(3px);
+  }
+  60% {
+    transform: translateX(-2px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+}
+
+.fb-shake {
+  animation: fb-shake var(--fb-dur-slow) var(--fb-ease-move) both;
+}
+
+/* Running tiles pulse in a wave (--wave staggers by position). A working indicator: the
+   only kind of loop allowed, and paused off-screen ([data-offscreen]). */
+@keyframes fb-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  70%,
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.fb-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: var(--radius-tile);
+  border: 2px solid var(--fb-accent, var(--fb-tangerine));
+  animation: fb-pulse 1.6s var(--fb-ease-enter) infinite;
+  animation-delay: calc(var(--wave, 0) * 90ms);
+  pointer-events: none;
+}
+
+[data-offscreen] .fb-pulse::after {
+  animation-play-state: paused;
+}
+
+/* A digit of an odometer rolls in from the direction the value moved. */
+@keyframes fb-roll-up {
+  from {
+    transform: translateY(0.9em);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.fb-roll {
+  display: inline-block;
+  animation: fb-roll-up var(--fb-dur-normal) var(--fb-ease-enter) both;
+}
+
+/* Page transitions between routes (View Transitions): a short fade and rise. */
+::view-transition-old(root) {
+  animation: fb-page-out var(--fb-dur-fast) var(--fb-ease-exit) both;
+}
+
+::view-transition-new(root) {
+  animation: fb-page-in var(--fb-dur-normal) var(--fb-ease-enter) both;
+}
+
+@keyframes fb-page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fb-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Reduced motion (A.3): no travel, no loops, no shakes. Meaningful opacity and colour
+   changes stay, shortened, so feedback is still visible. Motion's own animations follow
+   <MotionConfig reducedMotion="user">. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fb-pop,
+  .fb-roll {
+    animation-name: fb-fade !important;
+  }
+
+  .fb-shake {
+    animation: none !important;
+  }
+
+  .fb-pulse::after {
+    animation: none !important;
+    opacity: 0.6;
+    transform: none;
+  }
+
+  .press:active,
+  .press[data-pressed] {
+    transform: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes fb-fade {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* While the theme flips, nothing transitions (or every themed property animates at once). */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* Popovers and menus emerge from their trigger (React Aria sets the anchor point). */
+@keyframes fb-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+@keyframes fb-popover-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+.fb-popover {
+  transform-origin: var(--trigger-anchor-point, top right);
+}
+
+.fb-popover[data-entering] {
+  animation: fb-popover-in var(--fb-dur-normal) var(--fb-ease-enter);
+}
+
+.fb-popover[data-exiting] {
+  animation: fb-popover-out var(--fb-dur-fast) var(--fb-ease-exit);
+}
+
+/* The workbook action glows a few times when a search finishes (a ring that fades out). */
+@keyframes fb-glow {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.fb-glow {
+  position: relative;
+}
+
+.fb-glow::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 3px solid var(--fb-sunflower);
+  animation: fb-glow 1.1s var(--fb-ease-enter) 3;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* A still ring instead of three pulses. */
+  .fb-glow::after {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Annotations appear already drawn (Motion draws them with the dash array). */
+  .fb-draw {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
 }

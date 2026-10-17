@@ -1,4 +1,5 @@
-// Repo-wide rules for the UI's source (UI-BUILD-PROMPT A.3, A.4).
+// Repo-wide rules for the UI's source (UI-REDESIGN-PROMPT A.4 and section 2; UI-BUILD-PROMPT A.3):
+// tokens only, one product name, no em-dashes, AA contrast for every token pair in both themes.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -45,24 +46,44 @@ describe("tokens meet WCAG 2.2 AA", () => {
   };
   const light = block('[data-theme="light"]');
   const dark = { ...light, ...block('[data-theme="dark"] {') };
+  const ACCENTS = ["tangerine", "mint", "sky", "sunflower"];
 
-  it.each([
-    ["light", light],
-    ["dark", dark],
-  ])("%s: text 4.5:1, controls and focus 3:1", (_, t) => {
-    expect(contrast(t.ink, t.paper)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(t["ink-2"], t.paper)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(t["ink-2"], t["paper-2"])).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(t["on-navy"], t.navy)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(t.navy, t.paper)).toBeGreaterThanOrEqual(3);
-    expect(contrast(t["rule-strong"], t.paper)).toBeGreaterThanOrEqual(3);
-    for (const level of ["low", "mid", "high"]) expect(contrast(t["on-score"], t[`score-${level}`])).toBeGreaterThanOrEqual(4.5);
+  it("defines every light colour token for night too", () => {
+    const night = block('[data-theme="dark"] {');
+    expect(Object.keys(light).filter((name) => !(name in night))).toEqual([]);
   });
 
-  it("keeps the agreed light tokens (A.4)", () => {
-    expect(light).toMatchObject({
-      ink: "#1c2430", paper: "#fafbfc", rule: "#d6dce4", navy: "#1f3864",
-      "score-low": "#f8c9c4", "score-mid": "#fff0c2", "score-high": "#c6e7c8",
-    });
+  it.each([
+    ["day", light],
+    ["night", dark],
+  ])("%s: text 4.5:1, controls and focus 3:1", (_, t) => {
+    for (const ground of ["paper", "paper-2", "surface"]) {
+      expect(contrast(t.ink, t[ground])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t["ink-2"], t[ground])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t.navy, t[ground])).toBeGreaterThanOrEqual(3);
+      expect(contrast(t["rule-strong"], t[ground])).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(t["on-navy"], t.navy)).toBeGreaterThanOrEqual(4.5);
+    for (const level of ["low", "mid", "high"]) expect(contrast(t["on-score"], t[`score-${level}`])).toBeGreaterThanOrEqual(4.5);
+    for (const accent of ACCENTS) {
+      // Bright accents are fills with ink on them; text in an accent hue uses -deep.
+      expect(contrast(t["on-accent"], t[accent])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t[`${accent}-deep`], t.paper)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t[`${accent}-deep`], t[`${accent}-soft`])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t.ink, t[`${accent}-soft`])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps the workbook sibling: its navy for interaction, and the score fills' meaning", () => {
+    expect(light.navy).toBe("#1f3864");
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    for (const t of [light, dark]) {
+      const [lr, lg] = rgb(t["score-low"]);
+      const [mr, mg, mb] = rgb(t["score-mid"]);
+      const [hr, hg] = rgb(t["score-high"]);
+      expect(lr).toBeGreaterThan(lg); // low reads red
+      expect(Math.min(mr, mg)).toBeGreaterThan(mb); // mid reads amber
+      expect(hg).toBeGreaterThan(hr); // high reads green
+    }
   });
 });
