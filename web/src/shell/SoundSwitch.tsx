@@ -8,7 +8,6 @@ export function SoundSwitch({ showLabel = false }: { showLabel?: boolean }) {
     <ToggleButton
       isSelected={on}
       onChange={setSoundEnabled}
-      aria-label="Sounds"
       className="press flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-pill border-2 border-ink bg-surface px-2 text-[0.8125rem] font-semibold data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
     >
       <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -19,7 +18,8 @@ export function SoundSwitch({ showLabel = false }: { showLabel?: boolean }) {
           <path d="M13.2 7.6l4.6 4.8M17.8 7.6l-4.6 4.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
         )}
       </svg>
-      <span className={showLabel ? "" : "sr-only"}>{on ? "Sounds on" : "Sounds off"}</span>
+      {/* The name stays "Sounds"; on or off is the button's pressed state. */}
+      <span className={showLabel ? "" : "sr-only"}>Sounds</span>
     </ToggleButton>
   );
 }

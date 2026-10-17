@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { useId } from "react";
 import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { springs } from "../motion/tokens";
 import { useTheme, type ThemeChoice } from "./theme";
@@ -40,6 +41,8 @@ const CHOICES: { id: ThemeChoice; label: string; hint: string }[] = [
 
 export function ThemeSwitch({ showLabels = false }: { showLabels?: boolean }) {
   const { choice, setChoice } = useTheme();
+  // One knob per switch: a shared layoutId would let two switches steal each other's knob.
+  const knob = useId();
   return (
     <ToggleButtonGroup
       aria-label="Theme"
@@ -63,7 +66,7 @@ export function ThemeSwitch({ showLabels = false }: { showLabels?: boolean }) {
             <>
               {isSelected ? (
                 <motion.span
-                  layoutId="theme-knob"
+                  layoutId={knob}
                   className="absolute inset-0 rounded-pill bg-navy"
                   transition={springs.snappy}
                   aria-hidden="true"

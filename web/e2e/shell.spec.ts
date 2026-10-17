@@ -11,7 +11,12 @@ test.describe("the shell, served by FastAPI", () => {
     const status = page.getByRole("link", { name: /^System status: (Local|Server):/ });
     await expect(status).toBeVisible();
     await expect(status).not.toHaveAttribute("data-status", "down");
-    await expect(page.getByRole("heading", { name: "Home" })).toBeVisible();
+    // A first visit lands on the welcome tour; skipping it shows Home from then on.
+    await expect(page.getByRole("heading", { name: "Find your next customers" })).toBeVisible();
+    await page.getByRole("button", { name: "Skip to Home" }).click();
+    await expect(page.getByRole("heading", { name: "Where to next?" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Where to next?" })).toBeVisible();
   });
 
   test("deep links open the app at that route; the API keeps its own 404s", async ({ page, request }) => {
@@ -36,7 +41,7 @@ test.describe("the shell, served by FastAPI", () => {
     await expect(page.getByRole("link", { name: "Fieldbook home" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Home", exact: true })).toBeFocused();
-    await page.getByRole("radio", { name: "Dark" }).first().click();
+    await page.getByRole("radio", { name: "Night" }).first().click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

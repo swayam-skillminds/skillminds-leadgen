@@ -150,6 +150,9 @@ function Recent() {
 }
 
 export function Home() {
+  // Pip greets from the header only when the empty state below isn't already showing Pip.
+  const runs = useQuery(recentRunsQuery);
+  const showPip = Boolean(runs.data && runs.data.items.length > 0);
   return (
     <>
       <section className="graph-paper border-b-2 border-rule">
@@ -169,7 +172,7 @@ export function Home() {
               </Link>
             </div>
           </div>
-          <Pip state="idle" size={150} className="max-sm:hidden" />
+          {showPip ? <Pip state="idle" size={150} className="max-sm:hidden" /> : null}
         </Container>
       </section>
       <Container className="py-12">

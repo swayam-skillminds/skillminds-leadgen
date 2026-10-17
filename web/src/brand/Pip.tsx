@@ -150,7 +150,7 @@ export function Pip({
 
         {/* Wings: folded by default, up when celebrating, shrugged on oops. */}
         <motion.path
-          d="M58 72 Q44 63 30 73 Q27 88 40 94 Q54 92 58 72 Z"
+          d="M58 74 Q46 66 34 75 Q32 87 42 92 Q54 90 58 74 Z"
           fill="var(--fb-tangerine)"
           stroke={OUTLINE}
           strokeWidth={STROKE}
@@ -161,7 +161,7 @@ export function Pip({
         />
         {state === "celebrating" ? (
           <motion.path
-            d="M62 72 Q76 63 90 73 Q93 88 80 94 Q66 92 62 72 Z"
+            d="M62 74 Q74 66 86 75 Q88 87 78 92 Q66 90 62 74 Z"
             fill="var(--fb-tangerine)"
             stroke={OUTLINE}
             strokeWidth={STROKE}

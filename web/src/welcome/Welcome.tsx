@@ -111,7 +111,7 @@ function Beat({ step, title, children, art, flip = false }: { step: number; titl
       viewport={{ once: true, margin: "-15% 0px" }}
       transition={{ duration: duration.story, ease: ease.enter }}
     >
-      <div className={flip ? "lg:order-2" : ""}>
+      <div className={`min-w-0 ${flip ? "lg:order-2" : ""}`}>
         <p className="mb-3 inline-flex items-center gap-2 font-display text-lg font-bold text-tangerine-deep">
           <span className="sticker flex size-9 items-center justify-center rounded-pill bg-tangerine text-on-accent" aria-hidden="true">
             {step}
@@ -121,7 +121,7 @@ function Beat({ step, title, children, art, flip = false }: { step: number; titl
         <h3 className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] leading-tight font-extrabold">{title}</h3>
         <p className="mt-3 max-w-[48ch] text-lg text-ink-2">{children}</p>
       </div>
-      <div className={flip ? "lg:order-1" : ""}>{art}</div>
+      <div className={`min-w-0 ${flip ? "lg:order-1" : ""}`}>{art}</div>
     </motion.div>
   );
 }
@@ -176,7 +176,8 @@ function ExploreArt() {
 
   return (
     <div ref={ref} className="relative">
-      <div aria-hidden="true">
+      {/* Illustration: inert, so its tiles never take focus or reach screen readers. */}
+      <div inert aria-hidden="true">
         <GridBlock block={{ leadType: "local_business", title: "Local businesses", descriptor: DEMO_DESCRIPTOR, units }} counts={false} />
       </div>
       <span aria-hidden="true" className="absolute -top-3 -right-2 rotate-6 rounded-sm bg-sunflower px-2 py-0.5 text-xs font-bold text-on-accent sticker">
