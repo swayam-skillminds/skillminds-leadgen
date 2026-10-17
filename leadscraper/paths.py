@@ -4,7 +4,8 @@ Two roots, kept apart on purpose:
 
 * ``PROJECT_ROOT`` -- the source checkout. Legacy config paths ("data/leads.csv")
   are relative to it, so existing runs keep writing where they always did. An
-  installed package without a checkout uses ``data_dir()`` instead.
+  installed package without a checkout, or a checkout it can't write to (the Docker
+  image), uses ``data_dir()`` instead.
 * ``PRESETS_DIR`` -- the shipped presets, inside the package (package data).
 * ``data_dir()`` -- per-user application state (the lead database, caches),
   from ``platformdirs`` so it lands in the right place on macOS, Windows and
@@ -28,11 +29,13 @@ DATA_DIR_ENV = "LEADSCRAPER_DATA_DIR"
 DB_URL_ENV = "LEADSCRAPER_DB_URL"
 
 
-def _project_root() -> Path:
+def _project_root(checkout: Path = _CHECKOUT) -> Path:
     """The source checkout; an installed package (no checkout around it) uses the data
-    folder instead, so a legacy relative path never lands inside site-packages."""
-    if (_CHECKOUT / "pyproject.toml").is_file():
-        return _CHECKOUT
+    folder instead, so a legacy relative path never lands inside site-packages. So does
+    a checkout the process can't write to (UI-1): the Docker image's ``/app`` belongs to
+    root, and the shipped presets' ``logs/…`` paths would fail there."""
+    if (checkout / "pyproject.toml").is_file() and os.access(checkout, os.W_OK):
+        return checkout
     return data_dir()
 
 

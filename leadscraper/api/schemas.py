@@ -104,6 +104,30 @@ class RunConfigSchema(BaseModel):
     events: dict[str, Any]
 
 
+class GridAxisOut(BaseModel):
+    """One axis of the territory grid (``leadtypes.base.GridAxis``; UI-1 types it)."""
+
+    label: str
+    #: ``WorkUnit`` fields that place a unit on this axis; the first non-empty one wins.
+    fields: list[Literal["area", "category", "source"]]
+    #: Label for units with none of ``fields`` ("Whole {place}", "All categories"), or None.
+    margin: str | None
+    #: The run option a selection of whole rows/columns maps to (``areas`` /
+    #: ``categories``), or None: read-only along this axis.
+    option: Literal["areas", "categories"] | None
+
+
+class GridDescriptor(BaseModel):
+    """How a lead type's units lay out on the territory grid (``leadtypes.base.GridAxes``)."""
+
+    axes: Literal[1, 2]
+    rows: GridAxisOut | None
+    columns: GridAxisOut
+    switcher: Literal["source"] | None
+    post_band: str | None
+    post_only: bool
+
+
 class LeadTypeInfo(BaseModel):
     model_config = examples({
         "key": "local_business", "title": "Local businesses",
@@ -136,7 +160,7 @@ class LeadTypeInfo(BaseModel):
     #: ``switcher``: the unit field the source chips filter by; ``post_band``: the label
     #: of the post-discovery progress band (``post_progress`` events); ``post_only``: it
     #: only assesses organisations other lead types found.
-    grid: dict[str, Any] = Field(default_factory=dict)
+    grid: GridDescriptor
     #: UI-0: option lists for its settings form (technologies and version thresholds,
     #: ATS kinds, tender code presets, SIC divisions ...).
     options: dict[str, Any] = Field(default_factory=dict)
@@ -459,6 +483,18 @@ class RunSummary(BaseModel):
     estimate_p90_seconds: float | None
 
 
+class PostProgressOut(BaseModel):
+    """One lead type's post-discovery progress (the ``post_progress`` event; UI-1 types it)."""
+
+    lead_type: str
+    done: int = 0
+    #: None until the lead type knows how much there is.
+    total: int | None = None
+    status: Literal["running", "done", "skipped", "failed"]
+    #: What it is doing ("website enrichment"); the reason when skipped.
+    step: str = ""
+
+
 class Run(RunSummary):
     """Everything history keeps about a run."""
 
@@ -498,7 +534,7 @@ class Run(RunSummary):
     preview: dict[str, Any] | None
     #: UI-0: each lead type's post-discovery progress (the latest ``post_progress``
     #: event): done / total, status running | done | skipped | failed, the step.
-    post_progress: list[dict[str, Any]] = Field(default_factory=list)
+    post_progress: list[PostProgressOut] = Field(default_factory=list)
 
 
 class RunCreate(BaseModel):

@@ -9263,6 +9263,124 @@
      }
     ]
    },
+   "GridAxisOut": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "fields": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "area",
+        "category",
+        "source"
+       ]
+      },
+      "type": "array",
+      "title": "Fields"
+     },
+     "margin": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Margin"
+     },
+     "option": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "areas",
+         "categories"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Option"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "fields",
+     "margin",
+     "option"
+    ],
+    "title": "GridAxisOut",
+    "description": "One axis of the territory grid (``leadtypes.base.GridAxis``; UI-1 types it)."
+   },
+   "GridDescriptor": {
+    "properties": {
+     "axes": {
+      "type": "integer",
+      "enum": [
+       1,
+       2
+      ],
+      "title": "Axes"
+     },
+     "rows": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GridAxisOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "columns": {
+      "$ref": "#/components/schemas/GridAxisOut"
+     },
+     "switcher": {
+      "anyOf": [
+       {
+        "type": "string",
+        "const": "source"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Switcher"
+     },
+     "post_band": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Post Band"
+     },
+     "post_only": {
+      "type": "boolean",
+      "title": "Post Only"
+     }
+    },
+    "type": "object",
+    "required": [
+     "axes",
+     "rows",
+     "columns",
+     "switcher",
+     "post_band",
+     "post_only"
+    ],
+    "title": "GridDescriptor",
+    "description": "How a lead type's units lay out on the territory grid (``leadtypes.base.GridAxes``)."
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -9785,9 +9903,7 @@
       "title": "Config Schema"
      },
      "grid": {
-      "additionalProperties": true,
-      "type": "object",
-      "title": "Grid"
+      "$ref": "#/components/schemas/GridDescriptor"
      },
      "options": {
       "additionalProperties": true,
@@ -9805,7 +9921,8 @@
      "reason",
      "signals",
      "columns",
-     "config_schema"
+     "config_schema",
+     "grid"
     ],
     "title": "LeadTypeInfo",
     "examples": [
@@ -11695,6 +11812,52 @@
      }
     ]
    },
+   "PostProgressOut": {
+    "properties": {
+     "lead_type": {
+      "type": "string",
+      "title": "Lead Type"
+     },
+     "done": {
+      "type": "integer",
+      "title": "Done",
+      "default": 0
+     },
+     "total": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "running",
+       "done",
+       "skipped",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "step": {
+      "type": "string",
+      "title": "Step",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "lead_type",
+     "status"
+    ],
+    "title": "PostProgressOut",
+    "description": "One lead type's post-discovery progress (the ``post_progress`` event; UI-1 types it)."
+   },
    "Preset": {
     "properties": {
      "file": {
@@ -12881,8 +13044,7 @@
      },
      "post_progress": {
       "items": {
-       "additionalProperties": true,
-       "type": "object"
+       "$ref": "#/components/schemas/PostProgressOut"
       },
       "type": "array",
       "title": "Post Progress"
