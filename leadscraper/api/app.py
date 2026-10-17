@@ -27,6 +27,7 @@ schema's error list).
 
 from __future__ import annotations
 
+import mimetypes
 import os
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -144,6 +145,16 @@ def web_dir() -> Path | None:
     return path.resolve() if (path / "index.html").is_file() else None
 
 
+def _accepted_encodings(header: str) -> set[str]:
+    """The content codings an ``Accept-Encoding`` header allows (``q=0`` refuses one)."""
+    accepted = set()
+    for part in header.split(","):
+        name, _, params = part.strip().partition(";")
+        if name and "q=0" not in params.replace(" ", "").replace("q=0.", "q=x"):
+            accepted.add(name.strip().lower())
+    return accepted
+
+
 def _serve_web_ui(app: FastAPI, root: Path | None) -> None:
     """``GET /`` and every client route serve the single-page app (UI-0).
 
@@ -152,6 +163,11 @@ def _serve_web_ui(app: FastAPI, root: Path | None) -> None:
     is a client route and gets ``index.html``, so a deep link (``/runs/42``)
     opens the app there. ``/api/...``, ``/health`` and ``/api/v1/docs`` keep
     their own routes; an unknown ``/api/...`` path stays a JSON 404.
+
+    R-1: the build writes Brotli and gzip copies beside each asset (``app.js.br``,
+    ``app.js.gz``); a browser that accepts one gets it with ``Content-Encoding``.
+    Precompressed files, not a compression middleware: that would buffer the SSE
+    run stream.
     """
     if root is None:
         @app.get("/", include_in_schema=False)
@@ -167,13 +183,20 @@ def _serve_web_ui(app: FastAPI, root: Path | None) -> None:
         return FileResponse(index, headers=no_cache)
 
     @app.get("/{path:path}", include_in_schema=False)
-    def spa(path: str):
+    def spa(path: str, request: Request):
         if path == "api" or path.startswith("api/"):
             return JSONResponse(status_code=404, content={"detail": "Not Found", "errors": []})
         target = (root / path).resolve()
         if target.is_relative_to(root) and target.is_file():
             cache = ({"Cache-Control": "public, max-age=31536000, immutable"}
                      if path.startswith("assets/") else no_cache)
+            accepted = _accepted_encodings(request.headers.get("accept-encoding", ""))
+            for encoding, suffix in (("br", ".br"), ("gzip", ".gz")):
+                packed = target.with_name(target.name + suffix)
+                if encoding in accepted and packed.is_file():
+                    media_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+                    return FileResponse(packed, media_type=media_type, headers={
+                        **cache, "Content-Encoding": encoding, "Vary": "Accept-Encoding"})
             return FileResponse(target, headers=cache)
         if "." in path.rsplit("/", 1)[-1]:
             return JSONResponse(status_code=404, content={"detail": "Not Found", "errors": []})

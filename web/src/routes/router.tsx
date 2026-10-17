@@ -1,10 +1,14 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, type RouterHistory } from "@tanstack/react-router";
-import { useState } from "react";
-import { Home } from "../home/Home";
+import { lazy, Suspense, useState } from "react";
 import { AppShell } from "../shell/AppShell";
 import { hasBeenWelcomed, Welcome } from "../welcome/Welcome";
-import { NewSearch } from "../new/NewSearch";
-import { NotBuilt, NotFound, RouteError, SystemPage } from "./pages";
+import { NotBuilt, NotFound, RouteError } from "./pages";
+
+// Only the shell and the welcome page's first viewport are in the main chunk; every other
+// screen loads on demand (and on hover/focus of its link: defaultPreload "intent").
+const Home = lazy(() => import("../home/Home").then((m) => ({ default: m.Home })));
+const NewSearch = lazy(() => import("../new/NewSearch").then((m) => ({ default: m.NewSearch })));
+const SystemPage = lazy(() => import("./SystemPage").then((m) => ({ default: m.SystemPage })));
 
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
 
@@ -14,7 +18,13 @@ const page = (path: string, component: () => React.ReactNode) =>
 /** The front door: the welcome tour for a first-time visitor, Home after that. */
 function Front() {
   const [welcomed, setWelcomed] = useState(hasBeenWelcomed);
-  return welcomed ? <Home /> : <Welcome firstVisit onDone={() => setWelcomed(true)} />;
+  return welcomed ? (
+    <Suspense fallback={null}>
+      <Home />
+    </Suspense>
+  ) : (
+    <Welcome firstVisit onDone={() => setWelcomed(true)} />
+  );
 }
 
 const newRoute = createRoute({
@@ -27,7 +37,11 @@ const newRoute = createRoute({
   }),
   component: function NewRoute() {
     const { brief, preset } = newRoute.useSearch();
-    return <NewSearch brief={brief} preset={preset} />;
+    return (
+      <Suspense fallback={null}>
+        <NewSearch brief={brief} preset={preset} />
+      </Suspense>
+    );
   },
 });
 
@@ -39,7 +53,11 @@ const routeTree = rootRoute.addChildren([
   page("/lists", () => <NotBuilt title="Lists" phase="UI-5" what="Suppression lists and erasure requests" />),
   page("/sources", () => <NotBuilt title="Sources" phase="UI-5" what="Every source, its health and its terms" />),
   page("/settings", () => <NotBuilt title="Settings" phase="UI-5" what="Keys, AI, notifications and data settings" />),
-  page("/settings/system", SystemPage),
+  page("/settings/system", () => (
+    <Suspense fallback={null}>
+      <SystemPage />
+    </Suspense>
+  )),
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/settings/keys",

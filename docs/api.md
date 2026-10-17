@@ -19,7 +19,7 @@ docker compose up -d                       # both, on a server (docs/deploy.md)
 - The web UI (UI-0; built from `web/` since UI-1, shipped inside the package and the Docker
   image): `GET /` serves the built single-page app (`LEADSCRAPER_WEB_DIR`, else the
   package's `webui/`), and any other path without a file extension gets its `index.html`, so a
-  deep link (`/runs/42`) opens the app there. Files under `assets/` are cached for a year. Paths
+  deep link (`/runs/42`) opens the app there. Files under `assets/` are cached for a year. Since R-1 the build writes Brotli and gzip copies beside each asset (`app.js.br`, `app.js.gz`) and a browser that accepts one gets it with `Content-Encoding` and `Vary: Accept-Encoding` (precompressed files rather than a compression middleware, which would buffer the SSE run stream). Paths
   under `/api/` keep their own routes (an unknown one is a JSON 404), as do `/health` and
   `/api/v1/docs`. Without a built UI, `/` redirects to the docs.
 
