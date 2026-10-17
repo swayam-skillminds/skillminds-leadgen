@@ -29,7 +29,7 @@ function NavLinks({ onNavigate, stacked = false, pill }: { onNavigate?: () => vo
           activeOptions={{ exact: item.to === "/" }}
           onClick={onNavigate}
           className={[
-            "press relative flex min-h-10 items-center rounded-pill px-3.5 text-[0.9375rem] font-semibold text-ink-2 hover:text-ink aria-[current=page]:text-on-navy",
+            "press relative flex min-h-10 items-center rounded-pill px-3.5 text-[0.9375rem] font-semibold text-ink-2 hover:bg-paper-2 hover:text-ink aria-[current=page]:text-on-navy aria-[current=page]:hover:bg-transparent",
             stacked ? "w-full" : "",
           ].join(" ")}
         >
@@ -58,7 +58,7 @@ export function AppShell() {
         Skip to content
       </a>
       <header className="sticky top-0 z-20 border-b-2 border-rule bg-paper">
-        <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[76rem] items-center gap-3 px-4 py-2.5 sm:px-6">
           <Link to="/" className="press mr-2 flex min-h-10 items-center rounded-md" aria-label={`${PRODUCT_NAME} home`}>
             <Wordmark size={30} />
           </Link>
@@ -89,6 +89,9 @@ export function AppShell() {
                       <nav aria-label="Main" className="flex flex-col gap-0.5 md:hidden">
                         <NavLinks onNavigate={close} stacked pill="menu-pill" />
                       </nav>
+                      <div className="sm:hidden">
+                        <StatusIndicator showLabel />
+                      </div>
                       <div className="flex flex-wrap items-center gap-2 border-t-2 border-rule pt-3 md:border-t-0 md:pt-0">
                         <ThemeSwitch showLabels />
                         <SoundSwitch showLabel />
@@ -105,7 +108,7 @@ export function AppShell() {
         <Outlet />
       </main>
       <footer className="border-t-2 border-rule bg-paper-2">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 text-sm text-ink-2 sm:px-6">
+        <div className="mx-auto flex max-w-[76rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 text-sm text-ink-2 sm:px-6">
           <Wordmark size={22} />
           <p>Free public sources only. No logins scraped. Your keys never leave your machine.</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto">

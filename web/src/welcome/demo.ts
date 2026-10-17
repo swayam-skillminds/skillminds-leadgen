@@ -14,7 +14,7 @@ export const DEMO_DESCRIPTOR: GridDescriptor = {
 };
 
 const PLACES = ["Kothrud", "Baner", "Aundh", "Viman Nagar"];
-const KINDS = ["Caterers", "Florists", "Venues", "Decorators", "Photographers"];
+const KINDS = ["Caterers", "Florists", "Venues", "Decorators"];
 
 export function demoUnits(state: CellState = "queued"): GridUnit[] {
   return PLACES.flatMap((area) =>

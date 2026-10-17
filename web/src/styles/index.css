@@ -364,12 +364,18 @@
   animation: fb-roll-up var(--fb-dur-normal) var(--fb-ease-enter) both;
 }
 
-/* Page transitions between routes (View Transitions): a short fade and rise. */
-::view-transition-old(root) {
+/* Page transitions between routes (View Transitions): a short fade and rise. Not on the
+   first paint ([data-ready] lands after it), so the first viewport shows at once. */
+html:not([data-ready])::view-transition-old(root),
+html:not([data-ready])::view-transition-new(root) {
+  animation: none;
+}
+
+html[data-ready]::view-transition-old(root) {
   animation: fb-page-out var(--fb-dur-fast) var(--fb-ease-exit) both;
 }
 
-::view-transition-new(root) {
+html[data-ready]::view-transition-new(root) {
   animation: fb-page-in var(--fb-dur-normal) var(--fb-ease-enter) both;
 }
 

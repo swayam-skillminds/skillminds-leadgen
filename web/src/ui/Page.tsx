@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** The page's measure: a max-width column with the shell's gutters. Full-bleed sections
  * (the welcome page) skip it and use it inside their own bands. */
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto w-full max-w-[90rem] px-4 sm:px-6 ${className}`}>{children}</div>;
+  return <div className={`mx-auto w-full max-w-[76rem] px-4 sm:px-6 ${className}`}>{children}</div>;
 }
 
 export function PageTitle({ children, lead }: { children: ReactNode; lead?: ReactNode }) {

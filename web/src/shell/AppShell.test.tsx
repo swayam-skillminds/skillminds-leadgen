@@ -47,7 +47,7 @@ describe("the app shell", () => {
     ]);
     expect(screen.getByRole("link", { name: `${PRODUCT_NAME} home` })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: "Inbox, 3 unread" })).toBeInTheDocument();
-    const status = await screen.findByRole("link", { name: /System status: Local: 1 problem\. worker: no worker is running/ });
+    const status = await screen.findByRole("link", { name: /System status: Local: worker is off\. worker: no worker is running/ });
     expect(status).toHaveAttribute("href", "/settings/system");
     expect(status).toHaveAttribute("data-status", "attention");
     expect(await axeViolations()).toEqual([]);

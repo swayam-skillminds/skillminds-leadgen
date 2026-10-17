@@ -1,6 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { buttonClass } from "./buttons";
 
 // "Describe who you're looking for": the primary call to action, set in Pip's speech bubble.
@@ -58,6 +58,7 @@ export function BriefInput({
   tail = "right",
   onActivity,
   onSubmitted,
+  readyMade = true,
 }: {
   defaultValue?: string;
   /** Which side the bubble's tail points to (towards Pip). */
@@ -65,11 +66,16 @@ export function BriefInput({
   /** Told when the visitor starts or stops typing (Pip thinks while they type). */
   onActivity?: (typing: boolean) => void;
   onSubmitted?: () => void;
+  /** Offer the ready-made searches inside the bubble (the welcome page). */
+  readyMade?: boolean;
 }) {
   const id = useId();
   const navigate = useNavigate();
   const [value, setValue] = useState(defaultValue);
   const [focused, setFocused] = useState(false);
+  const [empty, setEmpty] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const hintId = `${id}-hint`;
   const placeholder = useTypedPlaceholder(!focused && value === "");
 
   return (
@@ -79,8 +85,14 @@ export function BriefInput({
       className="relative"
       onSubmit={(event) => {
         event.preventDefault();
+        if (!value.trim()) {
+          // An empty brief says so where the visitor is looking, and keeps them in the field.
+          setEmpty(true);
+          input.current?.focus();
+          return;
+        }
         onSubmitted?.();
-        void navigate({ to: "/new", search: { brief: value.trim() || undefined } });
+        void navigate({ to: "/new", search: { brief: value.trim() } });
       }}
     >
       <div className="relative rounded-xl border-[3px] border-ink bg-surface p-3 shadow-lift sm:p-4">
@@ -100,13 +112,17 @@ export function BriefInput({
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
+            ref={input}
             id={id}
             name="brief"
             value={value}
             autoComplete="off"
             maxLength={500}
+            aria-invalid={empty || undefined}
+            aria-describedby={hintId}
             onChange={(event) => {
               setValue(event.target.value);
+              setEmpty(false);
               onActivity?.(event.target.value.length > 0);
             }}
             onFocus={() => setFocused(true)}
@@ -124,6 +140,16 @@ export function BriefInput({
             </svg>
           </button>
         </div>
+        <p id={hintId} aria-live="polite" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 pt-2 text-[0.875rem] text-ink-2">
+          <span className={empty ? "font-semibold text-tangerine-deep" : ""}>
+            {empty ? "Type a few words first, like “Wedding caterers in Pune”." : "A sentence is enough: who, and where."}
+          </span>
+          {readyMade ? (
+            <Link to="/new" hash="ready-made" onClick={onSubmitted} className="font-semibold text-ink underline decoration-rule-strong decoration-2 underline-offset-4 hover:decoration-ink">
+              or try a ready-made search
+            </Link>
+          ) : null}
+        </p>
       </div>
     </form>
   );

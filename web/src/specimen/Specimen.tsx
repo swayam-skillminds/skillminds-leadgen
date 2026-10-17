@@ -65,6 +65,16 @@ function Section({ id, title, children, intro }: { id: string; title: string; in
   );
 }
 
+/** Invented data on the style guide is labelled like the welcome page's demos. */
+function ExampleData({ children, note = "Example data" }: { children: ReactNode; note?: string }) {
+  return (
+    <div className="relative">
+      <span className="sticker absolute -top-3 right-2 z-10 rotate-3 rounded-sm bg-sunflower px-2 py-0.5 text-xs font-bold text-on-accent">{note}</span>
+      {children}
+    </div>
+  );
+}
+
 function ThemePanel({ theme, children, label }: { theme: "light" | "dark"; label: string; children: ReactNode }) {
   return (
     <div data-theme={theme} className="min-w-0 rounded-lg border-2 border-rule bg-paper p-5 text-ink">
@@ -295,6 +305,7 @@ function MumbaiPlan() {
             : "The plan is real (POST /estimate on the preset). The replay’s states and counts are invented."}
         </p>
       </div>
+      <ExampleData note="Real plan, invented run">
       <TerritoryGrid
         blocks={blocks}
         place="Mumbai"
@@ -306,6 +317,7 @@ function MumbaiPlan() {
         activity
         celebrate={finished}
       />
+      </ExampleData>
       <p className="mt-3 font-mono text-[0.8125rem] break-words text-ink-2">
         options.areas = {JSON.stringify(selection.areas ?? null)}; options.categories = {JSON.stringify(selection.categories ?? null)}
       </p>
@@ -326,7 +338,11 @@ function LeadTypeBlocks() {
   if (leadTypes.isError) return <p role="alert">Couldn’t load the lead types: {leadTypes.error.message}</p>;
   if (!leadTypes.data) return <p className="text-ink-2">Loading the lead types from the catalog</p>;
   const blocks = leadTypes.data.map((lt) => ({ leadType: lt.key, title: lt.title, descriptor: lt.grid, units: unitsFor(lt.key, lt.grid) }));
-  return <TerritoryGrid blocks={blocks} place="Pune" post={Object.fromEntries(SAMPLE_POST.map((p) => [p.lead_type, p]))} label="Every lead type" />;
+  return (
+    <ExampleData>
+      <TerritoryGrid blocks={blocks} place="Pune" post={Object.fromEntries(SAMPLE_POST.map((p) => [p.lead_type, p]))} label="Every lead type" />
+    </ExampleData>
+  );
 }
 
 const RADII = { tile: "rounded-tile", sm: "rounded-sm", md: "rounded-md", lg: "rounded-lg", xl: "rounded-xl", pill: "rounded-pill" };
@@ -448,7 +464,7 @@ export default function Specimen() {
           </p>
           <p className="flex items-baseline gap-3">
             <Odometer value={count} className="font-display text-5xl leading-none font-extrabold" />
-            <span className="text-ink-2">an odometer (invented)</span>
+            <span className="text-ink-2">an odometer (example number)</span>
             <Button onPress={() => setCount((n) => n + 7)} className={buttonClass("secondary", "md", "min-h-9 px-4 text-sm")}>
               Add 7
             </Button>
@@ -566,7 +582,7 @@ export default function Specimen() {
         </div>
         <div className="grid gap-5 xl:grid-cols-2">
           {(["light", "dark"] as const).map((theme) => (
-            <ThemePanel key={theme} theme={theme} label={theme === "light" ? "Day" : "Night"}>
+            <ThemePanel key={theme} theme={theme} label={theme === "light" ? "Day, example data" : "Night, example data"}>
               <GridBlock block={{ leadType: "local_business", title: "Local businesses", descriptor: LB_DESCRIPTOR, units: everyStateUnits() }} place="Pune" sourceLabel={sourceLabel} keyHref={() => "/settings/keys?secret=example"} />
             </ThemePanel>
           ))}

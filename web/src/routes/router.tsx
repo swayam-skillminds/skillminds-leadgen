@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Home } from "../home/Home";
 import { AppShell } from "../shell/AppShell";
 import { hasBeenWelcomed, Welcome } from "../welcome/Welcome";
-import { NewSearch, NotBuilt, NotFound, RouteError, SystemPage } from "./pages";
+import { NewSearch } from "../new/NewSearch";
+import { NotBuilt, NotFound, RouteError, SystemPage } from "./pages";
 
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
 
@@ -22,10 +23,11 @@ const newRoute = createRoute({
   // The welcome page's brief arrives here (UI-2 turns it into a plan).
   validateSearch: (search: Record<string, unknown>) => ({
     brief: typeof search.brief === "string" && search.brief ? search.brief : undefined,
+    preset: typeof search.preset === "string" && search.preset ? search.preset : undefined,
   }),
   component: function NewRoute() {
-    const { brief } = newRoute.useSearch();
-    return <NewSearch brief={brief} />;
+    const { brief, preset } = newRoute.useSearch();
+    return <NewSearch brief={brief} preset={preset} />;
   },
 });
 

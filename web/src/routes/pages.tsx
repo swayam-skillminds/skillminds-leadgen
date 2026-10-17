@@ -1,11 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { healthQuery, presetsQuery } from "../api/queries";
+import { healthQuery } from "../api/queries";
 import { Pip, type PipState } from "../brand/Pip";
-import { LeadTypeIcon } from "../brand/Illustrations";
-import { accentStyle, type Accent } from "../grid/accents";
 import { formatDateTime } from "../lib/format";
-import { BriefInput } from "../ui/BriefInput";
 import { buttonClass } from "../ui/buttons";
 import { Container, PageTitle } from "../ui/Page";
 
@@ -86,74 +83,16 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   );
 }
 
-const PRESET_ACCENTS: Accent[] = ["tangerine", "sky", "mint", "sunflower"];
-
-/** New search. The guided builder is UI-2; until then the brief is kept and the real
- * ready-made searches (GET /presets) are shown. */
-export function NewSearch({ brief }: { brief?: string }) {
-  const presets = useQuery(presetsQuery);
-  return (
-    <Container className="py-12">
-      <PageTitle lead="Tell Pip who you’re looking for, or start from a ready-made search.">New search</PageTitle>
-      <div className="max-w-3xl">
-        <BriefInput key={brief ?? ""} defaultValue={brief ?? ""} tail="none" />
-      </div>
-      {brief ? (
-        <div className="mt-6 flex max-w-3xl items-start gap-4 rounded-lg border-2 border-rule bg-paper-2 p-5" role="status">
-          <Pip state="thinking" size={64} />
-          <p className="text-ink-2">
-            Got it: <span className="font-semibold text-ink">“{brief}”</span>. The step-by-step search builder that turns this into a
-            plan lands in the next update. Until then, ready-made searches below run from the command line.
-          </p>
-        </div>
-      ) : null}
-
-      <section aria-labelledby="ready-made-title" className="mt-14 scroll-mt-24" id="ready-made">
-        <h2 id="ready-made-title" className="font-display text-3xl font-extrabold">
-          Ready-made searches
-        </h2>
-        <p className="mt-2 max-w-[60ch] text-ink-2">Each one is a complete search someone already set up: places, kinds of business and sources.</p>
-        {presets.isPending ? <p className="mt-6 text-ink-2">Fetching the ready-made searches</p> : null}
-        {presets.isError ? (
-          <div role="alert" className="mt-6 flex items-center gap-4">
-            <Pip state="oops" size={64} />
-            <p>
-              Couldn’t load the ready-made searches: {presets.error.message}{" "}
-              <button type="button" className={buttonClass("quiet")} onClick={() => presets.refetch()}>
-                Try again
-              </button>
-            </p>
-          </div>
-        ) : null}
-        {presets.data && presets.data.length === 0 ? <p className="mt-6 text-ink-2">No ready-made searches are installed.</p> : null}
-        {presets.data && presets.data.length > 0 ? (
-          <ul className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {presets.data.map((preset, i) => (
-              <li
-                key={preset.file}
-                className="sticker flex flex-col gap-3 rounded-lg bg-surface p-5"
-                style={{ ...accentStyle(PRESET_ACCENTS[i % PRESET_ACCENTS.length]), rotate: `${[-1.2, 0.8, -0.6][i % 3]}deg` }}
-              >
-                <span className="flex size-14 items-center justify-center rounded-md bg-accent-soft">
-                  <LeadTypeIcon kind="local_business" size={40} />
-                </span>
-                <h3 className="font-display text-xl font-bold">{preset.name ?? preset.file}</h3>
-                <p className="text-ink-2">
-                  {[preset.places?.join(", "), preset.country].filter(Boolean).join(" · ")}
-                </p>
-                <p className="mt-auto font-mono text-[0.8125rem] text-ink-2 [overflow-wrap:anywhere]">
-                  python run.py --config presets/{preset.file}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
-    </Container>
-  );
-}
-
 const STATUS_POSE: Record<string, PipState> = { ok: "idle", degraded: "thinking", down: "oops" };
+
+// What to do about a check that isn't ok, in plain words (the detail column keeps the API's text).
+const FIX: Record<string, string> = {
+  worker: "Searches wait in the queue until a worker runs. Start one with: python -m leadscraper worker",
+  browser: "Some sources need Chromium. Install it with: playwright install chromium",
+  disk: "Free some disk space, or set a shorter retention in Settings.",
+  database: "The engine can’t open its database. Check the data folder and restart the API.",
+  keys: "Some sources need a key. Add it in Settings, Keys.",
+};
 
 /** Settings → System: the target of the status indicator, straight from /health. */
 export function SystemPage() {
@@ -179,7 +118,7 @@ export function SystemPage() {
             Version {health.data.version}, {health.data.mode === "server" ? "server" : "local"} mode. Checked{" "}
             <time dateTime={health.data.time}>{formatDateTime(health.data.time)}</time>.
           </p>
-          <div className="max-w-3xl overflow-x-auto rounded-lg border-2 border-rule bg-surface">
+          <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b-2 border-rule bg-paper-2 text-left">
@@ -192,6 +131,9 @@ export function SystemPage() {
                   <th scope="col" className="px-4 py-2.5 font-semibold">
                     Detail
                   </th>
+                  <th scope="col" className="px-4 py-2.5 font-semibold">
+                    What to do
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -202,6 +144,7 @@ export function SystemPage() {
                     </th>
                     <td className="px-4 py-2.5">{check.status}</td>
                     <td className="px-4 py-2.5 [overflow-wrap:anywhere]">{check.detail}</td>
+                    <td className="px-4 py-2.5 [overflow-wrap:anywhere]">{check.status === "ok" ? "" : (FIX[name] ?? "")}</td>
                   </tr>
                 ))}
               </tbody>

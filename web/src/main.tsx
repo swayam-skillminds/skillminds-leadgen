@@ -8,6 +8,11 @@ import { createAppRouter } from "./routes/router";
 import { ThemeProvider } from "./theme/theme";
 
 const router = createAppRouter();
+// Route changes animate from the second navigation on; the first paint never fades in.
+const stopWatching = router.subscribe("onResolved", () => {
+  stopWatching();
+  requestAnimationFrame(() => (document.documentElement.dataset.ready = ""));
+});
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
 });

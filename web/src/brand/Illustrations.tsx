@@ -101,8 +101,9 @@ export function WorkbookArt() {
   ];
   const step = stagger(rows.length, 0.06);
   return (
-    <div ref={ref} aria-hidden="true" className="relative mx-auto w-full max-w-md [perspective:900px]">
+    <div ref={ref} className="relative mx-auto w-full max-w-md [perspective:900px]">
       <motion.div
+        aria-hidden="true"
         className="sticker origin-top overflow-hidden rounded-lg bg-surface"
         initial={reduce ? false : { rotateX: -70, opacity: 0 }}
         animate={inView ? { rotateX: 0, opacity: 1 } : undefined}
@@ -127,7 +128,13 @@ export function WorkbookArt() {
           ))}
         </div>
       </motion.div>
-      <span className="absolute -top-3 -right-2 rotate-6 rounded-sm bg-sunflower px-2 py-0.5 text-xs font-bold text-on-accent sticker">Example</span>
+      <span aria-hidden="true" className="absolute -top-3 -right-2 rotate-6 rounded-sm bg-sunflower px-2 py-0.5 text-xs font-bold text-on-accent sticker">Example</span>
+      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-ink-2">
+        <dt className="font-semibold text-ink">Overview</dt>
+        <dd>the summary: how many finds, what’s new, where they came from.</dd>
+        <dt className="font-semibold text-ink">Records</dt>
+        <dd>one row per business, best match first, coloured by score.</dd>
+      </dl>
     </div>
   );
 }
