@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+/* Type (A.4): Atkinson Hyperlegible Next + Mono, self-hosted (bundled by Vite), with
+   Noto fallbacks for Devanagari and Arabic business names. Each face's unicode-range
+   means a fallback only downloads when such a name is on screen. */
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-400.css";
+@import "@fontsource/noto-sans-devanagari/devanagari-700.css";
+@import "@fontsource/noto-sans-arabic/arabic-400.css";
+@import "@fontsource/noto-sans-arabic/arabic-700.css";
+
+/* Design tokens (UI-BUILD-PROMPT A.4). Colour = data only: navy is the one accent
+   (primary action, focus, selection); the score fills appear only where a score is.
+   Light is the agreed set; dark is derived in UI-1 and approved at /specimen.
+   Tokens hang off [data-theme] so a subtree can show the other theme (the specimen). */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --fb-ink: #1c2430;
+  --fb-ink-2: #505c6e; /* secondary text: 6.5:1 on paper */
+  --fb-paper: #fafbfc;
+  --fb-paper-2: #eef1f5; /* header and band fills */
+  --fb-rule: #d6dce4;
+  --fb-rule-strong: #7d8898; /* control boundaries: 3.5:1 on paper (WCAG 1.4.11) */
+  --fb-navy: #1f3864;
+  --fb-on-navy: #ffffff;
+  --fb-score-low: #f8c9c4;
+  --fb-score-mid: #fff0c2;
+  --fb-score-high: #c6e7c8;
+  --fb-on-score: #1c2430;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --fb-ink: #e3e8ef;
+  --fb-ink-2: #a3aebd;
+  --fb-paper: #11161d;
+  --fb-paper-2: #1a212b;
+  --fb-rule: #2c3542;
+  --fb-rule-strong: #647185;
+  /* The workbook navy is too dark to see on a dark page; the accent keeps its hue,
+     lightened, and text on it turns dark. */
+  --fb-navy: #8ea9db;
+  --fb-on-navy: #0e1726;
+  /* Scores keep their meaning: the workbook's own fills, with dark text (option A).
+     Option B (deep fills) is on the specimen for the user's choice. */
+  --fb-score-low: #f8c9c4;
+  --fb-score-mid: #fff0c2;
+  --fb-score-high: #c6e7c8;
+  --fb-on-score: #1c2430;
+}
+
+[data-theme="dark"][data-scores="deep"],
+[data-theme="dark"] [data-scores="deep"] {
+  --fb-score-low: #5e2c28;
+  --fb-score-mid: #5a4b1a;
+  --fb-score-high: #244a2b;
+  --fb-on-score: #f1f4f8;
+}
+
+/* Only the tokens exist as colours: Tailwind's palette is switched off, so a stray
+   `bg-blue-500` doesn't compile. One corner radius. */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+}
+
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-ink: var(--fb-ink);
+  --color-ink-2: var(--fb-ink-2);
+  --color-paper: var(--fb-paper);
+  --color-paper-2: var(--fb-paper-2);
+  --color-rule: var(--fb-rule);
+  --color-rule-strong: var(--fb-rule-strong);
+  --color-navy: var(--fb-navy);
+  --color-on-navy: var(--fb-on-navy);
+  --color-score-low: var(--fb-score-low);
+  --color-score-mid: var(--fb-score-mid);
+  --color-score-high: var(--fb-score-high);
+  --color-on-score: var(--fb-on-score);
+
+  --font-sans: var(--fb-font-sans);
+  --font-mono: var(--fb-font-mono);
+
+  --radius-fb: 3px;
+}
+
+:root {
+  --fb-font-sans: "Atkinson Hyperlegible Next Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
+    system-ui, sans-serif;
+  --fb-font-mono: "Atkinson Hyperlegible Mono Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
+    ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--fb-paper);
+    color: var(--fb-ink);
+    font-family: var(--fb-font-sans);
+    font-size: 100%;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  /* One visible focus style everywhere: the navy ring (A.9). */
+  :focus-visible,
+  [data-focus-visible] {
+    outline: 2px solid var(--fb-navy);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--fb-navy);
+    color: var(--fb-on-navy);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Skipped (budget)" is hatched: texture, never colour (A.5). */
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--fb-rule) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+/* Motion is for state changes only (A.3), and none when the viewer asks for none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* A cell fills when its unit's state changes (A.3). Removed by reduced motion above. */
+@keyframes fb-fill {
+  from {
+    transform: scale(0.45);
+    opacity: 0.35;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.fb-fill {
+  animation: fb-fill 180ms ease-out;
+}
