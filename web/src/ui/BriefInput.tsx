@@ -50,7 +50,9 @@ function useTypedPlaceholder(active: boolean) {
       setText(EXAMPLES[0]);
     };
   }, [active, reduce]);
-  return reduce ? EXAMPLES[0] : text;
+  // A finished example ends with an ellipsis, as placeholders should.
+  const shown = reduce ? EXAMPLES[0] : text;
+  return EXAMPLES.includes(shown) ? `${shown}…` : shown;
 }
 
 export function BriefInput({

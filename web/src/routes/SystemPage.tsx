@@ -25,7 +25,7 @@ export function SystemPage() {
         <Pip state={health.isError ? "oops" : health.data ? (STATUS_POSE[health.data.status] ?? "idle") : "thinking"} size={96} />
         <PageTitle>System</PageTitle>
       </div>
-      {health.isPending ? <p className="text-ink-2">Checking the system</p> : null}
+      {health.isPending ? <p className="text-ink-2">Checking the system…</p> : null}
       {health.isError ? (
         <div role="alert" className="max-w-prose">
           <p>{health.error.message}</p>

@@ -53,7 +53,7 @@ export function Wordmark({ size = 28, compact = false }: { size?: number; compac
     <span className="inline-flex items-center gap-2.5" style={{ fontSize: size * 0.82 }}>
       <Mark size={size} />
       {/* compact: on the narrowest phones the header keeps the mark only (the link is named). */}
-      <span className={`font-display leading-none font-extrabold tracking-[-0.035em] ${compact ? "max-[379px]:hidden" : ""}`}>{PRODUCT_NAME}</span>
+      <span translate="no" className={`font-display leading-none font-extrabold tracking-[-0.035em] ${compact ? "max-[379px]:hidden" : ""}`}>{PRODUCT_NAME}</span>
     </span>
   );
 }

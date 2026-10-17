@@ -80,7 +80,7 @@ function PresetPlan({ preset }: { preset: Preset }) {
       {estimate.isPending || leadTypes.isPending ? (
         <div className="mt-6 flex items-center gap-3 text-ink-2">
           <Pip state="thinking" size={64} />
-          <p>Pip is planning the route. This is a dry run: nothing is fetched from the web.</p>
+          <p>Pip is planning the route… This is a dry run: nothing is fetched from the web.</p>
         </div>
       ) : null}
       {estimate.isError || leadTypes.isError ? (
@@ -155,7 +155,7 @@ export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: 
           Ready-made searches
         </h2>
         <p className="mt-2 max-w-[60ch] text-ink-2">Complete searches someone already set up: the places, the kinds of business and where to look.</p>
-        {presets.isPending ? <p className="mt-6 text-ink-2">Fetching the ready-made searches</p> : null}
+        {presets.isPending ? <p className="mt-6 text-ink-2">Fetching the ready-made searches…</p> : null}
         {presets.isError ? (
           <div role="alert" className="mt-6 flex items-center gap-4">
             <Pip state="oops" size={64} />

@@ -72,7 +72,7 @@ function ActivityBar({ units, celebrate, sourceLabel, place }: { units: GridUnit
     line = "All done. The map is explored and your finds are ready.";
   } else if (waiting) {
     pose = "thinking";
-    line = "Getting ready to set out";
+    line = "Getting ready to set out…";
   } else if (failed && !done) {
     pose = "oops";
     line = "Nothing could be explored this time. The failed tiles say why.";

@@ -88,11 +88,11 @@ export function InboxBell() {
                 isDisabled={readAll.isPending}
                 className="press rounded-pill px-3 py-1.5 text-[0.8125rem] font-semibold underline decoration-2 underline-offset-4 data-[hovered]:bg-surface"
               >
-                {readAll.isPending ? "Marking" : "Mark all read"}
+                {readAll.isPending ? "Marking…" : "Mark all read"}
               </Button>
             ) : null}
           </div>
-          {inbox.isPending ? <p className="px-4 py-3 text-sm text-ink-2">Loading the inbox</p> : null}
+          {inbox.isPending ? <p className="px-4 py-3 text-sm text-ink-2">Loading the inbox…</p> : null}
           {inbox.isError ? (
             <div className="px-4 py-3 text-sm">
               <p>Couldn’t load the inbox: {inbox.error.message}</p>
@@ -106,7 +106,7 @@ export function InboxBell() {
             <p className="px-4 py-4 text-sm text-ink-2">All quiet. Finished searches, problems and new sources to review show up here.</p>
           ) : null}
           {inbox.data && inbox.data.items.length > 0 ? (
-            <ul className="max-h-80 overflow-y-auto">
+            <ul className="max-h-80 overflow-y-auto overscroll-contain">
               {inbox.data.items.map((item) => (
                 <li key={item.id} className="border-b border-rule px-4 py-2.5 last:border-b-0">
                   <p className={["text-sm", item.read ? "text-ink-2" : "font-semibold"].join(" ")}>

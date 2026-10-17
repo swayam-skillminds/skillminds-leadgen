@@ -185,6 +185,8 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--fb-rule-strong) transparent;
+    /* Pressable controls give their own feedback (press), so no grey tap flash. */
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {

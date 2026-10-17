@@ -288,7 +288,7 @@ function MumbaiPlan() {
     return (
       <div className="flex items-center gap-3 text-ink-2">
         <Pip state="thinking" size={56} />
-        <p>Estimating the Mumbai preset (a dry run, no requests)</p>
+        <p>Estimating the Mumbai preset (a dry run, no requests)…</p>
       </div>
     );
   }
@@ -296,7 +296,7 @@ function MumbaiPlan() {
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Button onPress={replay} isDisabled={replaying} className={buttonClass("primary")}>
-          {replaying ? "Replaying" : "Replay an invented run"}
+          {replaying ? "Replaying…" : "Replay an invented run"}
         </Button>
         <span className={["rounded-pill", finished ? "fb-glow" : ""].join(" ")}>
           <Button isDisabled={!finished} className={buttonClass("secondary")}>
@@ -340,7 +340,7 @@ const SAMPLE_POST: PostProgress[] = [
 function LeadTypeBlocks() {
   const leadTypes = useQuery(leadTypesQuery);
   if (leadTypes.isError) return <p role="alert">Couldn’t load the lead types: {leadTypes.error.message}</p>;
-  if (!leadTypes.data) return <p className="text-ink-2">Loading the lead types from the catalog</p>;
+  if (!leadTypes.data) return <p className="text-ink-2">Loading the lead types from the catalog…</p>;
   const blocks = leadTypes.data.map((lt) => ({ leadType: lt.key, title: lt.title, descriptor: lt.grid, units: unitsFor(lt.key, lt.grid) }));
   return (
     <ExampleData>
