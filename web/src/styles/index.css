@@ -518,3 +518,14 @@ html[data-ready]::view-transition-new(root) {
     opacity: 1 !important;
   }
 }
+
+/* Pip's exploring bob: a working indicator, on the compositor. */
+@keyframes pip-bob {
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.pip-bob {
+  animation: pip-bob 1.4s ease-in-out infinite;
+}

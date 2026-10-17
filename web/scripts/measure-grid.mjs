@@ -7,12 +7,12 @@ import { chromium } from "@playwright/test";
 const base = process.argv[2] ?? "http://127.0.0.1:8765";
 const browser = await chromium.launch();
 const results = [];
-for (const throttle of [1, 4]) {
-  for (let round = 0; round < 3; round += 1) {
+for (const throttle of (process.env.THROTTLES ?? "1,4").split(",").map(Number)) {
+  for (let round = 0; round < Number(process.env.ROUNDS ?? 3); round += 1) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
-    await page.goto(`${base}/specimen`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/specimen${process.env.QUERY ?? ""}`, { waitUntil: "networkidle" });
     const plan = page.getByRole("region", { name: "Mumbai event vendors plan" });
     await plan.getByRole("gridcell").first().waitFor();
     await plan.scrollIntoViewIfNeeded();

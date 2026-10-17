@@ -62,6 +62,22 @@ const TILE: Record<CellState | "empty", string> = {
   not_run: "border-2 border-dashed border-sunflower-deep bg-sunflower-soft",
 };
 
+// A motion budget: at most this many tiles pop or shake per frame. A real run finishes a
+// part every few seconds, so this never bites; a replay or a reconnect that lands hundreds
+// of events at once still updates every tile, with the extra ones changing without a pop.
+const POPS_PER_FRAME = 6;
+let popFrame = -1;
+let popsThisFrame = 0;
+function takePop(): boolean {
+  const frame = Math.floor(performance.now() / 16.7);
+  if (frame !== popFrame) {
+    popFrame = frame;
+    popsThisFrame = 0;
+  }
+  popsThisFrame += 1;
+  return popsThisFrame <= POPS_PER_FRAME;
+}
+
 const reducedMotion = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -91,6 +107,7 @@ const Cell = memo(function Cell({ pos, wave, focused, summary, label, excluded, 
     previous.current = summary.state;
     const el = ref.current;
     if (before === summary.state || !el || typeof el.animate !== "function") return;
+    if ((summary.state === "failed" || summary.state === "done" || summary.state === "partial") && !takePop()) return;
     const reduce = reducedMotion();
     if (summary.state === "failed" && !reduce) {
       el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(-2px)" }, { transform: "translateX(0)" }], { duration: 400, easing: "cubic-bezier(0.25, 1, 0.5, 1)" });
@@ -126,7 +143,9 @@ const Cell = memo(function Cell({ pos, wave, focused, summary, label, excluded, 
       ref={ref}
       role="gridcell"
       className={[
-        "relative h-10 min-w-[4.5rem] rounded-tile px-2 align-middle transition-[background-color,border-color] duration-[var(--fb-dur-normal)]",
+        // No colour transition: at 648 tiles a background fade repaints every changed tile for
+        // 280 ms on the main thread; the transform pop (compositor) carries the change instead.
+        "relative h-10 min-w-[4.5rem] rounded-tile px-2 align-middle",
         TILE[state],
         excluded ? "opacity-40" : "",
       ].join(" ")}

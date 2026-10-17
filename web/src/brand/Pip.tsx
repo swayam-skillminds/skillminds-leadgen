@@ -1,5 +1,5 @@
 import { motion, useInView, useReducedMotion, type Transition } from "motion/react";
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { duration, ease, springs } from "../motion/tokens";
 
 // Pip, the expedition guide (docs/ui-design-direction.md §7): a round plover in a bucket hat
@@ -81,7 +81,8 @@ function Sparkle({ x, y, fill, delay, play }: { x: number; y: number; fill: stri
   );
 }
 
-export function Pip({
+/** Memoised: Pip sits beside a live map, which re-renders on every event batch. */
+export const Pip = memo(function Pip({
   state = "idle",
   size = 96,
   label,
@@ -106,9 +107,7 @@ export function Pip({
       ? { animate: { y: [0, -10, 0, -4, 0] }, transition: { duration: duration.story, ease: ease.enter } }
       : state === "oops"
         ? { animate: { x: [0, -3, 3, -2, 1, 0] }, transition: { duration: duration.slow, ease: ease.move } }
-        : state === "exploring" && loop
-          ? { animate: { y: [0, -2.5, 0] }, transition: { duration: 1.4, ease: "easeInOut", repeat: Infinity } }
-          : { animate: { x: 0, y: 0 }, transition: springs.gentle };
+        : { animate: { x: 0, y: 0 }, transition: springs.gentle };
 
   const headTilt = state === "thinking" ? -9 : state === "idle" && hovered ? 7 : state === "oops" ? 4 : 0;
 
@@ -122,7 +121,12 @@ export function Pip({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       focusable="false"
-      className={["shrink-0 overflow-visible", className].filter(Boolean).join(" ")}
+      // The exploring bob moves the whole <svg> box with a CSS loop: the compositor can move an
+      // HTML-level box, but a transform on an SVG child repaints the drawing every frame, and
+      // Pip sits beside a live map whose frames it must not compete with.
+      // Its own compositing layer, so text changing beside Pip (a ticker, a live count)
+      // never makes the browser re-record this drawing.
+      className={["shrink-0 overflow-visible will-change-transform", state === "exploring" && loop ? "pip-bob" : "", className].filter(Boolean).join(" ")}
       data-pip={state}
       onPointerEnter={() => {
         setHovered(true);
@@ -250,4 +254,4 @@ export function Pip({
       ) : null}
     </motion.svg>
   );
-}
+});

@@ -38,19 +38,35 @@ function ActivityBar({ units, celebrate, sourceLabel, place }: { units: GridUnit
   const waiting = units.some((unit) => unit.state === "queued");
   const done = units.some((unit) => unit.state === "done" || unit.state === "partial");
   const failed = units.some((unit) => unit.state === "failed");
-  const [tick, setTick] = useState(0);
 
+  // The ticker keeps its own clock: it names one running part and moves on every 2.4 s, so a
+  // burst of events (a replay, a reconnect) doesn't swap the line on every frame.
+  const latest = useRef(running);
   useEffect(() => {
-    if (running.length < 2 || !inView || reduce) return;
-    const id = setInterval(() => setTick((n) => n + 1), 2400);
-    return () => clearInterval(id);
-  }, [running.length, inView, reduce]);
+    latest.current = running;
+  }, [running]);
+  const [shown, setShown] = useState<{ unit: GridUnit; count: number } | null>(null);
+  const live = running.length > 0;
+  useEffect(() => {
+    if (!live) return;
+    let index = 0;
+    const pick = () => {
+      const list = latest.current;
+      if (list.length) setShown({ unit: list[index++ % list.length], count: list.length });
+    };
+    const first = setTimeout(pick, 0);
+    const id = inView && !reduce ? setInterval(pick, 2400) : undefined;
+    return () => {
+      clearTimeout(first);
+      if (id) clearInterval(id);
+    };
+  }, [live, inView, reduce]);
 
   let pose: PipState = "idle";
   let line: string;
   if (running.length) {
     pose = "exploring";
-    line = tickerLine(running[tick % running.length], sourceLabel, place);
+    line = tickerLine(shown?.unit ?? running[0], sourceLabel, place);
   } else if (celebrate) {
     pose = "celebrating";
     line = "All done. The map is explored and your finds are ready.";
@@ -80,7 +96,9 @@ function ActivityBar({ units, celebrate, sourceLabel, place }: { units: GridUnit
             {line}
           </motion.p>
         </AnimatePresence>
-        {running.length > 1 ? <p className="text-[0.8125rem] text-ink-2">{running.length} parts being searched at once</p> : null}
+        {running.length && shown && shown.count > 1 ? (
+          <p className="text-[0.8125rem] text-ink-2">{shown.count} parts being searched at once</p>
+        ) : null}
       </div>
       <Celebration play={celebrate && !running.length} />
     </div>
