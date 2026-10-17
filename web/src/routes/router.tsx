@@ -1,19 +1,42 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, type RouterHistory } from "@tanstack/react-router";
+import { useState } from "react";
+import { Home } from "../home/Home";
 import { AppShell } from "../shell/AppShell";
-import { Home, NotBuilt, NotFound, SystemPage } from "./pages";
+import { hasBeenWelcomed, Welcome } from "../welcome/Welcome";
+import { NewSearch, NotBuilt, NotFound, RouteError, SystemPage } from "./pages";
 
-const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound });
+const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
 
 const page = (path: string, component: () => React.ReactNode) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });
 
+/** The front door: the welcome tour for a first-time visitor, Home after that. */
+function Front() {
+  const [welcomed, setWelcomed] = useState(hasBeenWelcomed);
+  return welcomed ? <Home /> : <Welcome firstVisit onDone={() => setWelcomed(true)} />;
+}
+
+const newRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/new",
+  // The welcome page's brief arrives here (UI-2 turns it into a plan).
+  validateSearch: (search: Record<string, unknown>) => ({
+    brief: typeof search.brief === "string" && search.brief ? search.brief : undefined,
+  }),
+  component: function NewRoute() {
+    const { brief } = newRoute.useSearch();
+    return <NewSearch brief={brief} />;
+  },
+});
+
 const routeTree = rootRoute.addChildren([
-  page("/", Home),
-  page("/projects", () => <NotBuilt title="Projects" phase="UI-4" />),
-  page("/new", () => <NotBuilt title="New search" phase="UI-2" />),
-  page("/lists", () => <NotBuilt title="Lists" phase="UI-5" />),
-  page("/sources", () => <NotBuilt title="Sources" phase="UI-5" />),
-  page("/settings", () => <NotBuilt title="Settings" phase="UI-5" />),
+  page("/", Front),
+  page("/welcome", () => <Welcome />),
+  newRoute,
+  page("/projects", () => <NotBuilt title="Projects" phase="UI-4" what="Projects, their searches and every record" />),
+  page("/lists", () => <NotBuilt title="Lists" phase="UI-5" what="Suppression lists and erasure requests" />),
+  page("/sources", () => <NotBuilt title="Sources" phase="UI-5" what="Every source, its health and its terms" />),
+  page("/settings", () => <NotBuilt title="Settings" phase="UI-5" what="Keys, AI, notifications and data settings" />),
   page("/settings/system", SystemPage),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -22,9 +45,9 @@ const routeTree = rootRoute.addChildren([
     validateSearch: (search: Record<string, unknown>) => ({
       secret: typeof search.secret === "string" ? search.secret : undefined,
     }),
-    component: () => <NotBuilt title="Keys" phase="UI-5" />,
+    component: () => <NotBuilt title="Keys" phase="UI-5" what="Adding and replacing keys" />,
   }),
-  // The specimen (UI-1): a dev route, outside the navigation, loaded only when opened.
+  // The living style guide (/specimen): outside the navigation, loaded only when opened.
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/specimen",
@@ -33,7 +56,15 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({ routeTree, history, defaultPreload: "intent", scrollRestoration: true });
+  return createRouter({
+    routeTree,
+    history,
+    defaultPreload: "intent",
+    scrollRestoration: true,
+    // Route changes cross-fade with a short rise (styles/index.css), where the browser
+    // supports view transitions; elsewhere they are instant.
+    defaultViewTransition: true,
+  });
 }
 
 declare module "@tanstack/react-router" {

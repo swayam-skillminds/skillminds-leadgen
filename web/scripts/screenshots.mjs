@@ -19,10 +19,12 @@ const browser = await chromium.launch();
 for (const { name, options } of VIEWPORTS) {
   for (const theme of ["light", "dark"]) {
     const context = await browser.newContext({ ...options, colorScheme: theme, reducedMotion: "reduce" });
+    // "/" is Home for someone who has seen the tour; /welcome is the tour itself.
+    await context.addInitScript(() => localStorage.setItem("fieldbook.welcomed", "yes"));
     const page = await context.newPage();
     for (const route of ROUTES) {
       await page.goto(base + route, { waitUntil: "networkidle" });
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(1200);
       const slug = route === "/" ? "home" : route.replace(/^\//, "").replace(/\W+/g, "-");
       const file = join(out, `${slug}-${name}-${theme === "dark" ? "night" : "light"}.png`);
       await page.screenshot({ path: file, fullPage: route !== "/specimen" || name === "desktop" });

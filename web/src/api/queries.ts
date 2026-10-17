@@ -33,3 +33,10 @@ export const presetsQuery = queryOptions({
   queryFn: () => unwrap(api.GET("/api/v1/presets")),
   staleTime: 5 * 60_000,
 });
+
+/** The newest searches for Home: real runs, newest first (GET /runs). */
+export const recentRunsQuery = queryOptions({
+  queryKey: ["runs", { recent: 6 }],
+  queryFn: () => unwrap(api.GET("/api/v1/runs", { params: { query: { kind: "run", sort: "-created_at", limit: 6 } } })),
+  refetchInterval: 15_000,
+});
