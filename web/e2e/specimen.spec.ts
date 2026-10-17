@@ -6,7 +6,7 @@ test.describe("the specimen", () => {
     await page.goto("/specimen");
     const plan = page.getByRole("region", { name: "Mumbai event vendors plan" });
     await expect(plan.getByRole("gridcell")).toHaveCount(72);
-    await expect(plan.getByText("648 units · 648 queued")).toBeVisible();
+    await expect(plan.getByText("648 parts · 648 waiting")).toBeVisible();
     await page.getByRole("button", { name: "Replay an invented run" }).click();
     const measure = page.getByTestId("replay-measure");
     await expect(measure).toContainText("Replayed 1296 events", { timeout: 20_000 });
@@ -25,7 +25,7 @@ test.describe("the specimen", () => {
     await expect(powai).toHaveAttribute("aria-selected", "false");
     await expect(page.getByText(/options\.areas = \["Andheri","Andheri West","Marine Lines & Fort"/)).toBeVisible();
     await page.keyboard.press("ArrowRight");
-    await expect(plan.getByRole("gridcell", { name: /^Powai, Venues: queued, excluded$/ })).toBeFocused();
+    await expect(plan.getByRole("gridcell", { name: /^Powai, Venues: waiting, excluded$/ })).toBeFocused();
   });
 
   test("every lead type's block comes from the catalog", async ({ page }) => {

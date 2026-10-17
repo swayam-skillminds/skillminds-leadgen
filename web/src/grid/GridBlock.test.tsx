@@ -25,13 +25,13 @@ describe("cell states", () => {
   it("shows every state with its glyph and a screen-reader summary", () => {
     render(<GridBlock block={block(everyStateUnits())} place="Pune" keyHref={(s) => `/settings/keys?secret=${s}`} />);
     expect(cell("Kothrud, Venues: done, 14 new, 1 source failed")).toHaveAttribute("data-state", "done");
-    expect(cell("Kothrud, Caterers: running, 3 new")).toHaveAttribute("data-state", "running");
-    expect(cell("Kothrud, Florists: queued")).toHaveAttribute("data-state", "queued");
-    expect(cell("Baner, Venues: partial, re-runs on resume, 4 new")).toHaveAttribute("data-state", "partial");
+    expect(cell("Kothrud, Caterers: exploring, 3 new")).toHaveAttribute("data-state", "running");
+    expect(cell("Kothrud, Florists: waiting")).toHaveAttribute("data-state", "queued");
+    expect(cell("Baner, Venues: partly done, picks up again on resume, 4 new")).toHaveAttribute("data-state", "partial");
     expect(cell("Baner, Caterers: failed, 0 new")).toHaveAttribute("data-state", "failed");
     expect(cell("Baner, Florists: skipped, didn’t fit the time budget")).toHaveClass("hatch");
     expect(cell(/Aundh, Caterers: not run, key missing/)).toHaveAttribute("data-state", "not_run");
-    expect(cell("Aundh, Florists: no work planned")).toHaveAttribute("data-state", "empty");
+    expect(cell("Aundh, Florists: nothing planned")).toHaveAttribute("data-state", "empty");
     // Each state has its own glyph, so it never depends on colour.
     const glyphs = new Set([...document.querySelectorAll("svg[data-state]")].map((svg) => svg.getAttribute("data-state")));
     expect(glyphs).toEqual(new Set(["done", "running", "queued", "partial", "failed", "skipped", "not_run"]));
@@ -45,8 +45,8 @@ describe("cell states", () => {
     expect(screen.getByRole("rowheader", { name: "Whole Pune" })).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "All categories" })).toBeInTheDocument();
     expect(cell("Whole Pune, All categories: done, 41 new")).toBeInTheDocument();
-    expect(cell("Whole Pune, Venues: running, 6 new")).toBeInTheDocument();
-    expect(cell("Kothrud, All categories: partial, re-runs on resume, 9 new")).toBeInTheDocument();
+    expect(cell("Whole Pune, Venues: exploring, 6 new")).toBeInTheDocument();
+    expect(cell("Kothrud, All categories: partly done, picks up again on resume, 9 new")).toBeInTheDocument();
   });
 
   it("links a not-run cell straight to its key in Settings", async () => {
@@ -66,7 +66,7 @@ describe("cell states", () => {
     await userEvent.click(within(chips).getByRole("radio", { name: "google_search" }));
     expect(cell("Aundh, Venues: done, 5 new")).toBeInTheDocument();
     expect(cell("Kothrud, Venues: failed, 0 new")).toBeInTheDocument();
-    expect(cell("Aundh, Caterers: no work planned")).toBeInTheDocument();
+    expect(cell("Aundh, Caterers: nothing planned")).toBeInTheDocument();
   });
 
   it("draws one-axis lead types as a single row and the post-discovery band", () => {
@@ -84,9 +84,9 @@ describe("cell states", () => {
   it("shows post-discovery progress, known total or not", () => {
     const units = everyStateUnits();
     const { rerender } = render(<GridBlock block={block(units)} />);
-    expect(screen.getByText(/starts after discovery/)).toBeInTheDocument();
+    expect(screen.getByText(/starts once the map is explored/)).toBeInTheDocument();
     rerender(<GridBlock block={block(units)} post={{ lead_type: "local_business", done: 40, total: 310, status: "running", step: "website enrichment" }} />);
-    const bar = screen.getByRole("progressbar", { name: "Enrichment: running" });
+    const bar = screen.getByRole("progressbar", { name: "Enrichment: in progress" });
     expect(bar).toHaveAttribute("aria-valuenow", "40");
     expect(bar).toHaveAttribute("aria-valuemax", "310");
     expect(bar).toHaveAttribute("aria-valuetext", "website enrichment: 40 of 310");
@@ -120,7 +120,7 @@ describe("selection by whole rows and columns", () => {
     await userEvent.click(baner);
     expect(onChange).toHaveBeenLastCalledWith({ areas: ["Kothrud", "Aundh"] });
     expect(screen.getByRole("rowheader", { name: /Baner/ })).toHaveAttribute("aria-selected", "false");
-    expect(cell("Baner, Venues: partial, re-runs on resume, 4 new, excluded")).toHaveClass("opacity-40");
+    expect(cell("Baner, Venues: partly done, picks up again on resume, 4 new, excluded")).toHaveClass("opacity-40");
     await userEvent.click(screen.getByRole("columnheader", { name: /Florists/ }));
     expect(onChange).toHaveBeenLastCalledWith({ areas: ["Kothrud", "Aundh"], categories: ["Venues", "Caterers"] });
     // Selecting it again restores "every value" (null), in plan order.
@@ -164,7 +164,7 @@ describe("keyboard", () => {
     await userEvent.tab();
     expect(document.activeElement).toBe(cell("Whole Pune, All categories: done, 41 new"));
     await userEvent.keyboard("{ArrowRight}");
-    expect(document.activeElement).toBe(cell("Whole Pune, Venues: running, 6 new"));
+    expect(document.activeElement).toBe(cell("Whole Pune, Venues: exploring, 6 new"));
     await userEvent.keyboard("{ArrowDown}");
     expect(document.activeElement).toBe(cell("Kothrud, Venues: done, 14 new, 1 source failed"));
     await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
@@ -172,7 +172,7 @@ describe("keyboard", () => {
     await userEvent.keyboard("{ArrowUp}{ArrowUp}");
     expect(document.activeElement).toBe(screen.getByRole("columnheader", { name: /Areas \/ Categories/ }));
     await userEvent.keyboard("{Control>}{End}{/Control}");
-    expect(document.activeElement).toBe(cell("Aundh, Florists: no work planned"));
+    expect(document.activeElement).toBe(cell("Aundh, Florists: nothing planned"));
     await userEvent.keyboard("{Home}");
     expect(document.activeElement).toBe(screen.getByRole("rowheader", { name: "Aundh" }));
     await userEvent.keyboard("{PageUp}");
@@ -197,7 +197,7 @@ describe("live updates at 648 units", () => {
     let push: (events: RunEvent[]) => void = () => {};
     render(<LiveMumbai onReady={(fn) => (push = fn)} />);
     expect(screen.getAllByRole("gridcell")).toHaveLength(72);
-    expect(summaryLine("648 units · 648 queued")).toBeInTheDocument();
+    expect(summaryLine("648 parts · 648 waiting")).toBeInTheDocument();
     const events = simulatedEvents(MUMBAI.units.map(fromEstimateUnit));
     const timings: number[] = [];
     for (let i = 0; i < events.length; i += 11) {
@@ -209,7 +209,7 @@ describe("live updates at 648 units", () => {
     const done = events.filter((e) => e.type === "unit_finished" && e.status === "done").length;
     const failed = events.filter((e) => e.type === "unit_finished" && e.status === "failed").length;
     const partial = events.filter((e) => e.type === "unit_finished" && e.status === "partial").length;
-    expect(summaryLine(`648 units · ${done} done · ${partial} partial · ${failed} failed`)).toBeInTheDocument();
+    expect(summaryLine(`648 parts · ${done} done · ${partial} partly done · ${failed} failed`)).toBeInTheDocument();
     expect(screen.queryAllByRole("gridcell").filter((c) => c.getAttribute("data-state") === "queued")).toHaveLength(0);
     // jsdom is far slower than a browser; this guards against a render per unit, not frames.
     const median = timings[Math.floor(timings.length / 2)];

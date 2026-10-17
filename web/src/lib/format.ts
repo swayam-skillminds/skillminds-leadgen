@@ -11,8 +11,8 @@ export function formatDateTime(iso: string | null | undefined): string {
 const WORDS: Record<string, string> = { serp: "SERP", hn: "HN", ted: "TED", gem: "GeM", cppp: "CPPP", sam: "SAM" };
 
 export function sourceLabel(name: string): string {
-  if (name === "google_maps") return "Maps";
-  if (name === "google_search") return "SERP";
+  if (name === "google_maps") return "Google Maps";
+  if (name === "google_search") return "Google Search";
   return name
     .split("_")
     .map((word) => WORDS[word] ?? word.charAt(0).toUpperCase() + word.slice(1))

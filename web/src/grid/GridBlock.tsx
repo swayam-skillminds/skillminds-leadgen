@@ -1,5 +1,7 @@
-import { Fragment, memo, useCallback, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { Fragment, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
+import { Odometer } from "../motion/Odometer";
+import { accentOf, accentStyle } from "./accents";
 import { layoutBlock, cellId, summarize, type AxisValue, type CellSummary } from "./model";
 import { PostBand } from "./PostBand";
 import { STATE_META, type CellState } from "./states";
@@ -26,18 +28,20 @@ export interface GridBlockProps {
   keyHref?: (source: string) => string | undefined;
   onNavigate?: (href: string) => void;
   formatNumber?: (value: number) => string;
+  /** false hides every count (the welcome page's example map carries no numbers). */
+  counts?: boolean;
 }
 
 const plain = (value: number) => String(value);
 const identity = (value: string) => value;
 
-function cellSummaryText(where: string, summary: CellSummary, excluded: boolean, fmt: (n: number) => string) {
-  if (summary.state === null) return `${where}: no work planned`;
+function cellSummaryText(where: string, summary: CellSummary, excluded: boolean, fmt: (n: number) => string, counts: boolean) {
+  if (summary.state === null) return `${where}: nothing planned`;
   const parts = [`${where}: ${STATE_META[summary.state].label}`];
-  if (summary.state === "partial") parts.push("re-runs on resume");
-  if (summary.state === "skipped") parts.push("didn’t fit the time budget");
-  if (summary.state === "not_run") parts.push("key missing");
-  if (summary.newCount !== null) parts.push(`${fmt(summary.newCount)} new`);
+  if (summary.state === "partial") parts.push(STATE_META.partial.detail);
+  if (summary.state === "skipped") parts.push(STATE_META.skipped.detail);
+  if (summary.state === "not_run") parts.push(STATE_META.not_run.detail);
+  if (counts && summary.newCount !== null) parts.push(`${fmt(summary.newCount)} new`);
   if (summary.failed > 0 && summary.state !== "failed") {
     parts.push(`${summary.failed} ${summary.failed === 1 ? "source" : "sources"} failed`);
   }
@@ -45,8 +49,24 @@ function cellSummaryText(where: string, summary: CellSummary, excluded: boolean,
   return parts.join(", ");
 }
 
+// The tile for each state: the fill adds to the glyph and label, never replaces them.
+const TILE: Record<CellState | "empty", string> = {
+  empty: "border border-dashed border-rule bg-transparent",
+  queued: "border border-rule bg-surface",
+  running: "fb-pulse border-2 border-accent bg-accent-soft",
+  done: "border-2 border-transparent bg-accent text-on-accent",
+  partial: "border-2 border-accent bg-[linear-gradient(to_top,var(--fb-accent)_50%,var(--fb-accent-soft)_50%)] text-on-accent",
+  failed: "border-2 border-rule-strong bg-paper-2",
+  skipped: "hatch border border-rule bg-surface",
+  not_run: "border-2 border-dashed border-sunflower-deep bg-sunflower-soft",
+};
+
+const reducedMotion = () =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 interface CellProps {
   pos: string;
+  wave: number;
   focused: boolean;
   summary: CellSummary;
   label: string;
@@ -55,41 +75,39 @@ interface CellProps {
   onNavigate?: (href: string) => void;
   onFocusCell: (pos: string) => void;
   fmt: (n: number) => string;
+  counts: boolean;
 }
 
-/** One cell: glyph + new count (+ corner mark). Memoised: a live event re-renders only
- * the cells whose summary changed. */
-const Cell = memo(function Cell({
-  pos,
-  focused,
-  summary,
-  label,
-  excluded,
-  href,
-  onNavigate,
-  onFocusCell,
-  fmt,
-}: CellProps) {
-  // A cell "fills" when its state changes (A.3: motion for state changes only, never on load).
-  const [shown, setShown] = useState<CellState | null>(summary.state);
-  const [changes, setChanges] = useState(0);
-  if (shown !== summary.state) {
-    setShown(summary.state);
-    setChanges((n) => n + 1);
-  }
-  const text = cellSummaryText(label, summary, excluded, fmt);
+/** One tile: glyph + new count (+ corner mark). Memoised: a live event re-renders only
+ * the tiles whose summary changed. A tile pops when its part finishes and shakes once
+ * when it fails (Web Animations on transform, so 648 tiles stay on the compositor);
+ * never on load. */
+const Cell = memo(function Cell({ pos, wave, focused, summary, label, excluded, href, onNavigate, onFocusCell, fmt, counts }: CellProps) {
+  const ref = useRef<HTMLTableCellElement>(null);
+  const previous = useRef<CellState | null>(summary.state);
+  useLayoutEffect(() => {
+    const before = previous.current;
+    previous.current = summary.state;
+    const el = ref.current;
+    if (before === summary.state || !el || typeof el.animate !== "function") return;
+    const reduce = reducedMotion();
+    if (summary.state === "failed" && !reduce) {
+      el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(-2px)" }, { transform: "translateX(0)" }], { duration: 400, easing: "cubic-bezier(0.25, 1, 0.5, 1)" });
+    } else if (summary.state === "done" || summary.state === "partial") {
+      el.animate(
+        reduce ? [{ opacity: 0.4 }, { opacity: 1 }] : [{ transform: "scale(0.55)", opacity: 0.5 }, { transform: "scale(1.08)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }],
+        { duration: reduce ? 120 : 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+      );
+    }
+  }, [summary.state]);
+
+  const text = cellSummaryText(label, summary, excluded, fmt, counts);
   const body = (
     <>
       <span aria-hidden="true" className="flex items-center justify-between gap-2">
-        {summary.state ? (
-          <span key={changes} className={changes > 0 ? "fb-fill inline-flex" : "inline-flex"}>
-            <StateGlyph state={summary.state} />
-          </span>
-        ) : (
-          <span className="text-ink-2">&nbsp;</span>
-        )}
-        {summary.newCount !== null && summary.state !== null ? (
-          <span className="font-mono text-[0.8125rem] tabular">{fmt(summary.newCount)}</span>
+        {summary.state ? <StateGlyph state={summary.state} /> : <span>&nbsp;</span>}
+        {counts && summary.newCount !== null && summary.state !== null ? (
+          <span className="font-mono text-[0.8125rem] font-semibold tabular">{fmt(summary.newCount)}</span>
         ) : null}
       </span>
       {summary.failed > 0 && summary.state !== "failed" ? <FailedCorner /> : null}
@@ -101,23 +119,26 @@ const Cell = memo(function Cell({
     tabIndex: focused ? 0 : -1,
     onFocus: () => onFocusCell(pos),
   };
+  const state = summary.state ?? "empty";
   return (
     <td
+      ref={ref}
       role="gridcell"
       className={[
-        "relative h-9 min-w-[4.5rem] border border-rule px-2 align-middle",
-        summary.state === "skipped" ? "hatch" : "",
+        "relative h-10 min-w-[4.5rem] rounded-tile px-2 align-middle transition-[background-color,border-color] duration-[var(--fb-dur-normal)]",
+        TILE[state],
         excluded ? "opacity-40" : "",
       ].join(" ")}
-      data-state={summary.state ?? "empty"}
+      style={state === "running" ? ({ "--wave": wave } as React.CSSProperties) : undefined}
+      data-state={state}
       {...(href ? {} : common)}
-      title={text}
+      title={summary.state ? `${text} (${STATE_META[summary.state].term})` : text}
     >
       {href ? (
         <a
           href={href}
           {...common}
-          className="block -mx-2 px-2 py-2 underline-offset-2 hover:underline"
+          className="-mx-2 block rounded-tile px-2 py-2.5 underline-offset-2 hover:underline"
           onClick={(event) => {
             if (onNavigate) {
               event.preventDefault();
@@ -141,6 +162,24 @@ function stateCounts(units: GridUnit[]) {
   return counts;
 }
 
+/** Pauses the running tiles' pulse while the block is off-screen. */
+function useOffscreen<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) el.removeAttribute("data-offscreen");
+      else el.setAttribute("data-offscreen", "");
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
+const FINISHED: CellState[] = ["done", "partial", "failed", "skipped", "not_run"];
+
 export function GridBlock({
   block,
   place,
@@ -154,8 +193,10 @@ export function GridBlock({
   keyHref,
   onNavigate,
   formatNumber = plain,
+  counts: showCounts = true,
 }: GridBlockProps) {
   const headingId = useId();
+  const sectionRef = useOffscreen<HTMLElement>();
   const { descriptor, units } = block;
   const [ownSource, setOwnSource] = useState(ALL_SOURCES);
   const source = controlledSource ?? ownSource;
@@ -262,10 +303,10 @@ export function GridBlock({
         onKeyDown={(event) => onHeaderKey(event, action)}
         aria-selected={canSelect ? included : undefined}
         className={[
-          "border border-rule bg-paper-2 px-2 py-1.5 text-left align-bottom text-[0.8125rem] font-semibold",
-          scope === "col" ? "max-w-[8rem] min-w-[4.5rem]" : "min-w-[9rem] max-w-[14rem]",
-          value.margin ? "italic font-normal text-ink-2" : "",
-          canSelect ? "cursor-pointer select-none" : "",
+          "rounded-tile bg-paper-2 px-2 py-1.5 text-left align-bottom text-[0.8125rem] font-semibold",
+          scope === "col" ? "max-w-[8rem] min-w-[4.5rem]" : "max-w-[14rem] min-w-[9rem]",
+          value.margin ? "font-normal text-ink-2 italic" : "",
+          canSelect ? "cursor-pointer select-none hover:bg-rule" : "",
         ].join(" ")}
         title={value.label}
       >
@@ -273,13 +314,11 @@ export function GridBlock({
           {canSelect ? (
             // A checkbox, not a square: a filled square already means "done".
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false" className="mt-[0.15rem] shrink-0 text-navy">
-              <rect x="0.75" y="0.75" width="12.5" height="12.5" rx="3" fill={included ? "currentColor" : "none"} stroke={included ? "currentColor" : "var(--fb-rule-strong)"} strokeWidth="1.5" />
+              <rect x="0.75" y="0.75" width="12.5" height="12.5" rx="3.5" fill={included ? "currentColor" : "none"} stroke={included ? "currentColor" : "var(--fb-rule-strong)"} strokeWidth="1.5" />
               {included ? <path d="M3.6 7.2 6 9.5l4.4-4.9" fill="none" stroke="var(--fb-on-navy)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /> : null}
             </svg>
           ) : null}
-          <span className={["line-clamp-2 break-words", included ? "" : "line-through text-ink-2"].join(" ")}>
-            {value.label}
-          </span>
+          <span className={["line-clamp-2 break-words", included ? "" : "text-ink-2 line-through"].join(" ")}>{value.label}</span>
         </span>
         {!included ? <span className="block text-xs font-normal text-ink-2">excluded</span> : null}
       </th>
@@ -290,22 +329,53 @@ export function GridBlock({
   const summaryParts = (["done", "running", "queued", "partial", "failed", "skipped", "not_run"] as CellState[])
     .filter((state) => counts.get(state))
     .map((state) => `${formatNumber(counts.get(state)!)} ${STATE_META[state].label}`);
+  const finished = FINISHED.reduce((sum, state) => sum + (counts.get(state) ?? 0), 0);
+  const newFinds = units.some((unit) => unit.new !== null) ? units.reduce((sum, unit) => sum + (unit.new ?? 0), 0) : null;
+  const accent = accentOf(block.leadType);
 
   return (
-    <section aria-labelledby={headingId} className="min-w-0 border-t border-rule pt-3" data-lead-type={block.leadType}>
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 id={headingId} className="text-base font-semibold">
-          {block.title}
-        </h3>
-        <p className="font-mono text-[0.8125rem] text-ink-2 tabular">
-          {[`${formatNumber(units.length)} ${units.length === 1 ? "unit" : "units"}`, ...summaryParts].map((part, i) => (
-            <Fragment key={part}>
-              {i > 0 ? " · " : ""}
-              <span className="whitespace-nowrap">{part}</span>
-            </Fragment>
-          ))}
-        </p>
+    <section
+      ref={sectionRef}
+      aria-labelledby={headingId}
+      className="min-w-0 rounded-lg border-2 border-rule bg-surface p-4 shadow-sm sm:p-5"
+      style={accentStyle(accent)}
+      data-lead-type={block.leadType}
+      data-accent={accent}
+    >
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div className="min-w-0">
+          <h3 id={headingId} className="flex items-center gap-2.5 font-display text-xl font-bold">
+            <span aria-hidden="true" className="sticker inline-block size-4 rotate-[-6deg] rounded-[5px] bg-accent" />
+            {block.title}
+          </h3>
+          {showCounts ? (
+            <p className="mt-1 font-mono text-[0.8125rem] text-ink-2 tabular">
+              {[`${formatNumber(units.length)} ${units.length === 1 ? "part" : "parts"}`, ...summaryParts].map((part, i) => (
+                <Fragment key={part}>
+                  {i > 0 ? " · " : ""}
+                  <span className="whitespace-nowrap">{part}</span>
+                </Fragment>
+              ))}
+            </p>
+          ) : null}
+        </div>
+        {showCounts && newFinds !== null ? (
+          <p className="flex items-baseline gap-2" data-testid="new-finds">
+            <Odometer value={newFinds} format={formatNumber} className="font-display text-3xl leading-none font-extrabold" />
+            <span className="text-sm font-semibold text-ink-2">new finds</span>
+          </p>
+        ) : null}
       </div>
+
+      {showCounts && units.length > 0 ? (
+        // The racing bar (Metadrop): how much of this lead type's map is finished.
+        <div className="mb-3 h-2.5 overflow-hidden rounded-pill bg-paper-2" aria-hidden="true" data-testid="race-bar">
+          <div
+            className="h-full origin-left rounded-pill bg-accent transition-transform duration-[var(--fb-dur-slow)] ease-[var(--fb-ease-move)]"
+            style={{ transform: `scaleX(${finished / units.length})` }}
+          />
+        </div>
+      ) : null}
 
       {switcher ? (
         <ToggleButtonGroup
@@ -317,13 +387,13 @@ export function GridBlock({
             const [key] = [...keys];
             if (key !== undefined) setSource(String(key));
           }}
-          className="mb-2 flex flex-wrap gap-1.5"
+          className="mb-3 flex flex-wrap gap-1.5"
         >
           {[ALL_SOURCES, ...(order?.source?.filter((s) => layout.sources.includes(s)) ?? []), ...layout.sources.filter((s) => !order?.source?.includes(s))].map((value) => (
             <ToggleButton
               key={value}
               id={value}
-              className="rounded-fb border border-rule-strong px-2.5 py-1 text-[0.8125rem] data-[hovered]:bg-paper-2 data-[selected]:border-navy data-[selected]:bg-navy data-[selected]:text-on-navy"
+              className="press min-h-8 rounded-pill border-2 border-rule-strong bg-surface px-3 text-[0.8125rem] font-semibold data-[hovered]:border-ink data-[selected]:border-navy data-[selected]:bg-navy data-[selected]:text-on-navy"
             >
               {value === ALL_SOURCES ? "All" : sourceLabel(value)}
             </ToggleButton>
@@ -331,12 +401,12 @@ export function GridBlock({
         </ToggleButtonGroup>
       ) : null}
 
-      <div className="max-w-full overflow-x-auto">
+      <div className="-mx-1 max-w-full overflow-x-auto px-1 pb-1">
         <table
           role="grid"
           aria-labelledby={headingId}
           aria-multiselectable={selectable && (rowOption || columnOption) ? true : undefined}
-          className="border-collapse text-ink"
+          className="border-separate border-spacing-1 text-ink"
           onKeyDown={onKeyDown}
         >
           <thead>
@@ -347,7 +417,7 @@ export function GridBlock({
                 data-pos="0-0"
                 tabIndex={focusPos === "0-0" ? 0 : -1}
                 onFocus={() => setFocusPos("0-0")}
-                className="border border-rule bg-paper-2 px-2 py-1.5 text-left align-bottom text-xs font-normal text-ink-2"
+                className="rounded-tile px-2 py-1.5 text-left align-bottom text-xs font-normal text-ink-2"
               >
                 {cornerLabel}
               </th>
@@ -368,7 +438,7 @@ export function GridBlock({
                       data-pos={`${r + 1}-0`}
                       tabIndex={focusPos === `${r + 1}-0` ? 0 : -1}
                       onFocus={() => setFocusPos(`${r + 1}-0`)}
-                      className="border border-rule bg-paper-2 px-2 py-1.5 text-left text-[0.8125rem] font-semibold"
+                      className="rounded-tile bg-paper-2 px-2 py-1.5 text-left text-[0.8125rem] font-semibold"
                     >
                       Status
                     </th>
@@ -385,6 +455,7 @@ export function GridBlock({
                       <Cell
                         key={column.id}
                         pos={pos}
+                        wave={r + c}
                         focused={focusPos === pos}
                         summary={summary}
                         label={label}
@@ -393,6 +464,7 @@ export function GridBlock({
                         onNavigate={onNavigate}
                         onFocusCell={onFocusCell}
                         fmt={formatNumber}
+                        counts={showCounts}
                       />
                     );
                   })}
@@ -405,7 +477,7 @@ export function GridBlock({
 
       {layout.unplaced.length ? (
         <p className="mt-1 text-xs text-ink-2">
-          {layout.unplaced.length} {layout.unplaced.length === 1 ? "unit has" : "units have"} no place on this grid.
+          {layout.unplaced.length} {layout.unplaced.length === 1 ? "part has" : "parts have"} no place on this map.
         </p>
       ) : null}
 
@@ -413,4 +485,3 @@ export function GridBlock({
     </section>
   );
 }
-
