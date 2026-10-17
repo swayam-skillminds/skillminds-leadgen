@@ -58,7 +58,7 @@ function Hero({ onLeave }: { onLeave: () => void }) {
       <Container className="grid items-center gap-x-6 gap-y-8 pt-12 pb-16 lg:grid-cols-12 lg:pt-20 lg:pb-24">
         <div className="relative lg:col-span-7">
           <Pip state={pose} size={92} className="absolute -top-6 right-0 lg:hidden" />
-          <h1 id="hero-title" className="font-display text-display font-extrabold max-lg:pr-24">
+          <h1 id="hero-title" className="font-display text-display font-extrabold tracking-[-0.035em] max-lg:pr-24">
             Find your next <Annotate>customers</Annotate>
           </h1>
           <p className="mt-6 max-w-[46ch] text-xl text-ink-2">
@@ -107,7 +107,7 @@ function Beat({ step, title, children, art, flip = false }: { step: number; titl
           </span>
           <span className="sr-only">Step {step}</span>
         </p>
-        <h3 className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] leading-tight font-extrabold">{title}</h3>
+        <h3 className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] tracking-[-0.03em] leading-tight font-extrabold">{title}</h3>
         <p className="mt-3 max-w-[48ch] text-lg text-ink-2">{children}</p>
       </div>
       {/* The art is the one thing that moves in: a short rise as it scrolls into view, once. */}
@@ -207,7 +207,7 @@ function Story() {
   return (
     <section aria-labelledby="story-title" className="border-b-2 border-rule bg-paper py-20 lg:py-28">
       <Container>
-        <h2 id="story-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] leading-[1.02] font-extrabold">
+        <h2 id="story-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">
           How an expedition works
         </h2>
         <div className="mt-14 flex flex-col gap-20 lg:gap-28">
@@ -274,7 +274,7 @@ function Finds() {
   return (
     <section aria-labelledby="finds-title" className="graph-paper border-b-2 border-rule py-20 lg:py-28">
       <Container>
-        <h2 id="finds-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] leading-[1.02] font-extrabold">
+        <h2 id="finds-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">
           What Pip can find
         </h2>
         <p className="mt-4 max-w-[52ch] text-lg text-ink-2">Mix and match in one search. Each kind of find gets its own colour on the map.</p>
@@ -300,7 +300,7 @@ function Trust() {
         <div className="flex items-end gap-5">
           <Pip state="idle" size={110} className="shrink-0 max-sm:hidden" />
           <div className="relative mb-6 rounded-xl border-[3px] border-ink bg-surface px-5 py-3 shadow-md">
-            <h2 id="trust-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.75rem)] leading-tight font-extrabold">
+            <h2 id="trust-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.75rem)] tracking-[-0.03em] leading-tight font-extrabold">
               Honest by default
             </h2>
           </div>
@@ -334,7 +334,7 @@ function Close({ onLeave }: { onLeave: () => void }) {
     <section aria-labelledby="close-title" className="graph-paper py-20 lg:py-28">
       <Container className="flex flex-col items-center text-center">
         <Pip state="idle" size={140} />
-        <h2 id="close-title" className="mt-4 max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] leading-[1.02] font-extrabold">
+        <h2 id="close-title" className="mt-4 max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">
           Where should Pip look first?
         </h2>
         <div className="mt-8 flex flex-wrap justify-center gap-4">

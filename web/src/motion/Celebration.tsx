@@ -71,7 +71,7 @@ export function Celebration({ play, label = "Search complete" }: { play: boolean
         {play ? (
           <motion.span
             key="stamp"
-            className="sticker rounded-md bg-mint px-3 py-1.5 font-display text-base font-extrabold tracking-tight whitespace-nowrap text-on-accent uppercase"
+            className="sticker rounded-md bg-mint px-3 py-1.5 font-display text-base font-extrabold tracking-[0.06em] whitespace-nowrap text-on-accent uppercase"
             style={{ ["--fb-accent" as string]: "var(--fb-mint)" }}
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.8, rotate: -14 }}
             animate={{ opacity: 1, scale: 1, rotate: -6 }}

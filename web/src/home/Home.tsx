@@ -159,7 +159,7 @@ export function Home() {
         <Container className="flex flex-wrap items-end justify-between gap-6 py-12 lg:py-16">
           <div>
             <p className="font-display text-xl font-bold text-tangerine-deep">{greeting()}</p>
-            <h1 className="mt-1 font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] leading-[1] font-extrabold">Where to next?</h1>
+            <h1 className="mt-1 font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] tracking-[-0.03em] leading-[1] font-extrabold">Where to next?</h1>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/new" className={buttonClass("primary", "lg")}>
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -176,7 +176,7 @@ export function Home() {
         </Container>
       </section>
       <Container className="py-12">
-        <h2 className="mb-6 font-display text-3xl font-extrabold">Recent searches</h2>
+        <h2 className="mb-6 font-display text-3xl tracking-[-0.025em] font-extrabold">Recent searches</h2>
         <Recent />
       </Container>
     </>

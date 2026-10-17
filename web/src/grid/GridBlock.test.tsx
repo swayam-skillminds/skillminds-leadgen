@@ -197,7 +197,7 @@ describe("live updates at 648 units", () => {
     let push: (events: RunEvent[]) => void = () => {};
     render(<LiveMumbai onReady={(fn) => (push = fn)} />);
     expect(screen.getAllByRole("gridcell")).toHaveLength(72);
-    expect(summaryLine("648 parts · 648 waiting")).toBeInTheDocument();
+    expect(summaryLine("648 parts · 648 waiting")).toBeInTheDocument();
     const events = simulatedEvents(MUMBAI.units.map(fromEstimateUnit));
     const timings: number[] = [];
     for (let i = 0; i < events.length; i += 11) {
@@ -209,7 +209,7 @@ describe("live updates at 648 units", () => {
     const done = events.filter((e) => e.type === "unit_finished" && e.status === "done").length;
     const failed = events.filter((e) => e.type === "unit_finished" && e.status === "failed").length;
     const partial = events.filter((e) => e.type === "unit_finished" && e.status === "partial").length;
-    expect(summaryLine(`648 parts · ${done} done · ${partial} partly done · ${failed} failed`)).toBeInTheDocument();
+    expect(summaryLine(`648 parts · ${done} done · ${partial} partly done · ${failed} failed`)).toBeInTheDocument();
     expect(screen.queryAllByRole("gridcell").filter((c) => c.getAttribute("data-state") === "queued")).toHaveLength(0);
     // jsdom is far slower than a browser; this guards against a render per unit, not frames.
     const median = timings[Math.floor(timings.length / 2)];

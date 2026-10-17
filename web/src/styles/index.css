@@ -235,7 +235,7 @@
 @utility font-display {
   font-family: var(--fb-font-display);
   font-optical-sizing: auto;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.012em;
 }
 
 /* The notebook ground: a faint survey grid on the paper. */

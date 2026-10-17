@@ -9,7 +9,7 @@ import { accentStyle, type Accent } from "../grid/accents";
 import { fromEstimateUnit } from "../grid/model";
 import { TerritoryGrid } from "../grid/TerritoryGrid";
 import type { GridBlockData } from "../grid/types";
-import { countryName, formatDuration, sourceLabel } from "../lib/format";
+import { countryName, formatDuration, MIDPOINT, sourceLabel } from "../lib/format";
 import { BriefInput } from "../ui/BriefInput";
 import { Container, PageTitle } from "../ui/Page";
 
@@ -67,7 +67,7 @@ function PresetPlan({ preset }: { preset: Preset }) {
       <div className="flex flex-wrap items-start justify-between gap-4" style={{ viewTransitionName: `preset-${slug(preset.file)}` }}>
         <div>
           <p className="font-display text-lg font-bold text-tangerine-deep">The map Pip would explore</p>
-          <h2 id="plan-title" className="font-display text-3xl font-extrabold">
+          <h2 id="plan-title" className="font-display text-3xl tracking-[-0.025em] font-extrabold">
             {preset.name ?? preset.file}
           </h2>
           <p className="mt-1 text-ink-2">{facts.where}</p>
@@ -151,7 +151,7 @@ export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: 
       ) : null}
 
       <section aria-labelledby="ready-made-title" className="mt-14 scroll-mt-24" id="ready-made">
-        <h2 id="ready-made-title" className="font-display text-3xl font-extrabold">
+        <h2 id="ready-made-title" className="font-display text-3xl tracking-[-0.025em] font-extrabold">
           Ready-made searches
         </h2>
         <p className="mt-2 max-w-[60ch] text-ink-2">Complete searches someone already set up: the places, the kinds of business and where to look.</p>
@@ -188,7 +188,7 @@ export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: 
                     <span className="font-display text-xl font-bold">{preset.name ?? preset.file}</span>
                     <span className="text-ink-2">{facts.where}</span>
                     <span className="text-ink-2">
-                      {[facts.areas ? `${facts.areas} areas` : null, facts.kinds ? `${facts.kinds} kinds of business` : null].filter(Boolean).join(" · ")}
+                      {[facts.areas ? `${facts.areas} areas` : null, facts.kinds ? `${facts.kinds} kinds of business` : null].filter(Boolean).join(MIDPOINT)}
                     </span>
                     <span className="mt-auto inline-flex items-center gap-1.5 font-semibold">
                       {isOpen ? "Its map is below" : "See its map"}

@@ -40,3 +40,6 @@ export function countryName(code: string | null | undefined): string {
     return code;
   }
 }
+
+/** The midpoint separator, with thin spaces either side (typography: punct-midpoints). */
+export const MIDPOINT = "\u2009·\u2009";

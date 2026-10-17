@@ -1,5 +1,6 @@
 import { Fragment, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
+import { MIDPOINT } from "../lib/format";
 import { Odometer } from "../motion/Odometer";
 import { accentOf, accentStyle } from "./accents";
 import { layoutBlock, cellId, summarize, type AxisValue, type CellSummary } from "./model";
@@ -352,7 +353,7 @@ export function GridBlock({
             <p className="mt-1 font-mono text-[0.8125rem] text-ink-2 tabular">
               {[`${formatNumber(units.length)} ${units.length === 1 ? "part" : "parts"}`, ...summaryParts].map((part, i) => (
                 <Fragment key={part}>
-                  {i > 0 ? " · " : ""}
+                  {i > 0 ? MIDPOINT : ""}
                   <span className="whitespace-nowrap">{part}</span>
                 </Fragment>
               ))}
@@ -361,7 +362,7 @@ export function GridBlock({
         </div>
         {showCounts && newFinds !== null ? (
           <p className="flex items-baseline gap-2" data-testid="new-finds">
-            <Odometer value={newFinds} format={formatNumber} className="font-display text-3xl leading-none font-extrabold" />
+            <Odometer value={newFinds} format={formatNumber} className="font-display text-3xl tracking-[-0.025em] leading-none font-extrabold" />
             <span className="text-sm font-semibold text-ink-2">new finds</span>
           </p>
         ) : null}
