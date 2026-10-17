@@ -26,7 +26,7 @@ interface ThemeValue {
 
 const ThemeContext = createContext<ThemeValue | null>(null);
 
-/** Light and dark, following the system, with a manual switch (A.3). index.html sets the
+/** Day and night, following the system, with a manual switch (A.3). index.html sets the
  * first theme before paint; this keeps it in step afterwards. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [choice, setChoiceState] = useState<ThemeChoice>(readChoice);
@@ -42,7 +42,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = resolved;
+    const root = document.documentElement;
+    if (root.dataset.theme === resolved) return;
+    // No transitions while the theme flips, or every themed property animates at once.
+    root.dataset.themeSwitching = "";
+    root.dataset.theme = resolved;
+    void root.offsetHeight;
+    const frame = requestAnimationFrame(() => delete root.dataset.themeSwitching);
+    return () => cancelAnimationFrame(frame);
   }, [resolved]);
 
   const setChoice = useCallback((next: ThemeChoice) => {

@@ -90,10 +90,10 @@ describe("the app shell", () => {
     await renderApp("/");
     expect(document.documentElement.dataset.theme).toBe("light");
     const group = screen.getAllByRole("radiogroup", { name: "Theme" })[0];
-    await userEvent.click(within(group).getByRole("radio", { name: "Dark" }));
+    await userEvent.click(within(group).getByRole("radio", { name: "Night" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(localStorage.getItem("fieldbook.theme")).toBe("dark");
-    await userEvent.click(within(group).getByRole("radio", { name: "System" }));
+    await userEvent.click(within(group).getByRole("radio", { name: "Auto" }));
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 

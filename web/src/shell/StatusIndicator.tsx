@@ -1,52 +1,37 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { healthQuery } from "../api/queries";
+import { PipFace, type Mood } from "../brand/PipFace";
 
-type Level = "ok" | "attention" | "down" | "checking";
+const HALO: Record<Mood, string> = {
+  ok: "bg-mint-soft",
+  attention: "bg-sunflower-soft",
+  down: "bg-tangerine-soft",
+  checking: "bg-paper-2",
+};
 
-// Told apart by shape (A.4): a filled dot, a triangle, a crossed circle, a ring.
-function StatusGlyph({ level }: { level: Level }) {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false" className="shrink-0">
-      {level === "ok" ? <circle cx="6" cy="6" r="4.5" fill="currentColor" /> : null}
-      {level === "attention" ? (
-        <>
-          <path d="M6 1.2 11 10.5H1z" fill="none" stroke="currentColor" />
-          <path d="M6 4.5v3M6 8.6v.9" stroke="currentColor" strokeWidth="1.2" />
-        </>
-      ) : null}
-      {level === "down" ? (
-        <>
-          <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" />
-          <path d="M3.5 3.5l5 5" stroke="currentColor" strokeWidth="1.2" />
-        </>
-      ) : null}
-      {level === "checking" ? <circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" strokeDasharray="2 2" /> : null}
-    </svg>
-  );
-}
-
-/** The system status indicator, present everywhere (A.7): worker, mode, problems, from /health. */
+/** The system status, present everywhere (A.7): worker, mode and problems from /health.
+ * Pip's face mirrors it: happy, worried, knocked out, or still checking. */
 export function StatusIndicator() {
   const health = useQuery(healthQuery);
-  let level: Level = "checking";
+  let mood: Mood = "checking";
   let label = "Checking";
-  let detail = "Asking the API for its health";
+  let detail = "Asking the engine how it is";
   if (health.isError) {
-    level = "down";
+    mood = "down";
     label = "API unreachable";
     detail = health.error.message;
   } else if (health.data) {
     const problems = Object.entries(health.data.checks).filter(([, check]) => check.status !== "ok");
     const mode = health.data.mode === "server" ? "Server" : "Local";
     if (health.data.status === "ok") {
-      level = "ok";
+      mood = "ok";
       label = `${mode}: all ok`;
     } else if (health.data.status === "degraded") {
-      level = "attention";
+      mood = "attention";
       label = `${mode}: ${problems.length} ${problems.length === 1 ? "problem" : "problems"}`;
     } else {
-      level = "down";
+      mood = "down";
       label = `${mode}: down`;
     }
     detail = problems.length
@@ -56,12 +41,12 @@ export function StatusIndicator() {
   return (
     <Link
       to="/settings/system"
-      className="flex min-h-8 items-center gap-1.5 rounded-fb px-2 text-[0.8125rem] hover:bg-paper-2"
+      className={`press flex min-h-10 items-center gap-2 rounded-pill py-1 pr-3 pl-1 text-[0.8125rem] font-semibold hover:shadow-sm max-sm:pr-1 ${HALO[mood]}`}
       title={detail}
       aria-label={`System status: ${label}. ${detail}`}
-      data-status={level}
+      data-status={mood}
     >
-      <StatusGlyph level={level} />
+      <PipFace mood={mood} size={28} />
       <span className="max-sm:sr-only">{label}</span>
     </Link>
   );

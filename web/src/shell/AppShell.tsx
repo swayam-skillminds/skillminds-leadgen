@@ -1,9 +1,12 @@
 import { Link, Outlet } from "@tanstack/react-router";
+import { motion } from "motion/react";
 import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 import { Wordmark } from "../brand/Mark";
 import { PRODUCT_NAME } from "../brand/name";
+import { springs } from "../motion/tokens";
 import { ThemeSwitch } from "../theme/ThemeSwitch";
 import { InboxBell } from "./InboxBell";
+import { SoundSwitch } from "./SoundSwitch";
 import { StatusIndicator } from "./StatusIndicator";
 
 // Global navigation (A.7).
@@ -16,21 +19,29 @@ export const NAV = [
   { to: "/settings", label: "Settings" },
 ] as const;
 
-const navLink =
-  "flex min-h-8 items-center rounded-fb px-2.5 text-sm text-ink-2 hover:bg-paper-2 hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-navy aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[0.4rem]";
-
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({ onNavigate, stacked = false, pill }: { onNavigate?: () => void; stacked?: boolean; pill: string }) {
   return (
     <>
       {NAV.map((item) => (
         <Link
           key={item.to}
           to={item.to}
-          className={navLink}
           activeOptions={{ exact: item.to === "/" }}
           onClick={onNavigate}
+          className={[
+            "press relative flex min-h-10 items-center rounded-pill px-3.5 text-[0.9375rem] font-semibold text-ink-2 hover:text-ink aria-[current=page]:text-on-navy",
+            stacked ? "w-full" : "",
+          ].join(" ")}
         >
-          {item.label}
+          {({ isActive }) => (
+            <>
+              {isActive ? (
+                // The pill springs from link to link (shared layout).
+                <motion.span layoutId={pill} className="absolute inset-0 rounded-pill bg-navy" transition={springs.snappy} aria-hidden="true" />
+              ) : null}
+              <span className="relative">{item.label}</span>
+            </>
+          )}
         </Link>
       ))}
     </>
@@ -42,39 +53,46 @@ export function AppShell() {
     <div className="flex min-h-dvh flex-col bg-paper text-ink">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded-fb focus:bg-paper focus:px-3 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-pill focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold"
       >
         Skip to content
       </a>
-      <header className="border-b border-rule">
-        <div className="mx-auto flex max-w-[90rem] items-center gap-4 px-4 py-2 sm:px-6">
-          <Link to="/" className="flex min-h-8 items-center rounded-fb" aria-label={`${PRODUCT_NAME} home`}>
-            <Wordmark size={20} />
+      <header className="sticky top-0 z-20 border-b-2 border-rule bg-paper">
+        <div className="mx-auto flex max-w-[90rem] items-center gap-3 px-4 py-2.5 sm:px-6">
+          <Link to="/" className="press mr-2 flex min-h-10 items-center rounded-md" aria-label={`${PRODUCT_NAME} home`}>
+            <Wordmark size={30} />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
-            <NavLinks />
+            <NavLinks pill="nav-pill" />
           </nav>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center gap-2">
             <StatusIndicator />
             <InboxBell />
-            <div className="hidden lg:block">
+            <div className="hidden items-center gap-2 lg:flex">
+              <SoundSwitch />
               <ThemeSwitch />
             </div>
             <DialogTrigger>
               <Button
-                className="flex min-h-8 items-center rounded-fb border border-rule-strong px-2.5 text-sm lg:hidden"
+                className="press flex min-h-10 items-center gap-2 rounded-pill border-2 border-ink bg-surface px-3.5 text-[0.9375rem] font-semibold data-[hovered]:bg-paper-2 lg:hidden"
                 aria-label="Menu"
               >
-                Menu
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                  <path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+                <span className="max-sm:sr-only">Menu</span>
               </Button>
-              <Popover placement="bottom end" className="w-56 rounded-fb border border-rule-strong bg-paper p-2">
+              <Popover placement="bottom end" offset={10} className="fb-popover w-64 rounded-lg border-2 border-ink bg-surface p-3 shadow-lift">
                 <Dialog aria-label="Menu" className="outline-none">
                   {({ close }) => (
-                    <div className="flex flex-col gap-2">
-                      <nav aria-label="Main" className="flex flex-col md:hidden">
-                        <NavLinks onNavigate={close} />
+                    <div className="flex flex-col gap-3">
+                      <nav aria-label="Main" className="flex flex-col gap-0.5 md:hidden">
+                        <NavLinks onNavigate={close} stacked pill="menu-pill" />
                       </nav>
-                      <ThemeSwitch />
+                      <div className="flex flex-wrap items-center gap-2 border-t-2 border-rule pt-3 md:border-t-0 md:pt-0">
+                        <ThemeSwitch showLabels />
+                        <SoundSwitch showLabel />
+                      </div>
                     </div>
                   )}
                 </Dialog>
@@ -83,9 +101,26 @@ export function AppShell() {
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 outline-none sm:px-6">
+      <main id="main" tabIndex={-1} className="flex w-full flex-1 flex-col outline-none">
         <Outlet />
       </main>
+      <footer className="border-t-2 border-rule bg-paper-2">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 text-sm text-ink-2 sm:px-6">
+          <Wordmark size={22} />
+          <p>Free public sources only. No logins scraped. Your keys never leave your machine.</p>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto">
+            <Link to="/welcome" className="font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+              Take the tour
+            </Link>
+            <Link to="/specimen" className="font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+              Style guide
+            </Link>
+            <a href="/api/v1/docs" className="font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+              API docs
+            </a>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
