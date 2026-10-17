@@ -49,6 +49,10 @@ a FastAPI `/api/v1` (80 operations, SSE run events), a worker and a CLI over one
 
 ## A.3 Identity
 
+> **Superseded in part by R-1 (2026-10-17).** `UI-REDESIGN-PROMPT.md` section 3 replaces this section's
+> identity (concept, personality, mark, mascot) and motion rules, and `docs/ui-design-direction.md` records what was decided (palette, type, motion, Pip, voice).
+> Where they disagree with the text below, they win. The hard boundaries in A.2 and A.9 are unchanged.
+
 - **Name: Fieldbook** (a surveyor's record book; the output is a workbook). It's pending a trademark
   and domain check by the user, so keep the product name in **one constant**.
 - **Personality: a field instrument.** Calm, precise, restrained colour; typography does the
@@ -59,6 +63,10 @@ a FastAPI `/api/v1` (80 operations, SSE run events), a worker and a CLI over one
 - **Theme:** light and dark, following the system, with a manual switch.
 
 ## A.4 Design tokens and rules
+
+> **Superseded in part by R-1 (2026-10-17).** `UI-REDESIGN-PROMPT.md` section 3 replaces this section's
+> tokens and anti-slop rules: colour is no longer "data only" (navy stays the one interaction colour), the display face is Bricolage Grotesque, radii and shadows are soft and layered, and `docs/ui-design-direction.md` records what was decided (palette, type, motion, Pip, voice).
+> Where they disagree with the text below, they win. The hard boundaries in A.2 and A.9 are unchanged.
 
 | Token | Light | Use |
 |---|---|---|
@@ -141,7 +149,12 @@ the budget), **live run**, and **history** (the run as a record).
 | Packaging | FastAPI serves the built UI at `/` and keeps `/api/v1/docs`. Built assets ship **inside the Python package**, so pip and Docker users never need Node. Requirement: `pip install` of a release, and `docker compose up`, both serve the UI. UI-1 picks the build route and justifies it |
 | Tests | **Vitest + Testing Library** (components); **Playwright e2e against the real API + worker on fixture sources** (the backend's `tests/fake_web.py` fixtures); **axe** plus a manual keyboard pass per screen |
 
-**Skills to use while building:**
+**Skills to use while building:** R-1 replaced this list: use the skills in `UI-REDESIGN-PROMPT.md` A.6
+(audit, impeccable, the motion skills with `ecc:motion-foundations` first, `ecc:gan-design`, then the
+verification skills). Motion is `motion` (`motion/react`) 13.5; the list below still applies where it
+doesn't conflict.
+
+**Skills to use while building (UI-1, kept for reference):**
 - `ui-design` and `product-design` (interaction states, undo, recovery) while building screens;
 - `frontend-design` for visual decisions;
 - `typography-audit` and `ui-verification` (focus, hit targets, overflow, themes, request
