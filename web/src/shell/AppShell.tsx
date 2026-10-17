@@ -62,7 +62,7 @@ export function AppShell() {
             </div>
             <DialogTrigger>
               <Button
-                className="flex min-h-8 items-center rounded-fb border border-rule-strong px-2.5 text-sm outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy lg:hidden"
+                className="flex min-h-8 items-center rounded-fb border border-rule-strong px-2.5 text-sm lg:hidden"
                 aria-label="Menu"
               >
                 Menu

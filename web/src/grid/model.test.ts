@@ -97,7 +97,7 @@ describe("API data and events become grid units", () => {
   it("maps estimate units: fits -> queued, budget -> skipped, key -> not run", () => {
     const base = MUMBAI.units[0];
     expect(fromEstimateUnit(base).state).toBe("queued");
-    expect(fromEstimateUnit({ ...base, fits: false, skip_class: "budget", skipped_reason: "doesn't fit" }).state).toBe("skipped");
+    expect(fromEstimateUnit({ ...base, fits: false, skip_class: "budget", skipped_reason: "doesn’t fit" }).state).toBe("skipped");
     expect(fromEstimateUnit({ ...base, fits: false, unavailable: "key not configured: SAM.gov" }).state).toBe("not_run");
   });
 

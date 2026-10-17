@@ -69,18 +69,20 @@ describe("the app shell", () => {
     expect(within(dialog).getByText(/Run 42 \(Pune dentists\) finished/)).toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole("button", { name: "Mark all read" }));
     await waitFor(() => expect(within(dialog).queryByRole("button", { name: "Mark all read" })).toBeNull());
+    // The button it pressed is gone; focus stays in the dialog, so Escape still closes it.
+    expect(dialog).toHaveFocus();
     await userEvent.keyboard("{Escape}");
     expect(await screen.findByRole("button", { name: "Inbox, 0 unread" })).toBeInTheDocument();
     expect(fetch.mock.calls.some(([request]) => (request as Request).method === "POST")).toBe(true);
   });
 
-  it("says plainly when the API can't be reached", async () => {
+  it("says plainly when the API can’t be reached", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     }));
     await renderApp("/");
     expect(await screen.findByRole("link", { name: /System status: API unreachable/ })).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Inbox: couldn't load" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Inbox: couldn’t load" })).toBeInTheDocument();
   });
 
   it("follows the system theme and switches by hand", async () => {

@@ -29,7 +29,7 @@ describe("cell states", () => {
     expect(cell("Kothrud, Florists: queued")).toHaveAttribute("data-state", "queued");
     expect(cell("Baner, Venues: partial, re-runs on resume, 4 new")).toHaveAttribute("data-state", "partial");
     expect(cell("Baner, Caterers: failed, 0 new")).toHaveAttribute("data-state", "failed");
-    expect(cell("Baner, Florists: skipped, didn't fit the time budget")).toHaveClass("hatch");
+    expect(cell("Baner, Florists: skipped, didn’t fit the time budget")).toHaveClass("hatch");
     expect(cell(/Aundh, Caterers: not run, key missing/)).toHaveAttribute("data-state", "not_run");
     expect(cell("Aundh, Florists: no work planned")).toHaveAttribute("data-state", "empty");
     // Each state has its own glyph, so it never depends on colour.

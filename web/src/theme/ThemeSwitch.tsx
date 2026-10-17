@@ -25,7 +25,7 @@ export function ThemeSwitch() {
         <ToggleButton
           key={id}
           id={id}
-          className="min-h-8 px-2.5 text-[0.8125rem] outline-none first:rounded-l-fb last:rounded-r-fb data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
+          className="min-h-8 px-2.5 text-[0.8125rem] first:rounded-l-fb last:rounded-r-fb data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
         >
           {label}
         </ToggleButton>

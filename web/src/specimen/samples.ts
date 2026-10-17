@@ -1,4 +1,4 @@
-// Specimen data: invented units that put every cell state on screen. It's used only on
+// Specimen data: invented units that put every cell state on screen. It’s used only on
 // /specimen and in tests, and is labelled as invented wherever it shows.
 import type { RunEvent } from "../api/events";
 import type { CellState } from "../grid/states";

@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef } from "react";
 import { Button, Dialog, DialogTrigger, Heading, Popover } from "react-aria-components";
 import { api, unwrap } from "../api/client";
 import { inboxQuery } from "../api/queries";
@@ -23,13 +24,18 @@ function BellGlyph() {
 export function InboxBell() {
   const inbox = useQuery(inboxQuery);
   const client = useQueryClient();
+  const dialog = useRef<HTMLElement>(null);
   const readAll = useMutation({
     mutationFn: () => unwrap(api.POST("/api/v1/inbox/read-all")),
-    onSuccess: () => client.invalidateQueries({ queryKey: ["inbox"] }),
+    onSuccess: () => {
+      // "Mark all read" disappears with the last unread item: keep focus in the dialog.
+      dialog.current?.focus();
+      return client.invalidateQueries({ queryKey: ["inbox"] });
+    },
   });
   const unread = inbox.data?.unread ?? 0;
   const label = inbox.isError
-    ? "Inbox: couldn't load"
+    ? "Inbox: couldn’t load"
     : inbox.data
       ? `Inbox, ${unread} unread`
       : "Inbox, loading";
@@ -38,7 +44,7 @@ export function InboxBell() {
     <DialogTrigger>
       <Button
         aria-label={label}
-        className="relative flex min-h-8 min-w-8 items-center justify-center rounded-fb outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy data-[hovered]:bg-paper-2"
+        className="relative flex min-h-8 min-w-8 items-center justify-center rounded-fb data-[hovered]:bg-paper-2"
       >
         <BellGlyph />
         {unread > 0 ? (
@@ -51,7 +57,7 @@ export function InboxBell() {
         ) : null}
       </Button>
       <Popover placement="bottom end" className="w-[min(24rem,calc(100vw-2rem))] rounded-fb border border-rule-strong bg-paper text-ink">
-        <Dialog className="outline-none" aria-label="Inbox">
+        <Dialog ref={dialog} className="outline-none" aria-label="Inbox">
           <div className="flex items-center justify-between border-b border-rule px-3 py-2">
             <Heading slot="title" className="text-sm font-semibold">
               Inbox
@@ -60,7 +66,7 @@ export function InboxBell() {
               <Button
                 onPress={() => readAll.mutate()}
                 isDisabled={readAll.isPending}
-                className="rounded-fb px-2 py-1 text-[0.8125rem] underline underline-offset-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy"
+                className="rounded-fb px-2 py-1 text-[0.8125rem] underline underline-offset-2"
               >
                 {readAll.isPending ? "Marking" : "Mark all read"}
               </Button>
@@ -69,13 +75,13 @@ export function InboxBell() {
           {inbox.isPending ? <p className="px-3 py-3 text-sm text-ink-2">Loading the inbox</p> : null}
           {inbox.isError ? (
             <div className="px-3 py-3 text-sm">
-              <p>Couldn't load the inbox: {inbox.error.message}</p>
+              <p>Couldn’t load the inbox: {inbox.error.message}</p>
               <Button onPress={() => inbox.refetch()} className="mt-2 underline underline-offset-2">
                 Try again
               </Button>
             </div>
           ) : null}
-          {readAll.isError ? <p className="px-3 pt-2 text-sm">Couldn't mark them read: {readAll.error.message}</p> : null}
+          {readAll.isError ? <p className="px-3 pt-2 text-sm">Couldn’t mark them read: {readAll.error.message}</p> : null}
           {inbox.data && inbox.data.items.length === 0 ? (
             <p className="px-3 py-3 text-sm text-ink-2">Nothing here yet. Finished runs, problems and new candidate sources arrive here.</p>
           ) : null}

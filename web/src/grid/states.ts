@@ -24,7 +24,7 @@ export const STATE_META: Record<CellState, StateMeta> = {
   queued: { label: "queued", detail: "waiting" },
   partial: { label: "partial", detail: "re-runs on resume" },
   failed: { label: "failed", detail: "ended with an error" },
-  skipped: { label: "skipped", detail: "didn't fit the time budget" },
+  skipped: { label: "skipped", detail: "didn’t fit the time budget" },
   not_run: { label: "not run", detail: "key missing" },
 };
 

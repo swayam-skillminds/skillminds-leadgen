@@ -68,7 +68,7 @@ describe("useLiveGrid", () => {
     expect(screen.getByTestId("status")).toHaveTextContent("ended");
   });
 
-  it("says what failed when the run can't be loaded", async () => {
+  it("says what failed when the run can’t be loaded", async () => {
     stubFetch({ "GET /api/v1/runs/9": new Response(JSON.stringify({ detail: "no run 9", errors: [] }), { status: 404 }) });
     render(<Probe runId={9} />);
     await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("error"));

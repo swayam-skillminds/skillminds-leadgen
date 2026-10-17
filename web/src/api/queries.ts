@@ -7,7 +7,7 @@ export const healthQuery = queryOptions({
   // /health answers 503 when the database is down, with the same body.
   queryFn: async () => {
     const { data, error, response } = await api.GET("/api/v1/health").catch(() => {
-      throw new Error("Can't reach the API. Is `python -m leadscraper api` running?");
+      throw new Error("Can’t reach the API. Is `python -m leadscraper api` running?");
     });
     if (data) return data;
     if (response.status === 503 && error) return error as unknown as NonNullable<typeof data>;

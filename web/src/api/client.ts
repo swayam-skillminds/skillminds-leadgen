@@ -33,8 +33,13 @@ export async function unwrap<T>(
   let result: { data?: T; error?: unknown; response: Response };
   try {
     result = await call;
-  } catch {
-    throw new ApiError(0, "Can't reach the API. Is `python -m leadscraper api` running?");
+  } catch (caught) {
+    // fetch rejects with a TypeError when the request never got an answer; anything else
+    // (a body that isn’t JSON) means the API answered with something unreadable.
+    if (caught instanceof TypeError) {
+      throw new ApiError(0, "Can’t reach the API. Is `python -m leadscraper api` running?");
+    }
+    throw new ApiError(0, `The API sent an answer that couldn’t be read (${caught instanceof Error ? caught.message : String(caught)}).`);
   }
   const { data, error, response } = result;
   if (response.ok && data !== undefined) return data;

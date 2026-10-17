@@ -1,5 +1,6 @@
 import "@fontsource/atkinson-hyperlegible/400.css";
 import "@fontsource/atkinson-hyperlegible/700.css";
+import "@fontsource/atkinson-hyperlegible/400-italic.css";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button } from "react-aria-components";
@@ -191,7 +192,7 @@ const SAMPLE_POST: PostProgress[] = [
   { lead_type: "hiring", done: 12, total: null, status: "running", step: "careers pages" },
   { lead_type: "tech_stack", done: 0, total: 0, status: "skipped", step: "the time budget ran out" },
   { lead_type: "digital_audit", done: 25, total: 25, status: "done", step: "site audits" },
-  { lead_type: "app_store", done: 3, total: 9, status: "failed", step: "app owners' sites" },
+  { lead_type: "app_store", done: 3, total: 9, status: "failed", step: "app owners’ sites" },
 ];
 
 interface Measure {
@@ -272,7 +273,7 @@ function MumbaiPlan() {
   };
 
   if (presets.isError || estimate.isError) {
-    return <p role="alert">Couldn't load the Mumbai plan: {(presets.error ?? estimate.error)?.message}</p>;
+    return <p role="alert">Couldn’t load the Mumbai plan: {(presets.error ?? estimate.error)?.message}</p>;
   }
   if (!estimate.data) return <p className="text-ink-2">Estimating the Mumbai preset (a dry run, no requests)</p>;
   return (
@@ -281,14 +282,14 @@ function MumbaiPlan() {
         <Button
           onPress={replay}
           isDisabled={replaying}
-          className="min-h-9 rounded-fb bg-navy px-3 text-sm font-semibold text-on-navy outline-none data-[disabled]:opacity-60 data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy"
+          className="min-h-9 rounded-fb bg-navy px-3 text-sm font-semibold text-on-navy data-[disabled]:opacity-60"
         >
           {replaying ? "Replaying" : "Replay an invented run"}
         </Button>
         <p className="text-[0.8125rem] text-ink-2" aria-live="polite" data-testid="replay-measure">
           {measure
             ? `Replayed ${measure.events} events in ${(measure.ms / 1000).toFixed(2)} s over ${measure.frames} frames. Longest frame ${measure.longest.toFixed(1)} ms; ${measure.over} frames over 33 ms. Measured in this browser.`
-            : "The plan is real (POST /estimate on the preset). The replay's states and counts are invented."}
+            : "The plan is real (POST /estimate on the preset). The replay’s states and counts are invented."}
         </p>
       </div>
       <TerritoryGrid
@@ -309,7 +310,7 @@ function MumbaiPlan() {
 
 function LeadTypeBlocks() {
   const leadTypes = useQuery(leadTypesQuery);
-  if (leadTypes.isError) return <p role="alert">Couldn't load the lead types: {leadTypes.error.message}</p>;
+  if (leadTypes.isError) return <p role="alert">Couldn’t load the lead types: {leadTypes.error.message}</p>;
   if (!leadTypes.data) return <p className="text-ink-2">Loading the lead types from the catalog</p>;
   const blocks = leadTypes.data.map((lt) => ({ leadType: lt.key, title: lt.title, descriptor: lt.grid, units: unitsFor(lt.key, lt.grid) }));
   return <TerritoryGrid blocks={blocks} place="Pune" post={Object.fromEntries(SAMPLE_POST.map((p) => [p.lead_type, p]))} label="Every lead type" />;
@@ -351,7 +352,7 @@ export default function Specimen() {
         </div>
         <h3 className="mt-6 mb-2 text-base font-semibold">Scores in dark mode: choose one</h3>
         <div className="grid gap-4 sm:grid-cols-2">
-          <ThemePanel theme="dark" label="Option A: the workbook's own fills, dark text">
+          <ThemePanel theme="dark" label="Option A: the workbook’s own fills, dark text">
             <ScoreSample />
           </ThemePanel>
           <ThemePanel theme="dark" scores="deep" label="Option B: deep fills, light text">

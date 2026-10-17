@@ -4,6 +4,8 @@
    Noto fallbacks for Devanagari and Arabic business names. Each face's unicode-range
    means a fallback only downloads when such a name is on screen. */
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+/* The real italic (margin labels are italic): never a slanted roman. */
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
 @import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
 @import "@fontsource/noto-sans-devanagari/devanagari-400.css";
 @import "@fontsource/noto-sans-devanagari/devanagari-700.css";

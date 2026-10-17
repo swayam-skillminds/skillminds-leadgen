@@ -35,7 +35,7 @@ function cellSummaryText(where: string, summary: CellSummary, excluded: boolean,
   if (summary.state === null) return `${where}: no work planned`;
   const parts = [`${where}: ${STATE_META[summary.state].label}`];
   if (summary.state === "partial") parts.push("re-runs on resume");
-  if (summary.state === "skipped") parts.push("didn't fit the time budget");
+  if (summary.state === "skipped") parts.push("didn’t fit the time budget");
   if (summary.state === "not_run") parts.push("key missing");
   if (summary.newCount !== null) parts.push(`${fmt(summary.newCount)} new`);
   if (summary.failed > 0 && summary.state !== "failed") {
@@ -323,7 +323,7 @@ export function GridBlock({
             <ToggleButton
               key={value}
               id={value}
-              className="rounded-fb border border-rule-strong px-2.5 py-1 text-[0.8125rem] outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy data-[hovered]:bg-paper-2 data-[selected]:border-navy data-[selected]:bg-navy data-[selected]:text-on-navy"
+              className="rounded-fb border border-rule-strong px-2.5 py-1 text-[0.8125rem] data-[hovered]:bg-paper-2 data-[selected]:border-navy data-[selected]:bg-navy data-[selected]:text-on-navy"
             >
               {value === ALL_SOURCES ? "All" : sourceLabel(value)}
             </ToggleButton>

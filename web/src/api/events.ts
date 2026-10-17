@@ -1,5 +1,5 @@
 // Run events as the SSE stream sends them (GET /api/v1/runs/{id}/events). The shapes
-// mirror leadscraper/engine/events.py, which the OpenAPI document doesn't cover (it's
+// mirror leadscraper/engine/events.py, which the OpenAPI document doesn’t cover (it’s
 // a stream); /schema/run-config's `events` has the same schema.
 export interface EventBase {
   run_id: number | null;

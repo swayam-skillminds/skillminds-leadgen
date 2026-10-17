@@ -62,7 +62,8 @@ export function SystemPage() {
             Version {health.data.version}, {health.data.mode === "server" ? "server" : "local"} mode. Checked{" "}
             <time dateTime={health.data.time}>{formatDateTime(health.data.time)}</time>.
           </p>
-          <table className="w-full max-w-3xl border-collapse text-sm">
+          <div className="max-w-3xl overflow-x-auto">
+          <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="border-b border-rule-strong text-left">
                 <th scope="col" className="py-2 pr-4 font-semibold">
@@ -83,11 +84,12 @@ export function SystemPage() {
                     {name}
                   </th>
                   <td className="py-2 pr-4">{check.status}</td>
-                  <td className="py-2 break-words">{check.detail}</td>
+                  <td className="py-2 [overflow-wrap:anywhere]">{check.detail}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </>
       ) : null}
     </>
