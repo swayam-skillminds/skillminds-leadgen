@@ -35,6 +35,18 @@ It holds:
 
 `LEADSCRAPER_DB_URL` points the application at another database instead, e.g. Postgres.
 
+A checkout the process can't write to (the Docker image's `/app`, owned by root) is treated like an
+installed package: legacy relative paths in a config (`logs/failures.jsonl`, `data/leads.csv`, as in
+the shipped presets) land under the data folder (UI-1).
+
+## The web UI
+
+The API serves the web UI at `/` (`/api/v1/docs` stays). It ships built inside the Python package
+(`leadscraper/webui/`) and inside the Docker image (built in the Dockerfile's `node:24-slim` stage),
+so neither a `pip install` of a release nor `docker compose up` needs Node. A source checkout has no
+build until `cd web && npm ci && npm run build`; until then `/` redirects to the API docs.
+`LEADSCRAPER_WEB_DIR` serves another build.
+
 ## Server mode on a small Linux VPS
 
 Anything with 2 vCPUs, 2–4 GB RAM and 20 GB disk is enough. Chromium is the hungry part: give
