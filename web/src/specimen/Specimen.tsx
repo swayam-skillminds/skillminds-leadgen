@@ -18,7 +18,7 @@ import { applyEvents, fromEstimateUnit, liveGrid, type LiveGrid } from "../grid/
 import { TerritoryGrid } from "../grid/TerritoryGrid";
 import type { GridBlockData, GridSelection, PostProgress } from "../grid/types";
 import { contrast } from "../lib/contrast";
-import { sourceLabel } from "../lib/format";
+import { MIDPOINT, sourceLabel } from "../lib/format";
 import { Celebration } from "../motion/Celebration";
 import { Odometer } from "../motion/Odometer";
 import { duration, ease, springs } from "../motion/tokens";
@@ -131,7 +131,7 @@ function TokenTable() {
               <span className="h-5 flex-1 rounded-sm" style={{ background: `var(--fb-${accent}-deep)` }} title={`${accent}-deep`} />
             </span>
             <span className="font-mono text-[0.75rem] text-ink-2 tabular">
-              {values[accent] ? `ink ${contrast(values["on-accent"], values[accent]).toFixed(1)}:1 · deep ${contrast(values[`${accent}-deep`], values.paper).toFixed(1)}:1` : ""}
+              {values[accent] ? `ink ${contrast(values["on-accent"], values[accent]).toFixed(1)}:1\u2009·\u2009deep ${contrast(values[`${accent}-deep`], values.paper).toFixed(1)}:1` : ""}
             </span>
           </li>
         ))}
@@ -458,9 +458,9 @@ export default function Specimen() {
           <p className="max-w-[65ch] text-xl text-ink-2">Lead: Kothrud and Baner gave most of the new finds. Google Maps blocked us twice, so two tiles pick up again on resume.</p>
           <p className="max-w-[65ch]">Body: plain English, short sentences, second person. Every number on screen comes from the API.</p>
           <p className="text-[0.8125rem] text-ink-2">Small: secondary detail and labels.</p>
-          <p className="font-mono text-sm tabular">1,00,000 · ₹4,25,000 · $100,000 · 0123456789 · Il1 O0 rn m</p>
+          <p className="font-mono text-sm tabular">{["1,00,000", "₹4,25,000", "$100,000", "0123456789", "Il1 O0 rn m"].join(MIDPOINT)}</p>
           <p>
-            Shree Ganesh Caterers · <span lang="hi">शर्मा कैटरर्स</span> · <span lang="ar" dir="rtl">مطعم الريان</span>
+            Shree Ganesh Caterers{MIDPOINT}<span lang="hi">शर्मा कैटरर्स</span>{MIDPOINT}<span lang="ar" dir="rtl">مطعم الريان</span>
           </p>
           <p className="flex items-baseline gap-3">
             <Odometer value={count} className="font-display text-5xl tracking-[-0.025em] leading-none font-extrabold" />
