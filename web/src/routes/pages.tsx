@@ -129,10 +129,10 @@ export function SystemPage() {
                     Status
                   </th>
                   <th scope="col" className="px-4 py-2.5 font-semibold">
-                    Detail
+                    What to do
                   </th>
                   <th scope="col" className="px-4 py-2.5 font-semibold">
-                    What to do
+                    Details
                   </th>
                 </tr>
               </thead>
@@ -142,9 +142,15 @@ export function SystemPage() {
                     <th scope="row" className="px-4 py-2.5 font-normal capitalize">
                       {name}
                     </th>
-                    <td className="px-4 py-2.5">{check.status}</td>
-                    <td className="px-4 py-2.5 [overflow-wrap:anywhere]">{check.detail}</td>
-                    <td className="px-4 py-2.5 [overflow-wrap:anywhere]">{check.status === "ok" ? "" : (FIX[name] ?? "")}</td>
+                    <td className="px-4 py-2.5">{check.status === "ok" ? "all good" : check.status === "warn" ? "needs a look" : check.status}</td>
+                    <td className="px-4 py-2.5 [overflow-wrap:anywhere]">{check.status === "ok" ? "Nothing" : (FIX[name] ?? "See the details")}</td>
+                    <td className="px-4 py-2.5 text-ink-2 [overflow-wrap:anywhere]">
+                      {/* The engine's own wording (paths, versions) stays one click away. */}
+                      <details>
+                        <summary className="cursor-pointer font-semibold text-ink">Show</summary>
+                        <span className="mt-1 block font-mono text-[0.8125rem]">{check.detail}</span>
+                      </details>
+                    </td>
                   </tr>
                 ))}
               </tbody>

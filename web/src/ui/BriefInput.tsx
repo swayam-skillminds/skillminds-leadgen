@@ -145,7 +145,7 @@ export function BriefInput({
             {empty ? "Type a few words first, like “Wedding caterers in Pune”." : "A sentence is enough: who, and where."}
           </span>
           {readyMade ? (
-            <Link to="/new" hash="ready-made" onClick={onSubmitted} className="font-semibold text-ink underline decoration-rule-strong decoration-2 underline-offset-4 hover:decoration-ink">
+            <Link to="/new" hash="ready-made" onClick={onSubmitted} className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 underline-offset-4 hover:decoration-ink">
               or try a ready-made search
             </Link>
           ) : null}

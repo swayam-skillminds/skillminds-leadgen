@@ -48,11 +48,12 @@ export function Mark({ size = 28, title }: { size?: number; title?: string }) {
 }
 
 /** The lockup: the mark beside the wordmark, set in the display face. */
-export function Wordmark({ size = 28 }: { size?: number }) {
+export function Wordmark({ size = 28, compact = false }: { size?: number; compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5" style={{ fontSize: size * 0.82 }}>
       <Mark size={size} />
-      <span className="font-display leading-none font-extrabold tracking-[-0.035em]">{PRODUCT_NAME}</span>
+      {/* compact: on the narrowest phones the header keeps the mark only (the link is named). */}
+      <span className={`font-display leading-none font-extrabold tracking-[-0.035em] ${compact ? "max-[379px]:hidden" : ""}`}>{PRODUCT_NAME}</span>
     </span>
   );
 }

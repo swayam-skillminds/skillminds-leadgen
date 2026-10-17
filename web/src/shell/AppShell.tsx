@@ -58,14 +58,14 @@ export function AppShell() {
         Skip to content
       </a>
       <header className="sticky top-0 z-20 border-b-2 border-rule bg-paper">
-        <div className="mx-auto flex max-w-[76rem] items-center gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[76rem] items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
           <Link to="/" className="press mr-2 flex min-h-10 items-center rounded-md" aria-label={`${PRODUCT_NAME} home`}>
-            <Wordmark size={30} />
+            <Wordmark size={30} compact />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
             <NavLinks pill="nav-pill" />
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <StatusIndicator />
             <InboxBell />
             <div className="hidden items-center gap-2 lg:flex">
@@ -112,13 +112,13 @@ export function AppShell() {
           <Wordmark size={22} />
           <p>Free public sources only. No logins scraped. Your keys never leave your machine.</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto">
-            <Link to="/welcome" className="font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+            <Link to="/welcome" className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
               Take the tour
             </Link>
-            <Link to="/specimen" className="font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+            <Link to="/specimen" className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
               Style guide
             </Link>
-            <a href="/api/v1/docs" className="font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+            <a href="/api/v1/docs" className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
               API docs
             </a>
           </nav>

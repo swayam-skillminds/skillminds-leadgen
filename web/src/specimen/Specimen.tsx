@@ -173,20 +173,24 @@ function TokenTable() {
 function MotionRow({ name, detail, transition }: { name: string; detail: string; transition: object }) {
   const [round, setRound] = useState(0);
   return (
-    <li className="grid grid-cols-[9rem_1fr_auto] items-center gap-4 border-b border-rule py-2.5">
+    <li className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3 border-b border-rule py-2.5 sm:grid-cols-[9rem_1fr_auto] sm:gap-4">
       <span>
         <span className="font-semibold">{name}</span>
         <span className="block font-mono text-xs text-ink-2">{detail}</span>
       </span>
-      <span className="relative h-9 rounded-pill bg-paper-2">
-        <motion.span
-          key={round}
-          className="sticker absolute top-1 left-1 block size-7 rounded-pill bg-tangerine"
-          initial={{ x: 0 }}
-          animate={{ x: round ? 220 : 0 }}
-          transition={transition}
-          style={accentStyle("tangerine")}
-        />
+      <span className="relative h-9 overflow-hidden rounded-pill bg-paper-2">
+        {/* A carrier as wide as the track, minus the ball, moved by percent: the ball ends at the far end at any width. */}
+        <span className="absolute inset-y-0 left-1 w-[calc(100%-2.5rem)]">
+          <motion.span
+            key={round}
+            className="absolute inset-0"
+            initial={{ x: "0%" }}
+            animate={{ x: round ? "100%" : "0%" }}
+            transition={transition}
+          >
+            <span className="sticker absolute top-1 left-0 block size-7 rounded-pill bg-tangerine" style={accentStyle("tangerine")} />
+          </motion.span>
+        </span>
       </span>
       <Button onPress={() => setRound((n) => n + 1)} className={buttonClass("secondary", "md", "min-h-9 px-4 text-sm")} aria-label={`Replay ${name}`}>
         Replay
@@ -539,7 +543,7 @@ export default function Specimen() {
         <div className="grid gap-5 md:grid-cols-2">
           {(["light", "dark"] as const).map((theme) => (
             <ThemePanel key={theme} theme={theme} label={theme === "light" ? "Day" : "Night"}>
-              <div className="flex items-end gap-5">
+              <div className="flex flex-wrap items-end gap-5">
                 <Mark size={16} />
                 <Mark size={24} />
                 <Mark size={48} />

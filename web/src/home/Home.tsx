@@ -175,7 +175,8 @@ export function Home() {
           {showPip ? <Pip state="idle" size={150} className="max-sm:hidden" /> : null}
         </Container>
       </section>
-      <Container className="py-12">
+      {/* min-height: loading, empty and loaded states take about the same room (no shift). */}
+      <Container className="min-h-[30rem] py-12">
         <h2 className="mb-6 font-display text-3xl tracking-[-0.025em] font-extrabold">Recent searches</h2>
         <Recent />
       </Container>

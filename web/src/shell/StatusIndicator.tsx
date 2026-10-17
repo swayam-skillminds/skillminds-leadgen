@@ -62,7 +62,7 @@ export function StatusIndicator({ showLabel = false }: { showLabel?: boolean }) 
       data-status={mood}
     >
       <PipFace mood={mood} size={28} />
-      <span className={showLabel ? "" : "max-sm:sr-only"}>{label}</span>
+      <span className={`sm:min-w-[9.5rem] ${showLabel ? "" : "max-sm:sr-only"}`}>{label}</span>
     </Link>
   );
 }
