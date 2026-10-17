@@ -1,0 +1,194 @@
+{
+ "local_business": {
+  "title": "Local businesses",
+  "grid": {
+   "axes": 2,
+   "rows": {
+    "label": "Areas",
+    "fields": [
+     "area"
+    ],
+    "margin": "Whole {place}",
+    "option": "areas"
+   },
+   "columns": {
+    "label": "Categories",
+    "fields": [
+     "category"
+    ],
+    "margin": "All categories",
+    "option": "categories"
+   },
+   "switcher": "source",
+   "post_band": "Enrichment",
+   "post_only": false
+  }
+ },
+ "hiring": {
+  "title": "Hiring",
+  "grid": {
+   "axes": 1,
+   "rows": null,
+   "columns": {
+    "label": "Boards",
+    "fields": [
+     "category",
+     "source"
+    ],
+    "margin": null,
+    "option": null
+   },
+   "switcher": "source",
+   "post_band": "Careers pages",
+   "post_only": false
+  }
+ },
+ "funding_news": {
+  "title": "Funding & news",
+  "grid": {
+   "axes": 2,
+   "rows": {
+    "label": "Places",
+    "fields": [
+     "area"
+    ],
+    "margin": "Anywhere",
+    "option": null
+   },
+   "columns": {
+    "label": "Sources",
+    "fields": [
+     "source"
+    ],
+    "margin": null,
+    "option": null
+   },
+   "switcher": null,
+   "post_band": null,
+   "post_only": false
+  }
+ },
+ "tenders": {
+  "title": "Public tenders",
+  "grid": {
+   "axes": 1,
+   "rows": null,
+   "columns": {
+    "label": "Portals",
+    "fields": [
+     "source"
+    ],
+    "margin": null,
+    "option": null
+   },
+   "switcher": null,
+   "post_band": null,
+   "post_only": false
+  }
+ },
+ "registrations": {
+  "title": "New registrations",
+  "grid": {
+   "axes": 2,
+   "rows": {
+    "label": "Places",
+    "fields": [
+     "area"
+    ],
+    "margin": "Whole country",
+    "option": null
+   },
+   "columns": {
+    "label": "Registers",
+    "fields": [
+     "source"
+    ],
+    "margin": null,
+    "option": null
+   },
+   "switcher": null,
+   "post_band": null,
+   "post_only": false
+  }
+ },
+ "app_store": {
+  "title": "App store",
+  "grid": {
+   "axes": 1,
+   "rows": null,
+   "columns": {
+    "label": "Keywords",
+    "fields": [
+     "category",
+     "source"
+    ],
+    "margin": null,
+    "option": null
+   },
+   "switcher": "source",
+   "post_band": "App owners' sites",
+   "post_only": false
+  }
+ },
+ "decision_makers": {
+  "title": "Decision-makers",
+  "grid": {
+   "axes": 1,
+   "rows": null,
+   "columns": {
+    "label": "Sources",
+    "fields": [
+     "source"
+    ],
+    "margin": null,
+    "option": null
+   },
+   "switcher": null,
+   "post_band": "People",
+   "post_only": true
+  }
+ },
+ "tech_stack": {
+  "title": "Tech stack",
+  "grid": {
+   "axes": 2,
+   "rows": {
+    "label": "Places",
+    "fields": [
+     "area"
+    ],
+    "margin": "Uploaded list",
+    "option": null
+   },
+   "columns": {
+    "label": "Technologies",
+    "fields": [
+     "category"
+    ],
+    "margin": "Uploaded list",
+    "option": null
+   },
+   "switcher": null,
+   "post_band": "Technology checks",
+   "post_only": false
+  }
+ },
+ "digital_audit": {
+  "title": "Digital audit",
+  "grid": {
+   "axes": 1,
+   "rows": null,
+   "columns": {
+    "label": "Lists",
+    "fields": [
+     "source"
+    ],
+    "margin": null,
+    "option": null
+   },
+   "switcher": null,
+   "post_band": "Site audits",
+   "post_only": true
+  }
+ }
+}
