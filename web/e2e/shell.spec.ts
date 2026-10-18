@@ -14,9 +14,9 @@ test.describe("the shell, served by FastAPI", () => {
     // A first visit lands on the welcome tour; skipping it shows Home from then on.
     await expect(page.getByRole("heading", { name: "Find your next customers" })).toBeVisible();
     await page.getByRole("button", { name: "Skip to Home" }).click();
-    await expect(page.getByRole("heading", { name: "Where to next?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /where to next\?/i })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Where to next?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /where to next\?/i })).toBeVisible();
   });
 
   test("deep links open the app at that route; the API keeps its own 404s", async ({ page, request }) => {

@@ -1,5 +1,5 @@
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 import { duration, ease } from "../motion/tokens";
 
 // Hand-drawn annotations (Ellipsus; docs/ui-design-direction.md §8): one per view, drawn in
@@ -62,15 +62,19 @@ export function Annotate({
   );
 }
 
-/** A hand-drawn arrow that draws itself toward what matters. */
+/** A hand-drawn dotted route that draws itself toward what matters (the expedition's
+ * trail). A solid copy in a mask is what draws in, so the dots keep their rhythm. */
 export function ScribbleArrow({ className, flip = false }: { className?: string; flip?: boolean }) {
   const ref = useRef<SVGSVGElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
   const reduce = useReducedMotion();
+  const mask = useId().replace(/:/g, "");
+  const route = "M112 8 C 90 10, 60 18, 48 40 C 40 54, 30 62, 12 66";
+  const head = "M26 56 L10 67 L27 74";
   const draw = (delay: number) => ({
-    initial: reduce ? false : ({ pathLength: 0, opacity: 0 } as const),
-    animate: inView || reduce ? { pathLength: 1, opacity: 1 } : undefined,
-    transition: { pathLength: { duration: duration.slow, ease: ease.enter, delay }, opacity: { duration: duration.instant, delay } },
+    initial: reduce ? false : ({ pathLength: 0 } as const),
+    animate: inView || reduce ? { pathLength: 1 } : undefined,
+    transition: { pathLength: { duration: duration.slow * 2, ease: ease.enter, delay } },
   });
   return (
     <svg
@@ -78,12 +82,18 @@ export function ScribbleArrow({ className, flip = false }: { className?: string;
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 120 80"
-      className={className}
+      className={`overflow-visible ${className ?? ""}`}
       style={flip ? { transform: "scaleX(-1)" } : undefined}
     >
-      <g fill="none" stroke="var(--fb-tangerine-deep)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-        <motion.path className="fb-draw" d="M112 8 C 90 10, 60 18, 48 40 C 40 54, 30 62, 12 66" {...draw(0.6)} />
-        <motion.path className="fb-draw" d="M26 56 L10 67 L27 74" {...draw(0.95)} />
+      <defs>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="-10" y="-10" width="140" height="100">
+          <motion.path className="fb-draw" d={route} fill="none" stroke="white" strokeWidth="9" strokeLinecap="round" {...draw(0.6)} />
+          <motion.path className="fb-draw" d={head} fill="none" stroke="white" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" {...draw(1.3)} />
+        </mask>
+      </defs>
+      <g mask={`url(#${mask})`} fill="none" stroke="var(--fb-tangerine-deep)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d={route} strokeDasharray="0.5 8" />
+        <path d={head} />
       </g>
     </svg>
   );

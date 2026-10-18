@@ -10,7 +10,7 @@ related_targets: []
 Scope: `web/src` for Phase R-1. Visitor modes: the welcome page is Persuade; Home, shell and grid are Operate.
 Audience and job: everyday users and Skillminds staff start a search, watch it explore the map, download the workbook.
 Constraints: pure API client, no CRM, no fake numbers (demo scenes unnumbered or labelled Example), WCAG 2.2 AA, reduced motion, 648-tile grid without jank.
-Direction pinned by UI-REDESIGN-PROMPT.md (expedition, Pip, vivid palette, Bricolage + Atkinson, Motion); concept-seed not run because the brief pins the direction.
+Direction pinned by UI-REDESIGN-PROMPT.md (expedition, Pip, vivid palette, Bricolage + Atkinson, Motion). The direction roll was run for the record after the finish review; a brief-pinned direction beats the roll, so its assignment was not taken.
 Build path: code-led (no image generation on this machine).
 
 ## Direction contract
@@ -23,7 +23,7 @@ STORY: a newcomer reads "Find your next customers" with the last word circled, t
 
 FIRST VIEWPORT: welcome, desktop: the headline set at display size across the left two thirds on graph paper, the circled word drawing in; beneath it the speech-bubble input with the filled "Start exploring" button and an outlined "Try a ready-made search"; Pip at the right on a tile island with binoculars, a dotted route from Pip to the input. Phone: headline, Pip small at the top right, input full width.
 
-FORM: pinned by the brief (not dealt). seed: none (unavailable)
+FORM: pinned by the brief (the pinned direction beats the roll; the dealt assignment, index 6, was not taken). seed:f9a81f801fffae01
 
 Signature interaction: the map filling, a tile pops in its lead type's colour as each part finishes, running tiles pulse in a wave, counts roll like an odometer, and the finished search lands a stamp with Pip celebrating.
 

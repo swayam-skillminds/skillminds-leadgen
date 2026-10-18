@@ -142,13 +142,13 @@ export function BriefInput({
             </svg>
           </button>
         </div>
-        <p id={hintId} aria-live="polite" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 pt-2 text-[0.875rem] text-ink-2">
+        <p id={hintId} aria-live="polite" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 pt-3 text-[0.875rem] text-ink-2">
           <span className={empty ? "font-semibold text-tangerine-deep" : ""}>
             {empty ? "Type a few words first, like “Wedding caterers in Pune”." : "A sentence is enough: who, and where."}
           </span>
           {readyMade ? (
-            <Link to="/new" hash="ready-made" onClick={onSubmitted} className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 underline-offset-4 hover:decoration-ink">
-              or try a ready-made search
+            <Link to="/new" hash="ready-made" onClick={onSubmitted} className={buttonClass("secondary", "md", "min-h-10 px-4 text-sm")}>
+              Try a ready-made search
             </Link>
           ) : null}
         </p>

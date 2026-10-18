@@ -158,8 +158,10 @@ export function Home() {
       <section className="graph-paper border-b-2 border-rule">
         <Container className="flex flex-wrap items-end justify-between gap-6 py-12 lg:py-16">
           <div>
-            <p className="font-display text-xl font-bold text-tangerine-deep">{greeting()}</p>
-            <h1 className="mt-1 font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] tracking-[-0.03em] leading-[1] font-extrabold">Where to next?</h1>
+            {/* The greeting is the heading itself, never a label above it. */}
+            <h1 className="font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] leading-[1] font-extrabold tracking-[-0.03em]">
+              {greeting()}, <span className="text-tangerine-deep">where to next?</span>
+            </h1>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/new" className={buttonClass("primary", "lg")}>
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">

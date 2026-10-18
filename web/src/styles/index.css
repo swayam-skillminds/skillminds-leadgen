@@ -256,7 +256,7 @@
   box-shadow:
     0 3px 0 rgb(var(--fb-shadow) / 0.12),
     0 14px 28px -14px rgb(var(--fb-shadow) / 0.4),
-    0 0 calc(var(--fb-glow) * 28px) calc(var(--fb-glow) * -6px) var(--fb-accent, transparent);
+    0 calc(var(--fb-glow) * 12px) calc(var(--fb-glow) * 28px) calc(var(--fb-glow) * -12px) color-mix(in oklab, var(--fb-accent, transparent) 55%, transparent);
 }
 
 /* "Skipped (budget)" is hatched: texture, never colour (A.5). */

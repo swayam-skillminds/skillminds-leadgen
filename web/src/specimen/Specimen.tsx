@@ -67,9 +67,12 @@ function Section({ id, title, children, intro }: { id: string; title: string; in
 
 /** Invented data on the style guide is labelled like the welcome page's demos. */
 function ExampleData({ children, note = "Example data" }: { children: ReactNode; note?: string }) {
+  // A label above the block, not over it: nothing on the map (the stamp, a tile) is covered.
   return (
-    <div className="relative">
-      <span className="sticker absolute -top-3 right-2 z-10 rotate-3 rounded-sm bg-sunflower px-2 py-0.5 text-xs font-bold text-on-accent">{note}</span>
+    <div>
+      <p className="mb-2 flex justify-end">
+        <span className="sticker rotate-2 rounded-sm bg-sunflower px-2 py-0.5 text-xs font-bold text-on-accent">{note}</span>
+      </p>
       {children}
     </div>
   );
@@ -504,7 +507,7 @@ export default function Specimen() {
         </ul>
         <div className="mt-6 flex flex-wrap items-center gap-6">
           <div className="relative flex h-24 w-56 items-center justify-center rounded-lg border-2 border-rule bg-surface">
-            <Celebration key={stamp} play={stamp > 0} />
+            {stamp > 0 ? <Celebration key={stamp} play /> : <span className="text-sm text-ink-2">The stamp lands here</span>}
           </div>
           <Button onPress={() => setStamp((n) => n + 1)} className={buttonClass("secondary")}>
             Play the celebration

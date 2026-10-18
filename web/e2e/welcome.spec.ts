@@ -17,7 +17,7 @@ test.describe("the welcome page, Home and the 404", () => {
     await expect(page.getByText("python run.py")).toBeHidden(); // tucked into "command line"
     // The visitor moved on from the tour, so / is Home now.
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Where to next?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /where to next\?/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: "No searches yet" })).toBeVisible();
   });
 

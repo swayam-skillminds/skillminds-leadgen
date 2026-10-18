@@ -87,19 +87,22 @@ export function LeadTypeIcon({ kind, size = 48 }: { kind: string; size?: number 
   );
 }
 
-/** A workbook that unfolds: two tabs and rows with score fills. Example art, no numbers. */
+/** A workbook that unfolds: the Records tab's real columns, with fictional rows and their
+ * score fills. Example art: no numbers, and it says so. */
+const EXAMPLE_ROWS = [
+  { name: "Lotus Leaf Caterers", place: "Kothrud", fit: "high", intent: "mid", reach: "high" },
+  { name: "Banyan Tree Florists", place: "Baner", fit: "high", intent: "high", reach: "mid" },
+  { name: "Saffron Hall Events", place: "Aundh", fit: "mid", intent: "mid", reach: "high" },
+  { name: "Monsoon Decor Studio", place: "Viman Nagar", fit: "mid", intent: "low", reach: "mid" },
+  { name: "Peacock Photo House", place: "Kothrud", fit: "low", intent: "mid", reach: "low" },
+] as const;
+const FILL = { low: "var(--fb-score-low)", mid: "var(--fb-score-mid)", high: "var(--fb-score-high)" } as const;
+
 export function WorkbookArt() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-15% 0px" });
   const reduce = useReducedMotion();
-  const rows = [
-    { width: "72%", score: "var(--fb-score-high)" },
-    { width: "58%", score: "var(--fb-score-high)" },
-    { width: "64%", score: "var(--fb-score-mid)" },
-    { width: "48%", score: "var(--fb-score-mid)" },
-    { width: "55%", score: "var(--fb-score-low)" },
-  ];
-  const step = stagger(rows.length, 0.06);
+  const step = stagger(EXAMPLE_ROWS.length, 0.06);
   return (
     <div ref={ref} className="relative mx-auto w-full max-w-md [perspective:900px]">
       <motion.div
@@ -113,20 +116,36 @@ export function WorkbookArt() {
           <span className="rounded-t-md border-2 border-b-0 border-outline bg-surface px-3 py-1 text-xs font-bold">Overview</span>
           <span className="rounded-t-md bg-navy px-3 py-1 text-xs font-bold text-on-navy">Records</span>
         </div>
-        <div className="flex flex-col gap-2 p-4">
-          {rows.map((row, i) => (
-            <motion.div
-              key={i}
-              className="flex items-center gap-3"
-              initial={reduce ? false : { opacity: 0, x: -12 }}
-              animate={inView ? { opacity: 1, x: 0 } : undefined}
-              transition={{ ...springs.gentle, delay: 0.25 + i * step }}
-            >
-              <span className="h-6 w-10 shrink-0 rounded-sm border-2 border-outline" style={{ background: row.score }} />
-              <span className="h-3 rounded-pill bg-rule" style={{ width: row.width }} />
-            </motion.div>
-          ))}
-        </div>
+        <table className="w-full border-collapse text-left text-[0.75rem]">
+          <thead>
+            <tr className="border-b-2 border-rule bg-paper-2">
+              {["Name", "Place", "Fit", "Intent", "Reach"].map((col) => (
+                <th key={col} scope="col" className="px-2 py-1.5 font-bold">
+                  {col}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {EXAMPLE_ROWS.map((row, i) => (
+              <motion.tr
+                key={row.name}
+                className="border-b border-rule last:border-b-0"
+                initial={reduce ? false : { opacity: 0, x: -12 }}
+                animate={inView ? { opacity: 1, x: 0 } : undefined}
+                transition={{ ...springs.gentle, delay: 0.25 + i * step }}
+              >
+                <td className="truncate px-2 py-1.5 font-semibold">{row.name}</td>
+                <td className="px-2 py-1.5 text-ink-2">{row.place}</td>
+                {(["fit", "intent", "reach"] as const).map((score) => (
+                  <td key={score} className="px-2 py-1.5">
+                    <span className="block h-4 w-8 rounded-sm border border-outline" style={{ background: FILL[row[score]] }} />
+                  </td>
+                ))}
+              </motion.tr>
+            ))}
+          </tbody>
+        </table>
       </motion.div>
       <span aria-hidden="true" className="absolute -top-3 -right-2 rotate-6 rounded-sm bg-sunflower px-2 py-0.5 text-xs font-bold text-on-accent sticker">Example</span>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-ink-2">

@@ -66,11 +66,10 @@ function PresetPlan({ preset }: { preset: Preset }) {
     <section ref={ref} aria-labelledby="plan-title" className="mt-12 scroll-mt-24 rounded-xl border-2 border-rule bg-surface p-5 shadow-md sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4" style={{ viewTransitionName: `preset-${slug(preset.file)}` }}>
         <div>
-          <p className="font-display text-lg font-bold text-tangerine-deep">The map Pip would explore</p>
-          <h2 id="plan-title" className="font-display text-3xl tracking-[-0.025em] font-extrabold">
-            {preset.name ?? preset.file}
+          <h2 id="plan-title" className="font-display text-3xl font-extrabold tracking-[-0.025em]">
+            The map for {preset.name ?? preset.file}
           </h2>
-          <p className="mt-1 text-ink-2">{facts.where}</p>
+          <p className="mt-1 text-ink-2">{facts.where}: the exact route Pip would follow.</p>
         </div>
         <Link to="/new" search={(prev: { brief?: string; preset?: string }) => ({ ...prev, preset: undefined })} className="press rounded-pill px-3 py-2 text-sm font-semibold underline decoration-2 underline-offset-4">
           Close the map
