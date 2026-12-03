@@ -1081,15 +1081,28 @@ class AIProvider(BaseModel):
                                                           "never the key itself.")
 
 
+class AIFeature(BaseModel):
+    name: str
+    description: str
+    when: Literal["run", "setup"] = Field(..., description="run: during a run (`ai.features`); "
+                                                          "setup: config assist (ICP builder, "
+                                                          "planner, source discovery).")
+
+
 class AIProvidersOut(BaseModel):
     model_config = examples({
         "providers": AIProvider.model_config["json_schema_extra"]["examples"],
         "chain": ["anthropic"], "assist_budget_usd": 0.5,
+        "features": [{"name": "lead_summary", "when": "run",
+                      "description": "One line on what the organisation does and why it "
+                                     "matched."}],
         "note": "Keys are never shown."})
 
     providers: list[AIProvider]
     chain: list[str]
     assist_budget_usd: float | None = None
+    #: UI-2: every feature a config can name in ``ai.features``.
+    features: list[AIFeature] = Field(default_factory=list)
     note: str = ""
 
 

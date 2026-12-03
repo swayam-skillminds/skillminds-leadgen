@@ -7305,6 +7305,34 @@
  },
  "components": {
   "schemas": {
+   "AIFeature": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "when": {
+      "type": "string",
+      "enum": [
+       "run",
+       "setup"
+      ],
+      "title": "When",
+      "description": "run: during a run (`ai.features`); setup: config assist (ICP builder, planner, source discovery)."
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "description",
+     "when"
+    ],
+    "title": "AIFeature"
+   },
    "AIProvider": {
     "properties": {
      "name": {
@@ -7407,6 +7435,13 @@
       ],
       "title": "Assist Budget Usd"
      },
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/AIFeature"
+      },
+      "type": "array",
+      "title": "Features"
+     },
      "note": {
       "type": "string",
       "title": "Note",
@@ -7424,6 +7459,13 @@
       "assist_budget_usd": 0.5,
       "chain": [
        "anthropic"
+      ],
+      "features": [
+       {
+        "description": "One line on what the organisation does and why it matched.",
+        "name": "lead_summary",
+        "when": "run"
+       }
       ],
       "note": "Keys are never shown.",
       "providers": [

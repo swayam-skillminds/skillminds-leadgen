@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from ..core.country import is_known_region
 
@@ -261,13 +261,27 @@ class RunConfig(_Strict):
         from ..leadtypes import registry
 
         validated: dict[str, Any] = {}
+        problems: list[dict[str, Any]] = []
         for key, section in (value or {}).items():
             model = registry.config_model(key)
             if model is None:
                 known = ", ".join(lt.key for lt in registry.all_lead_types())
                 raise ValueError(f"unknown lead type {key!r} (known: {known})")
-            validated[key] = (section if isinstance(section, model)
-                              else model.model_validate(section or {}))
+            if isinstance(section, model):
+                validated[key] = section
+                continue
+            try:
+                validated[key] = model.model_validate(section or {})
+            except ValidationError as exc:
+                # Keep the lead type's key in each error's location (UI-2: the config
+                # editor marks the line), e.g. lead_types.hiring.roles, not lead_types.roles,
+                # and report every lead type's errors, not only the first one's.
+                problems += [{"type": e["type"], "loc": (key, *e["loc"]),
+                              "input": e.get("input"),
+                              **({"ctx": e["ctx"]} if e.get("ctx") else {})}
+                             for e in exc.errors()]
+        if problems:
+            raise ValidationError.from_exception_data("lead_types", problems)
         # The registry's order, not the document's: Postgres keeps a snapshot as
         # JSONB, which does not preserve key order, so a run resumed (or exported)
         # from it would otherwise see its lead types -- and their columns -- in

@@ -1168,6 +1168,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AIFeature */
+        AIFeature: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /**
+             * When
+             * @description run: during a run (`ai.features`); setup: config assist (ICP builder, planner, source discovery).
+             * @enum {string}
+             */
+            when: "run" | "setup";
+        };
         /**
          * AIProvider
          * @example {
@@ -1215,6 +1228,13 @@ export interface components {
          *       "chain": [
          *         "anthropic"
          *       ],
+         *       "features": [
+         *         {
+         *           "description": "One line on what the organisation does and why it matched.",
+         *           "name": "lead_summary",
+         *           "when": "run"
+         *         }
+         *       ],
          *       "note": "Keys are never shown.",
          *       "providers": [
          *         {
@@ -1247,6 +1267,8 @@ export interface components {
             chain: string[];
             /** Assist Budget Usd */
             assist_budget_usd?: number | null;
+            /** Features */
+            features?: components["schemas"]["AIFeature"][];
             /**
              * Note
              * @default

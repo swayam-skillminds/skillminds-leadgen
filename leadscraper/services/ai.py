@@ -101,12 +101,23 @@ def providers(engine: Engine, ws: Workspace) -> dict[str, Any]:
             "chain": [r["name"] for r in rows if r.get("in_workspace_chain")]
             or ["claude_code_cli"],
             "assist_budget_usd": workspace_ai.get("assist_budget_usd"),
+            "features": features(),
             "note": "Keys are never shown. Set one with `leadscraper secrets set NAME` "
                     "(OS keychain), LEADSCRAPER_SECRET_<NAME>, or a secret file."}
 
 
 class Ping(BaseModel):
     ok: bool
+
+
+def features() -> list[dict[str, Any]]:
+    """The AI features a config can name in ``ai.features`` (UI-2: the AI step's toggles).
+    ``when``: ``run`` (during a run) or ``setup`` (config assist, never during a run)."""
+    from ..ai.catalog import CONFIG_TIME, FEATURES
+
+    return [{"name": name, "description": text,
+             "when": "setup" if name in CONFIG_TIME else "run"}
+            for name, text in FEATURES.items()]
 
 
 def test_provider(engine: Engine, ws: Workspace, name: str) -> dict[str, Any]:
