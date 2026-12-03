@@ -2,10 +2,19 @@ import { useQuery } from "@tanstack/react-query";
 import { healthQuery } from "../api/queries";
 import { Pip, type PipState } from "../brand/Pip";
 import { formatDateTime } from "../lib/format";
-import { buttonClass } from "../ui/buttons";
-import { Container, PageTitle } from "../ui/Page";
+import { SettingsFrame } from "../settings/Frame";
+import { Panel, Pill, Problem, Skeleton, type Tone } from "../ui/kit";
 
-const STATUS_POSE: Record<string, PipState> = { ok: "idle", degraded: "thinking", down: "oops" };
+const STATUS_POSE: Record<string, PipState> = {
+  ok: "idle",
+  degraded: "thinking",
+  down: "oops",
+};
+const CHECK_TONE: Record<string, Tone> = {
+  ok: "good",
+  warn: "warn",
+  fail: "bad",
+};
 
 // What to do about a check that isn't ok, in plain words (the detail column keeps the API's text).
 const FIX: Record<string, string> = {
@@ -16,32 +25,72 @@ const FIX: Record<string, string> = {
   keys: "Some sources need a key. Add it in Settings, Keys.",
 };
 
+type Check = {
+  status: string;
+  detail: string;
+  workers?: {
+    name: string;
+    status: string;
+    run_id: number | null;
+    heartbeat_at: string;
+  }[];
+};
+
+/** The workers /health saw alive in the last minutes: what each is doing. */
+function Workers({ check }: { check: Check | undefined }) {
+  const workers = check?.workers ?? [];
+  return (
+    <Panel title="Worker" lead="The worker runs the searches you start; the app itself never scrapes." headingLevel={2} testId="workers">
+      {workers.length ? (
+        <ul className="grid gap-2">
+          {workers.map((w) => (
+            <li key={w.name} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Pill tone="good">Running</Pill>
+              <span className="font-mono text-sm [overflow-wrap:anywhere]">{w.name}</span>
+              <span className="text-sm text-ink-2">
+                {w.run_id ? `working on search ${w.run_id}` : "waiting for a search"}, last heard from{" "}
+                <time dateTime={w.heartbeat_at}>{formatDateTime(w.heartbeat_at)}</time>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="flex flex-wrap items-center gap-3">
+          <Pill tone="warn">No worker</Pill>
+          <span>{FIX.worker}</span>
+        </p>
+      )}
+    </Panel>
+  );
+}
+
 /** Settings → System: the target of the status indicator, straight from /health. */
 export function SystemPage() {
   const health = useQuery(healthQuery);
+  const checks = (health.data?.checks ?? {}) as Record<string, Check>;
   return (
-    <Container className="py-12">
-      <div className="flex items-center gap-5">
-        <Pip state={health.isError ? "oops" : health.data ? (STATUS_POSE[health.data.status] ?? "idle") : "thinking"} size={96} />
-        <PageTitle>System</PageTitle>
-      </div>
-      {health.isPending ? <p className="text-ink-2">Checking the system…</p> : null}
-      {health.isError ? (
-        <div role="alert" className="max-w-prose">
-          <p>{health.error.message}</p>
-          <button type="button" onClick={() => health.refetch()} className={buttonClass("quiet")}>
-            Check again
-          </button>
-        </div>
-      ) : null}
+    <SettingsFrame section="/settings/system" title="System" lead="Health, version and mode, checked by the API every few seconds.">
+      {health.isPending ? <Skeleton className="h-64" label="Checking the system" /> : null}
+      {health.isError ? <Problem title="Couldn’t reach the API." error={health.error} onRetry={() => void health.refetch()} /> : null}
       {health.data ? (
         <>
-          <p className="mb-6 text-ink-2">
-            Version {health.data.version}, {health.data.mode === "server" ? "server" : "local"} mode. Checked{" "}
-            <time dateTime={health.data.time}>{formatDateTime(health.data.time)}</time>.
-          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <Pip state={STATUS_POSE[health.data.status] ?? "idle"} size={88} />
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+              <dt className="font-semibold">Version</dt>
+              <dd className="font-mono">{health.data.version}</dd>
+              <dt className="font-semibold">Mode</dt>
+              <dd>{health.data.mode === "server" ? "Server (keys come from the server’s environment)" : "Local (this computer)"}</dd>
+              <dt className="font-semibold">Checked</dt>
+              <dd>
+                <time dateTime={health.data.time}>{formatDateTime(health.data.time)}</time>
+              </dd>
+            </dl>
+          </div>
+          <Workers check={checks.worker} />
           <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface">
             <table className="w-full border-collapse text-sm">
+              <caption className="sr-only">Health checks</caption>
               <thead>
                 <tr className="border-b-2 border-rule bg-paper-2 text-left">
                   <th scope="col" className="px-4 py-2.5 font-semibold">
@@ -59,12 +108,16 @@ export function SystemPage() {
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(health.data.checks).map(([name, check]) => (
+                {Object.entries(checks).map(([name, check]) => (
                   <tr key={name} className="border-b border-rule align-top last:border-b-0">
                     <th scope="row" className="px-4 py-2.5 font-normal capitalize">
                       {name}
                     </th>
-                    <td className="px-4 py-2.5">{check.status === "ok" ? "all good" : check.status === "warn" ? "needs a look" : check.status}</td>
+                    <td className="px-4 py-2.5">
+                      <Pill tone={CHECK_TONE[check.status] ?? "neutral"}>
+                        {check.status === "ok" ? "all good" : check.status === "warn" ? "needs a look" : check.status}
+                      </Pill>
+                    </td>
                     <td className="px-4 py-2.5 [overflow-wrap:anywhere]">{check.status === "ok" ? "Nothing" : (FIX[name] ?? "See the details")}</td>
                     <td className="px-4 py-2.5 text-ink-2 [overflow-wrap:anywhere]">
                       {/* The engine's own wording (paths, versions) stays one click away. */}
@@ -80,6 +133,6 @@ export function SystemPage() {
           </div>
         </>
       ) : null}
-    </Container>
+    </SettingsFrame>
   );
 }
