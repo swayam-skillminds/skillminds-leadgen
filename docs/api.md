@@ -92,7 +92,7 @@ docker compose up -d                       # both, on a server (docs/deploy.md)
 | | | |
 |---|---|---|
 | `GET` / `POST` | `/configs` | List (latest versions; `q`, `project`, `sort`) / save a validated document. |
-| `POST` | `/configs/validate` | Check a document without saving it; lists the settings this build does not act on yet. |
+| `POST` | `/configs/validate` | Check a document (the body is the document itself) without saving it: `{valid, document, errors, unapplied}`. Each error has a `loc` (the field's path), `msg` and `type`. Errors inside a lead type's section carry the whole path, `lead_types.<key>.<field>…`, and every lead type's errors are reported at once (UI-2; before, the first failing lead type hid the rest and the path stopped at `lead_types`). The UI's Config editor puts each error on its line from `loc`. Also lists the settings this build does not act on yet. |
 | `POST` | `/configs/import`, `/configs/import/file` | YAML or JSON text, or an upload. A legacy `config.yaml` is converted. An existing name gets a new version. |
 | `GET` / `PATCH` / `DELETE` | `/configs/{id}` | Latest (or `?version=`) / rename / delete every version. Runs keep their own snapshots. |
 | `GET` / `POST` | `/configs/{id}/versions` | Every version / save a new one (an unchanged document is not a new version). |
@@ -162,7 +162,7 @@ Config assist calls an AI provider synchronously and returns a draft or suggesti
 
 | | | |
 |---|---|---|
-| `GET` | `/ai/providers` | Every provider kind and the workspace's own entries: capabilities, worker/judge models, `key_configured` (a boolean -- **never the key**), `key_source` (env / file / keyring), `usable` or the `problem`, `bills_separately`, the chain. |
+| `GET` | `/ai/providers` | Every provider kind and the workspace's own entries: capabilities, worker/judge models, `key_configured` (a boolean -- **never the key**), `key_source` (env / file / keyring), `usable` or the `problem`, `bills_separately`, the chain, and (UI-2) `features`: every AI feature a config can name in `ai.features`, `{name, description, when}` (`run`: it works during a run; `setup`: it helps write a config, like the ICP builder and the planner). |
 | `POST` | `/ai/providers/{name}/test` | Connectivity test: one tiny call (`{ok, model, latency_ms, cost_usd, error}`). |
 | `GET` | `/ai/offerings` | The Skillminds offerings the ICP builder starts from. |
 | `POST` | `/ai/icp` | ICP builder: `{brief, offering?, country?, places?}` → `{config, valid, errors, notes, source: ai\|preset, ai: spend}`. A draft to review and save (`POST /configs`); never run. |

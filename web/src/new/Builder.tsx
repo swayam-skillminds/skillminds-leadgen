@@ -3,7 +3,7 @@
 // something changed) and queues it, then opens its run page.
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { ApiError, api, unwrap, type Schemas } from "../api/client";
 import { Pip } from "../brand/Pip";
@@ -11,7 +11,6 @@ import { formatDateTime } from "../lib/format";
 import { buttonClass } from "../ui/buttons";
 import { Container } from "../ui/Page";
 import { AiStep } from "./AiStep";
-import { ConfigEditor } from "./ConfigEditor";
 import { DraftProvider, useDraft } from "./DraftContext";
 import { canonical, diffLines, loadDraft, newDraft, STEPS, STEP_TITLES, type ConfigError, type Doc, type Step } from "./draft";
 import type { Hints, JsonSchema } from "./fields";
@@ -19,6 +18,9 @@ import { runConfigSchemaQuery, runOptions, useLive } from "./live";
 import { Rail } from "./Rail";
 import { BasicsStep, FiltersStep, OutputStep, TimeStep, WhereStep, type StepProps } from "./steps";
 import { WhatStep } from "./WhatStep";
+
+// CodeMirror is most of the builder's weight and only Config mode needs it.
+const ConfigEditor = lazy(() => import("./ConfigEditor").then((m) => ({ default: m.ConfigEditor })));
 
 type Mode = "form" | "config";
 type SavedConfig = Schemas["SavedConfig"];
@@ -388,25 +390,27 @@ function BuilderBody({ step, mode, hints, schema }: { step: Step; mode: Mode; hi
                 The same search as the form, every setting included. Problems are underlined where they are. Hover a name for its help, or press Ctrl+Space
                 for suggestions. Tab moves on from the editor.
               </p>
-              <ConfigEditor
-                initialText={yamlText}
-                revision={yamlText}
-                hints={hints}
-                errors={live.errors}
-                labelledBy={editorLabel}
-                describedBy={editorHelp}
-                onText={(text) => {
-                  setYamlText(text);
-                  try {
-                    const parsed: unknown = parseYaml(text);
-                    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("the search must be a mapping of settings (name: …, geography: …)");
-                    setParseError(null);
-                    setDocument(parsed as Doc);
-                  } catch (caught) {
-                    setParseError(caught instanceof Error ? caught.message.split("\n")[0] : String(caught));
-                  }
-                }}
-              />
+              <Suspense fallback={<div className="min-h-[24rem] rounded-md border-2 border-rule-strong bg-paper p-4 text-ink-2">Opening the editor…</div>}>
+                <ConfigEditor
+                  initialText={yamlText}
+                  revision={yamlText}
+                  hints={hints}
+                  errors={live.errors}
+                  labelledBy={editorLabel}
+                  describedBy={editorHelp}
+                  onText={(text) => {
+                    setYamlText(text);
+                    try {
+                      const parsed: unknown = parseYaml(text);
+                      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("the search must be a mapping of settings (name: …, geography: …)");
+                      setParseError(null);
+                      setDocument(parsed as Doc);
+                    } catch (caught) {
+                      setParseError(caught instanceof Error ? caught.message.split("\n")[0] : String(caught));
+                    }
+                  }}
+                />
+              </Suspense>
               <div role="status" aria-live="polite" className="text-sm" data-testid="config-status">
                 {parseError ? (
                   <p className="font-semibold text-tangerine-deep">This isn’t valid YAML yet: {parseError}</p>
