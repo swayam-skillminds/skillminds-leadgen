@@ -126,6 +126,13 @@ def create_schedule(body: s.ScheduleCreate, engine: Engine = Depends(get_engine)
     return schedules.create_schedule(engine, ws, **body.model_dump())
 
 
+@router.post("/schedules/preview", response_model=s.SchedulePreviewOut, tags=["schedules"],
+             summary="The next three firings of a cron in a timezone, before saving (or why "
+                     "it can't fire)")
+def preview_schedule(body: s.SchedulePreviewIn):
+    return schedules.preview(body.cron, body.timezone)
+
+
 @router.get("/schedules/{schedule_id}", response_model=s.ScheduleOut, tags=["schedules"],
             summary="One schedule, with its next firing")
 def get_schedule(schedule_id: int, engine: Engine = Depends(get_engine),

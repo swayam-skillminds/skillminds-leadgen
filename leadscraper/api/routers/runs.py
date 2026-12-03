@@ -56,10 +56,13 @@ def list_runs(project_id: int | None = None,
               saved_config_id: int | None = None,
               sort: str | None = Query(None, examples=["-id"]),
               limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
+              finished_after: datetime | None = Query(
+                  None, description="Only runs that ended after this moment (ISO 8601; "
+                                    "UI-5: Home's \"finished since you last looked\")."),
               engine: Engine = Depends(get_engine), ws: Workspace = Depends(current_workspace)):
     return runs.list_runs(engine, ws, project_id=project_id, status=list(status), kind=kind,
                           saved_config_id=saved_config_id, sort=sort, limit=limit,
-                          offset=offset).to_dict()
+                          offset=offset, finished_after=finished_after).to_dict()
 
 
 @router.get("/queue", response_model=s.Queue, tags=["runs"],

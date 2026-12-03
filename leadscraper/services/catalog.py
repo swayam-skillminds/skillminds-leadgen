@@ -24,6 +24,7 @@ workspace (default 20):
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from typing import Any
 
@@ -42,21 +43,28 @@ BLOCK_REASONS = frozenset({"blocked", "login_wall", "captcha", "rate_limited"})
 EMPTY_REASONS = frozenset({"no_listings", "no_results", "no_businesses_parsed", "no_properties",
                            "no_property_data", "no_maps_result"})
 HEALTH_WINDOW = 20
+#: The most runs a day-window health reads (UI-5: the Sources page's 7 days).
+MAX_DAYS_RUNS = 500
 #: A source that needs an API key nobody configured (Phase 7): it is skipped, never tried.
 KEY_NOT_CONFIGURED = "key_not_configured"
 
 
 # --- health ---------------------------------------------------------------------------------
 
-def source_health(engine: Engine, ws: Workspace, *, window: int = HEALTH_WINDOW
-                  ) -> dict[str, dict[str, Any]]:
-    """Rolling health per source over the workspace's last `window` finished runs."""
-    with engine.connect() as conn:
-        run_ids = [int(r[0]) for r in conn.execute(
-            select(RUNS.c.id).where(RUNS.c.workspace_id == ws.id,
+def source_health(engine: Engine, ws: Workspace, *, window: int = HEALTH_WINDOW,
+                  days: int | None = None) -> dict[str, dict[str, Any]]:
+    """Rolling health per source over the workspace's last `window` finished runs, or
+    (UI-5, ``days``) over every run that finished in the last `days` days."""
+    query = select(RUNS.c.id).where(RUNS.c.workspace_id == ws.id,
                                     RUNS.c.kind.in_(["run", "preview"]),
                                     RUNS.c.status.in_(list(TERMINAL)))
-            .order_by(RUNS.c.id.desc()).limit(window))]
+    if days is not None:
+        query = query.where(RUNS.c.finished_at >= datetime.now(timezone.utc) - timedelta(days=days))
+        query = query.order_by(RUNS.c.id.desc()).limit(MAX_DAYS_RUNS)
+    else:
+        query = query.order_by(RUNS.c.id.desc()).limit(window)
+    with engine.connect() as conn:
+        run_ids = [int(r[0]) for r in conn.execute(query)]
         if not run_ids:
             return {}
         units = conn.execute(select(UNITS.c.run_id, UNITS.c.source, UNITS.c.status,
@@ -173,13 +181,13 @@ def _options(lead_type) -> dict[str, Any]:
 
 def sources(engine: Engine | None = None, ws: Workspace | None = None, *,
             country: str | None = None, verticals: list[str] | None = None,
-            with_health: bool = True) -> list[dict[str, Any]]:
+            with_health: bool = True, health_days: int | None = None) -> list[dict[str, Any]]:
     from ..leadtypes.local_business.config import DEFAULT_SOURCES
     from ..packs import inactive_reason, pack
     from ..sources.notes import note
     from ..sources.registry import DISCOVERY_SOURCES, ENRICHMENT_SOURCES
 
-    health = source_health(engine, ws) if (with_health and engine is not None
+    health = source_health(engine, ws, days=health_days) if (with_health and engine is not None
                                            and ws is not None) else {}
     code = (country or "").upper() or None
     out = []

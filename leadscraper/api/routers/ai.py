@@ -7,6 +7,7 @@ saved or run. Nothing here scrapes.
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
@@ -98,6 +99,9 @@ def delete_candidate(candidate_id: int, engine: Engine = Depends(get_engine),
 
 @router.get("/usage", response_model=s.AIUsageOut, tags=["ai"],
             summary="AI spend from the ledger, by provider and feature (one run, or all)")
-def usage(run_id: int | None = None, engine: Engine = Depends(get_engine),
-          ws: Workspace = Depends(current_workspace)):
-    return ai.usage(engine, ws, run_id=run_id)
+def usage(run_id: int | None = None,
+          since: datetime | None = Query(
+              None, description="Only spend recorded at or after this moment (ISO 8601; UI-5: "
+                                "this month's spend)."),
+          engine: Engine = Depends(get_engine), ws: Workspace = Depends(current_workspace)):
+    return ai.usage(engine, ws, run_id=run_id, since=since)

@@ -55,6 +55,13 @@ class WorkspaceAI(BaseModel):
     assist_features: list[str] = Field(
         default_factory=lambda: ["icp_builder", "planner", "source_discovery"],
         description="Which config-assist features may call AI.")
+    allow_billed_api: bool | None = Field(
+        None, description="UI-5: the default for runs whose config leaves ai.allow_billed_api "
+                          "unset. false: never use a provider that bills separately; true: "
+                          "the Anthropic API may lead the default chain. None: no default.")
+    run_budget_usd: float | None = Field(
+        None, ge=0, description="UI-5: the AI cap per run (USD) for runs whose config leaves "
+                                "ai.budget_usd unset. None: the schema's default (2.0).")
 
     @field_validator("providers")
     @classmethod
@@ -140,11 +147,18 @@ def update_settings(engine: Engine, ws: Workspace, patch: dict[str, Any]) -> dic
 
 
 def apply_to_config(engine: Engine, workspace_id: int, config: Any) -> None:
-    """Fill ``runtime.keep_awake`` / ``runtime.robots_txt`` a run config leaves unset."""
+    """Fill ``runtime.keep_awake`` / ``runtime.robots_txt`` a run config leaves unset, and
+    (UI-5) the AI defaults: ``ai.allow_billed_api`` and the per-run cap."""
     settings = effective(engine, workspace_id)
     for key, value in (("keep_awake", settings.keep_awake), ("robots_txt", settings.robots_txt)):
         if config.get(f"runtime.{key}") is None:
             config.set(f"runtime.{key}", value, record=False)
+    ai = settings.ai
+    if ai.allow_billed_api is not None and config.get("ai.allow_billed_api") is None:
+        config.set("ai.allow_billed_api", ai.allow_billed_api, record=False)
+    if (ai.run_budget_usd is not None and config.get("ai.max_cost_usd") is None
+            and config.get("ai.budget_usd") is None):
+        config.set("ai.max_cost_usd", ai.run_budget_usd, record=False)
 
 
 def ai_settings(engine: Engine, workspace_id: int) -> dict[str, Any]:

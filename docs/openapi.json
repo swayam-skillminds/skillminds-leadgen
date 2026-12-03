@@ -289,6 +289,26 @@
        ],
        "title": "Applicable"
       }
+     },
+     {
+      "name": "health_days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 365,
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Health over the runs that finished in the last N days (UI-5: 7) instead of the last 20 finished runs.",
+       "title": "Health Days"
+      },
+      "description": "Health over the runs that finished in the last N days (UI-5: 7) instead of the last 20 finished runs."
      }
     ],
     "responses": {
@@ -723,6 +743,89 @@
       "content": {
        "application/zip": {
         "example": "<zip archive>"
+       }
+      }
+     },
+     "404": {
+      "description": "Not found.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflicts with the current state.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/bundle/preview": {
+   "post": {
+    "tags": [
+     "bundles"
+    ],
+    "summary": "What importing a bundle would add, replace or skip (nothing is written)",
+    "operationId": "preview_bundle_api_v1_bundle_preview_post",
+    "parameters": [
+     {
+      "name": "leads",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Leads"
+      }
+     },
+     {
+      "name": "history",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "History"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_preview_bundle_api_v1_bundle_preview_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BundlePreview"
+        }
        }
       }
      },
@@ -3189,6 +3292,25 @@
        "default": 0,
        "title": "Offset"
       }
+     },
+     {
+      "name": "finished_after",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Only runs that ended after this moment (ISO 8601; UI-5: Home's \"finished since you last looked\").",
+       "title": "Finished After"
+      },
+      "description": "Only runs that ended after this moment (ISO 8601; UI-5: Home's \"finished since you last looked\")."
      }
     ],
     "responses": {
@@ -5788,6 +5910,67 @@
     }
    }
   },
+  "/api/v1/schedules/preview": {
+   "post": {
+    "tags": [
+     "schedules"
+    ],
+    "summary": "The next three firings of a cron in a timezone, before saving (or why it can't fire)",
+    "operationId": "preview_schedule_api_v1_schedules_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SchedulePreviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SchedulePreviewOut"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflicts with the current state.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/schedules/{schedule_id}": {
    "get": {
     "tags": [
@@ -7103,6 +7286,25 @@
        ],
        "title": "Run Id"
       }
+     },
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Only spend recorded at or after this moment (ISO 8601; UI-5: this month's spend).",
+       "title": "Since"
+      },
+      "description": "Only spend recorded at or after this moment (ISO 8601; UI-5: this month's spend)."
      }
     ],
     "responses": {
@@ -7746,6 +7948,19 @@
       ],
       "title": "Run Id"
      },
+     "since": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since",
+      "description": "The `since` asked for, if any (UI-5)."
+     },
      "cost_usd": {
       "type": "number",
       "title": "Cost Usd"
@@ -7926,6 +8141,20 @@
     ],
     "title": "Body_post_bundle_api_v1_bundle_import_post"
    },
+   "Body_preview_bundle_api_v1_bundle_preview_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_preview_bundle_api_v1_bundle_preview_post"
+   },
    "Breakdown": {
     "properties": {
      "title": {
@@ -8101,6 +8330,229 @@
       }
      }
     ]
+   },
+   "BundlePreview": {
+    "properties": {
+     "manifest": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Manifest"
+     },
+     "saved_configs": {
+      "additionalProperties": {
+       "items": {},
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Saved Configs",
+      "description": "Names by outcome: added (a new saved search), new_version (it replaces the latest version), skipped (identical), invalid."
+     },
+     "presets": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Presets"
+     },
+     "suppression_lists": {
+      "items": {
+       "$ref": "#/components/schemas/BundlePreviewList"
+      },
+      "type": "array",
+      "title": "Suppression Lists",
+      "description": "Lists by name; an existing one has the entries merged in."
+     },
+     "projects": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Projects"
+     },
+     "schedules": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "type": "object",
+      "title": "Schedules",
+      "description": "Schedules arrive disabled."
+     },
+     "candidate_sources": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Candidate Sources"
+     },
+     "organizations": {
+      "items": {
+       "$ref": "#/components/schemas/BundlePreviewOrgs"
+      },
+      "type": "array",
+      "title": "Organizations",
+      "description": "verbatim: into a new or empty project; merged: through the identity rules, as a run would (outcomes known once merged)."
+     },
+     "runs": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Runs"
+     },
+     "settings_applied": {
+      "type": "boolean",
+      "title": "Settings Applied",
+      "description": "The bundle's settings fill a workspace that has none of its own."
+     },
+     "leads": {
+      "type": "boolean",
+      "title": "Leads"
+     },
+     "history": {
+      "type": "boolean",
+      "title": "History"
+     }
+    },
+    "type": "object",
+    "required": [
+     "manifest",
+     "saved_configs",
+     "presets",
+     "suppression_lists",
+     "projects",
+     "schedules",
+     "candidate_sources",
+     "organizations",
+     "runs",
+     "settings_applied",
+     "leads",
+     "history"
+    ],
+    "title": "BundlePreview",
+    "description": "What importing a bundle would do (UI-5); nothing is written.",
+    "examples": [
+     {
+      "candidate_sources": {
+       "added": 2,
+       "skipped": 0
+      },
+      "history": true,
+      "leads": true,
+      "manifest": {
+       "app_version": "0.3.0",
+       "format": "leadscraper-bundle",
+       "format_version": 1,
+       "schema_revision": "0008"
+      },
+      "organizations": [
+       {
+        "mode": "verbatim",
+        "project": "Pune dentists",
+        "rows": 412
+       }
+      ],
+      "presets": {
+       "added": [],
+       "renamed": [],
+       "skipped": [
+        "mumbai-event-vendors.yaml"
+       ]
+      },
+      "projects": {
+       "created": [
+        "Pune dentists"
+       ],
+       "existing": []
+      },
+      "runs": {
+       "added": 5,
+       "skipped": 0
+      },
+      "saved_configs": {
+       "added": [
+        "Pune dentists"
+       ],
+       "invalid": [],
+       "new_version": [
+        "Austin agencies"
+       ],
+       "skipped": []
+      },
+      "schedules": {
+       "added": [
+        "Monthly Pune"
+       ],
+       "skipped": []
+      },
+      "settings_applied": false,
+      "suppression_lists": [
+       {
+        "entries": 140,
+        "exists": true,
+        "name": "Existing customers"
+       }
+      ]
+     }
+    ]
+   },
+   "BundlePreviewList": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "exists": {
+      "type": "boolean",
+      "title": "Exists"
+     },
+     "entries": {
+      "type": "integer",
+      "title": "Entries"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "exists",
+     "entries"
+    ],
+    "title": "BundlePreviewList"
+   },
+   "BundlePreviewOrgs": {
+    "properties": {
+     "project": {
+      "type": "string",
+      "title": "Project"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "verbatim",
+       "merged"
+      ],
+      "title": "Mode"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "project",
+     "mode",
+     "rows"
+    ],
+    "title": "BundlePreviewOrgs"
    },
    "CandidateCreate": {
     "properties": {
@@ -12240,11 +12692,23 @@
      {
       "items": [
        {
+        "applies_everywhere": false,
         "created_at": "2026-10-07T09:30:00Z",
         "entries": 140,
         "id": 2,
+        "kinds": {
+         "domain": 100,
+         "name": 20,
+         "phone": 20
+        },
         "mode": "exclude",
-        "name": "Existing customers"
+        "name": "Existing customers",
+        "used_by": [
+         {
+          "id": 4,
+          "name": "Pune ERP prospects"
+         }
+        ]
        }
       ],
       "limit": 50,
@@ -15114,6 +15578,86 @@
      }
     ]
    },
+   "SchedulePreviewIn": {
+    "properties": {
+     "cron": {
+      "type": "string",
+      "title": "Cron",
+      "description": "Five fields: minute hour day month weekday."
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone",
+      "default": "UTC"
+     }
+    },
+    "type": "object",
+    "required": [
+     "cron"
+    ],
+    "title": "SchedulePreviewIn",
+    "examples": [
+     {
+      "cron": "0 6 * * 1",
+      "timezone": "Asia/Kolkata"
+     }
+    ]
+   },
+   "SchedulePreviewOut": {
+    "properties": {
+     "cron": {
+      "type": "string",
+      "title": "Cron"
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone"
+     },
+     "valid": {
+      "type": "boolean",
+      "title": "Valid"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "next_runs": {
+      "items": {
+       "type": "string",
+       "format": "date-time"
+      },
+      "type": "array",
+      "title": "Next Runs",
+      "description": "The next three firings, UTC."
+     }
+    },
+    "type": "object",
+    "required": [
+     "cron",
+     "timezone",
+     "valid"
+    ],
+    "title": "SchedulePreviewOut",
+    "examples": [
+     {
+      "cron": "0 6 * * 1",
+      "next_runs": [
+       "2026-10-07T09:30:00Z",
+       "2026-10-07T09:30:00Z",
+       "2026-10-07T09:30:00Z"
+      ],
+      "timezone": "Asia/Kolkata",
+      "valid": true
+     }
+    ]
+   },
    "ScheduleUpdate": {
     "properties": {
      "cron": {
@@ -15195,6 +15739,24 @@
       "cron": "0 6 * * mon"
      }
     ]
+   },
+   "SearchRef": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "SearchRef"
    },
    "SecretOut": {
     "properties": {
@@ -16132,6 +16694,28 @@
       "type": "string",
       "format": "date-time",
       "title": "Created At"
+     },
+     "kinds": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Kinds",
+      "description": "Entries per kind: name, domain, phone (UI-5)."
+     },
+     "used_by": {
+      "items": {
+       "$ref": "#/components/schemas/SearchRef"
+      },
+      "type": "array",
+      "title": "Used By",
+      "description": "Saved searches whose latest version names this list in filters.suppression_lists (UI-5)."
+     },
+     "applies_everywhere": {
+      "type": "boolean",
+      "title": "Applies Everywhere",
+      "description": "The workspace's erasure list: every export applies it, whatever the search names (UI-5).",
+      "default": false
      }
     },
     "type": "object",
@@ -16145,11 +16729,23 @@
     "title": "SuppressionListOut",
     "examples": [
      {
+      "applies_everywhere": false,
       "created_at": "2026-10-07T09:30:00Z",
       "entries": 140,
       "id": 2,
+      "kinds": {
+       "domain": 100,
+       "name": 20,
+       "phone": 20
+      },
       "mode": "exclude",
-      "name": "Existing customers"
+      "name": "Existing customers",
+      "used_by": [
+       {
+        "id": 4,
+        "name": "Pune ERP prospects"
+       }
+      ]
      }
     ]
    },

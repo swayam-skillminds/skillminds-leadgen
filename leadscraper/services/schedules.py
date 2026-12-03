@@ -69,6 +69,17 @@ def upcoming(cron: str, tz: str, *, first: datetime | None = None,
     return out
 
 
+def preview(cron: str, tz: str) -> dict[str, Any]:
+    """UI-5: the next firings of a cron in a timezone before anything is saved, or the
+    reason it can't be (the same check ``create_schedule`` makes). Never raises."""
+    try:
+        first = _check(cron, tz)
+    except Invalid as exc:
+        return {"cron": cron, "timezone": tz, "valid": False, "error": str(exc), "next_runs": []}
+    return {"cron": cron, "timezone": tz, "valid": True, "error": None,
+            "next_runs": upcoming(cron, tz, first=first)}
+
+
 def _shape(row: dict[str, Any], config_name: str | None) -> dict[str, Any]:
     next_at = aware(row.get("next_run_at"))
     return {"id": int(row["id"]), "name": row["name"] or config_name or f"schedule {row['id']}",

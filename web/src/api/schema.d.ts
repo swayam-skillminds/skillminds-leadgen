@@ -175,6 +175,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bundle/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What importing a bundle would add, replace or skip (nothing is written) */
+        post: operations["preview_bundle_api_v1_bundle_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bundle/import": {
         parameters: {
             query?: never;
@@ -868,6 +885,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schedules/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The next three firings of a cron in a timezone, before saving (or why it can't fire) */
+        post: operations["preview_schedule_api_v1_schedules_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schedules/{schedule_id}": {
         parameters: {
             query?: never;
@@ -1358,6 +1392,11 @@ export interface components {
         AIUsageOut: {
             /** Run Id */
             run_id?: number | null;
+            /**
+             * Since
+             * @description The `since` asked for, if any (UI-5).
+             */
+            since?: string | null;
             /** Cost Usd */
             cost_usd: number;
             /** Calls */
@@ -1422,6 +1461,11 @@ export interface components {
         };
         /** Body_post_bundle_api_v1_bundle_import_post */
         Body_post_bundle_api_v1_bundle_import_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_preview_bundle_api_v1_bundle_preview_post */
+        Body_preview_bundle_api_v1_bundle_preview_post: {
             /** File */
             file: string;
         };
@@ -1526,6 +1570,148 @@ export interface components {
             };
             /** Runs */
             runs: number;
+        };
+        /**
+         * BundlePreview
+         * @description What importing a bundle would do (UI-5); nothing is written.
+         * @example {
+         *       "candidate_sources": {
+         *         "added": 2,
+         *         "skipped": 0
+         *       },
+         *       "history": true,
+         *       "leads": true,
+         *       "manifest": {
+         *         "app_version": "0.3.0",
+         *         "format": "leadscraper-bundle",
+         *         "format_version": 1,
+         *         "schema_revision": "0008"
+         *       },
+         *       "organizations": [
+         *         {
+         *           "mode": "verbatim",
+         *           "project": "Pune dentists",
+         *           "rows": 412
+         *         }
+         *       ],
+         *       "presets": {
+         *         "added": [],
+         *         "renamed": [],
+         *         "skipped": [
+         *           "mumbai-event-vendors.yaml"
+         *         ]
+         *       },
+         *       "projects": {
+         *         "created": [
+         *           "Pune dentists"
+         *         ],
+         *         "existing": []
+         *       },
+         *       "runs": {
+         *         "added": 5,
+         *         "skipped": 0
+         *       },
+         *       "saved_configs": {
+         *         "added": [
+         *           "Pune dentists"
+         *         ],
+         *         "invalid": [],
+         *         "new_version": [
+         *           "Austin agencies"
+         *         ],
+         *         "skipped": []
+         *       },
+         *       "schedules": {
+         *         "added": [
+         *           "Monthly Pune"
+         *         ],
+         *         "skipped": []
+         *       },
+         *       "settings_applied": false,
+         *       "suppression_lists": [
+         *         {
+         *           "entries": 140,
+         *           "exists": true,
+         *           "name": "Existing customers"
+         *         }
+         *       ]
+         *     }
+         */
+        BundlePreview: {
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            };
+            /**
+             * Saved Configs
+             * @description Names by outcome: added (a new saved search), new_version (it replaces the latest version), skipped (identical), invalid.
+             */
+            saved_configs: {
+                [key: string]: unknown[];
+            };
+            /** Presets */
+            presets: {
+                [key: string]: string[];
+            };
+            /**
+             * Suppression Lists
+             * @description Lists by name; an existing one has the entries merged in.
+             */
+            suppression_lists: components["schemas"]["BundlePreviewList"][];
+            /** Projects */
+            projects: {
+                [key: string]: string[];
+            };
+            /**
+             * Schedules
+             * @description Schedules arrive disabled.
+             */
+            schedules: {
+                [key: string]: string[];
+            };
+            /** Candidate Sources */
+            candidate_sources: {
+                [key: string]: number;
+            };
+            /**
+             * Organizations
+             * @description verbatim: into a new or empty project; merged: through the identity rules, as a run would (outcomes known once merged).
+             */
+            organizations: components["schemas"]["BundlePreviewOrgs"][];
+            /** Runs */
+            runs: {
+                [key: string]: number;
+            };
+            /**
+             * Settings Applied
+             * @description The bundle's settings fill a workspace that has none of its own.
+             */
+            settings_applied: boolean;
+            /** Leads */
+            leads: boolean;
+            /** History */
+            history: boolean;
+        };
+        /** BundlePreviewList */
+        BundlePreviewList: {
+            /** Name */
+            name: string;
+            /** Exists */
+            exists: boolean;
+            /** Entries */
+            entries: number;
+        };
+        /** BundlePreviewOrgs */
+        BundlePreviewOrgs: {
+            /** Project */
+            project: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "verbatim" | "merged";
+            /** Rows */
+            rows: number;
         };
         /**
          * CandidateCreate
@@ -3652,11 +3838,23 @@ export interface components {
          * @example {
          *       "items": [
          *         {
+         *           "applies_everywhere": false,
          *           "created_at": "2026-10-07T09:30:00Z",
          *           "entries": 140,
          *           "id": 2,
+         *           "kinds": {
+         *             "domain": 100,
+         *             "name": 20,
+         *             "phone": 20
+         *           },
          *           "mode": "exclude",
-         *           "name": "Existing customers"
+         *           "name": "Existing customers",
+         *           "used_by": [
+         *             {
+         *               "id": 4,
+         *               "name": "Pune ERP prospects"
+         *             }
+         *           ]
          *         }
          *       ],
          *       "limit": 50,
@@ -5199,6 +5397,53 @@ export interface components {
             next_runs?: string[];
         };
         /**
+         * SchedulePreviewIn
+         * @example {
+         *       "cron": "0 6 * * 1",
+         *       "timezone": "Asia/Kolkata"
+         *     }
+         */
+        SchedulePreviewIn: {
+            /**
+             * Cron
+             * @description Five fields: minute hour day month weekday.
+             */
+            cron: string;
+            /**
+             * Timezone
+             * @default UTC
+             */
+            timezone: string;
+        };
+        /**
+         * SchedulePreviewOut
+         * @example {
+         *       "cron": "0 6 * * 1",
+         *       "next_runs": [
+         *         "2026-10-07T09:30:00Z",
+         *         "2026-10-07T09:30:00Z",
+         *         "2026-10-07T09:30:00Z"
+         *       ],
+         *       "timezone": "Asia/Kolkata",
+         *       "valid": true
+         *     }
+         */
+        SchedulePreviewOut: {
+            /** Cron */
+            cron: string;
+            /** Timezone */
+            timezone: string;
+            /** Valid */
+            valid: boolean;
+            /** Error */
+            error?: string | null;
+            /**
+             * Next Runs
+             * @description The next three firings, UTC.
+             */
+            next_runs?: string[];
+        };
+        /**
          * ScheduleUpdate
          * @example {
          *       "enabled": false
@@ -5222,6 +5467,13 @@ export interface components {
             overrides?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** SearchRef */
+        SearchRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
         };
         /**
          * SecretOut
@@ -5707,11 +5959,23 @@ export interface components {
         /**
          * SuppressionListOut
          * @example {
+         *       "applies_everywhere": false,
          *       "created_at": "2026-10-07T09:30:00Z",
          *       "entries": 140,
          *       "id": 2,
+         *       "kinds": {
+         *         "domain": 100,
+         *         "name": 20,
+         *         "phone": 20
+         *       },
          *       "mode": "exclude",
-         *       "name": "Existing customers"
+         *       "name": "Existing customers",
+         *       "used_by": [
+         *         {
+         *           "id": 4,
+         *           "name": "Pune ERP prospects"
+         *         }
+         *       ]
          *     }
          */
         SuppressionListOut: {
@@ -5731,6 +5995,24 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Kinds
+             * @description Entries per kind: name, domain, phone (UI-5).
+             */
+            kinds?: {
+                [key: string]: number;
+            };
+            /**
+             * Used By
+             * @description Saved searches whose latest version names this list in filters.suppression_lists (UI-5).
+             */
+            used_by?: components["schemas"]["SearchRef"][];
+            /**
+             * Applies Everywhere
+             * @description The workspace's erasure list: every export applies it, whatever the search names (UI-5).
+             * @default false
+             */
+            applies_everywhere: boolean;
         };
         /**
          * SuppressionListUpdate
@@ -6018,6 +6300,8 @@ export interface operations {
                 verticals?: string[];
                 kind?: string | null;
                 applicable?: boolean | null;
+                /** @description Health over the runs that finished in the last N days (UI-5: 7) instead of the last 20 finished runs. */
+                health_days?: number | null;
             };
             header?: never;
             path?: never;
@@ -6362,6 +6646,60 @@ export interface operations {
                 content: {
                     /** @example <zip archive> */
                     "application/zip": unknown;
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_bundle_api_v1_bundle_preview_post: {
+        parameters: {
+            query?: {
+                leads?: boolean;
+                history?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_bundle_api_v1_bundle_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BundlePreview"];
                 };
             };
             /** @description Not found. */
@@ -7768,6 +8106,8 @@ export interface operations {
                 sort?: string | null;
                 limit?: number;
                 offset?: number;
+                /** @description Only runs that ended after this moment (ISO 8601; UI-5: Home's "finished since you last looked"). */
+                finished_after?: string | null;
             };
             header?: never;
             path?: never;
@@ -9342,6 +9682,57 @@ export interface operations {
             };
         };
     };
+    preview_schedule_api_v1_schedules_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SchedulePreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedulePreviewOut"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_schedule_api_v1_schedules__schedule_id__get: {
         parameters: {
             query?: never;
@@ -10331,6 +10722,8 @@ export interface operations {
         parameters: {
             query?: {
                 run_id?: number | null;
+                /** @description Only spend recorded at or after this moment (ISO 8601; UI-5: this month's spend). */
+                since?: string | null;
             };
             header?: never;
             path?: never;

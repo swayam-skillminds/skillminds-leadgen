@@ -12,7 +12,9 @@ DATA="$(mktemp -d "${TMPDIR:-/tmp}/fieldbook-e2e.XXXXXX")"
 export LEADSCRAPER_DATA_DIR="$DATA"
 export LEADSCRAPER_WEB_DIR="$REPO/leadscraper/webui"
 export LEADSCRAPER_KEEP_AWAKE=0
-export LEADSCRAPER_NO_KEYRING=1
+# Keys go to an in-memory keychain inside the API process (tests/e2e_keyring.py), never the
+# machine's own: the Keys screen can store one for real.
+export PYTHON_KEYRING_BACKEND=e2e_keyring.MemoryKeyring
 # The demo lead type (fictional units, no network) and its offline guard: nothing this suite
 # starts can reach the internet (tests/e2e_plugin.py).
 export PYTHONPATH="$REPO/tests${PYTHONPATH:+:$PYTHONPATH}"
@@ -31,6 +33,10 @@ mkdir -p "$DATA/presets"
 cp "$HERE/fixtures/e2e-demo.yaml" "$DATA/presets/e2e-demo.yaml"
 "$PY" -m leadscraper worker &
 WORKER=$!
-cleanup() { kill "$WORKER" 2>/dev/null || true; rm -rf "$DATA"; }
+# UI-5: the same data in server mode, one port up, for the Keys screen's server-mode
+# instructions (keys can't be entered there).
+LEADSCRAPER_MODE=server "$PY" -m leadscraper api --host 127.0.0.1 --port "$(( ${E2E_PORT:-8765} + 1 ))" &
+SERVER=$!
+cleanup() { kill "$WORKER" "$SERVER" 2>/dev/null || true; rm -rf "$DATA"; }
 trap cleanup EXIT INT TERM
 "$PY" -m leadscraper api --host 127.0.0.1 --port "${E2E_PORT:-8765}"

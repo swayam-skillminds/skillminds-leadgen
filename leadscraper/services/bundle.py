@@ -375,6 +375,137 @@ def import_bundle(engine: Engine, ws: Workspace, data: bytes, *,
     return report
 
 
+def preview_bundle(engine: Engine, ws: Workspace, data: bytes, *,
+                   leads: bool = True, history: bool = True) -> dict[str, Any]:
+    """UI-5: what :func:`import_bundle` would add, replace or skip, writing nothing.
+
+    It makes the import's own decisions: a config identical to a stored version is
+    skipped, a different one becomes a new version ("replaced": the latest changes);
+    presets, lists and projects match by name; candidates by URL; schedules by saved
+    config and cron; organisations go in verbatim (an empty or new project) or merge
+    through the identity rules (outcomes known only once merged); history runs
+    already imported are skipped."""
+    from . import configs
+    from .settings import stored
+
+    manifest = read_manifest(data)
+    out: dict[str, Any] = {
+        "manifest": manifest,
+        "saved_configs": {"added": [], "new_version": [], "skipped": [], "invalid": []},
+        "presets": {"added": [], "renamed": [], "skipped": []},
+        "suppression_lists": [], "projects": {"created": [], "existing": []},
+        "schedules": {"added": [], "skipped": []},
+        "candidate_sources": {"added": 0, "skipped": 0},
+        "organizations": [], "runs": {"added": 0, "skipped": 0},
+        "settings_applied": False, "leads": leads, "history": history}
+    with zipfile.ZipFile(io.BytesIO(data)) as zf, engine.connect() as conn:
+        names = set(zf.namelist())
+
+        def load(name: str, default: Any) -> Any:
+            return json.loads(zf.read(name)) if name in names else default
+
+        stored_configs: dict[str, list[dict]] = {}
+        for r in conn.execute(select(CONFIGS.c.name, CONFIGS.c.id, CONFIGS.c.document)
+                              .where(CONFIGS.c.workspace_id == ws.id)
+                              .order_by(CONFIGS.c.version)).mappings():
+            stored_configs.setdefault(r["name"], []).append(dict(r))
+        incoming_configs: set[str] = set()
+        for row in load("saved_configs.json", []):
+            name = str(row.get("name") or "")
+            try:
+                canonical = configs.canonical(row.get("document") or {})
+            except ServiceError as exc:
+                out["saved_configs"]["invalid"].append({"name": name, "error": exc.detail})
+                continue
+            existing = stored_configs.get(name, [])
+            if any(e["document"] == canonical for e in existing):
+                bucket = "skipped"
+            else:
+                bucket = "new_version" if existing or name in incoming_configs else "added"
+                existing.append({"document": canonical})
+                stored_configs[name] = existing
+            incoming_configs.add(name)
+            if name not in out["saved_configs"][bucket]:
+                out["saved_configs"][bucket].append(name)
+
+        shipped, target = preset_dirs()
+        for name in sorted(n for n in names if n.startswith("presets/") and n.endswith(".yaml")):
+            content, filename = zf.read(name), Path(name).name
+            same = [d / filename for d in (shipped, target) if (d / filename).exists()]
+            try:
+                yaml.safe_load(content)
+            except yaml.YAMLError:
+                out["presets"]["skipped"].append(filename)
+                continue
+            if any(p.read_bytes() == content for p in same):
+                out["presets"]["skipped"].append(filename)
+            elif same:
+                out["presets"]["renamed"].append(f"{Path(filename).stem}-imported.yaml")
+            else:
+                out["presets"]["added"].append(filename)
+
+        held_lists = {r.name: int(r.id) for r in conn.execute(
+            select(LISTS.c.name, LISTS.c.id).where(LISTS.c.workspace_id == ws.id))}
+        for row in load("suppression_lists.json", []):
+            out["suppression_lists"].append({
+                "name": row.get("name"), "exists": row.get("name") in held_lists,
+                "entries": len(row.get("entries") or [])})
+
+        held_projects = {r.name: int(r.id) for r in conn.execute(
+            select(PROJECTS.c.name, PROJECTS.c.id).where(PROJECTS.c.workspace_id == ws.id))}
+        project_rows = load("projects.json", [])
+        for row in project_rows:
+            out["projects"]["existing" if row["name"] in held_projects else "created"].append(
+                row["name"])
+
+        for row in load("schedules.json", []):
+            config_name = row.get("saved_config")
+            label = row.get("name") or config_name or row.get("cron")
+            first = stored_configs.get(config_name)
+            clash = False
+            if first and first[0].get("id") is not None:
+                clash = conn.execute(select(SCHEDULES.c.id).where(
+                    SCHEDULES.c.workspace_id == ws.id,
+                    SCHEDULES.c.saved_config_id == first[0]["id"],
+                    SCHEDULES.c.cron == row.get("cron"))).first() is not None
+            ok = bool(first) and not clash
+            out["schedules"]["added" if ok else "skipped"].append(label)
+
+        held_urls = {r[0] for r in conn.execute(select(CANDIDATES.c.url).where(
+            CANDIDATES.c.workspace_id == ws.id))}
+        for row in load("candidate_sources.json", []):
+            url = str(row.get("url") or "")
+            if not url or url in held_urls:
+                out["candidate_sources"]["skipped"] += 1
+            else:
+                held_urls.add(url)
+                out["candidate_sources"]["added"] += 1
+
+        for row in project_rows:
+            slug = row.get("slug") or slugify_project(row["name"])
+            project_id = held_projects.get(row["name"])
+            if leads and f"leads/{slug}.json" in names:
+                occupied = project_id is not None and conn.execute(
+                    select(ORGS.c.id).where(ORGS.c.project_id == project_id).limit(1)
+                ).first() is not None
+                out["organizations"].append({
+                    "project": row["name"], "mode": "merged" if occupied else "verbatim",
+                    "rows": len(load(f"leads/{slug}.json", []))})
+            if history and f"history/{slug}.json" in names:
+                seen = set()
+                if project_id is not None:
+                    seen = {(str((r.request or {}).get("imported_from_bundle", {}).get("ref")),
+                             _iso(r.created_at))
+                            for r in conn.execute(select(RUNS.c.request, RUNS.c.created_at)
+                                                  .where(RUNS.c.project_id == project_id))
+                            if (r.request or {}).get("imported_from_bundle")}
+                for run in load(f"history/{slug}.json", []):
+                    known = (str(run.get("ref")), _iso(run.get("created_at"))) in seen
+                    out["runs"]["skipped" if known else "added"] += 1
+        out["settings_applied"] = bool(load("settings.json", {})) and not stored(engine, ws.id)
+    return out
+
+
 def _import_configs(engine: Engine, ws: Workspace, rows: list[dict], report: dict) -> None:
     from . import configs
 

@@ -14,7 +14,7 @@ AI usage, generated files and the event stream.
 from __future__ import annotations
 
 import copy
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from sqlalchemy import case, func, select
@@ -190,7 +190,10 @@ def _summary(row: dict[str, Any], project: str | None) -> dict[str, Any]:
 def list_runs(engine: Engine, ws: Workspace, *, project_id: int | None = None,
               status: list[str] | None = None, kind: str | None = None,
               saved_config_id: int | None = None, sort: str | None = None,
-              limit: int | None = None, offset: int | None = None) -> Page[dict[str, Any]]:
+              limit: int | None = None, offset: int | None = None,
+              finished_after: datetime | None = None) -> Page[dict[str, Any]]:
+    """Run history. ``finished_after`` (UI-5: Home's "finished since you last looked")
+    keeps runs that ended after that moment."""
     limit, offset = clamp(limit, offset)
     query = (select(RUNS, PROJECTS.c.name.label("project_name"))
              .join(PROJECTS, PROJECTS.c.id == RUNS.c.project_id)
@@ -203,6 +206,10 @@ def list_runs(engine: Engine, ws: Workspace, *, project_id: int | None = None,
         query = query.where(RUNS.c.kind == kind)
     if saved_config_id is not None:
         query = query.where(RUNS.c.saved_config_id == saved_config_id)
+    if finished_after is not None:
+        if finished_after.tzinfo is None:
+            finished_after = finished_after.replace(tzinfo=timezone.utc)
+        query = query.where(RUNS.c.finished_at > finished_after)
     query = query.order_by(*order_by(sort, RUN_SORTABLE, "-id"))
     with engine.connect() as conn:
         rows, total = fetch_page(conn, query, limit=limit, offset=offset)

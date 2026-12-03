@@ -51,8 +51,12 @@ def get_sources(country: str | None = Query(None, examples=["US"]),
                 verticals: list[str] = Query(default_factory=list),
                 kind: str | None = Query(None, pattern="^(discovery|enrichment)$"),
                 applicable: bool | None = None,
+                health_days: int | None = Query(
+                    None, ge=1, le=365, description="Health over the runs that finished in the "
+                    "last N days (UI-5: 7) instead of the last 20 finished runs."),
                 engine: Engine = Depends(get_engine), ws: Workspace = Depends(current_workspace)):
-    items = catalog.sources(engine, ws, country=country, verticals=verticals)
+    items = catalog.sources(engine, ws, country=country, verticals=verticals,
+                            health_days=health_days)
     if kind:
         items = [i for i in items if i["kind"] == kind]
     if applicable is not None:
@@ -132,6 +136,16 @@ async def get_bundle(project_id: list[int] | None = Query(None),
                                    include_history=include_history)
     return Response(data, media_type=ZIP, headers={
         "Content-Disposition": 'attachment; filename="leadscraper-bundle.zip"'})
+
+
+@router.post("/bundle/preview", response_model=s.BundlePreview, tags=["bundles"],
+             summary="What importing a bundle would add, replace or skip (nothing is written)")
+async def preview_bundle(file: UploadFile = File(...), leads: bool = True, history: bool = True,
+                         engine: Engine = Depends(get_engine),
+                         ws: Workspace = Depends(current_workspace)) -> Any:
+    data = await read_upload(file)
+    return await run_in_threadpool(bundle.preview_bundle, engine, ws, data, leads=leads,
+                                   history=history)
 
 
 @router.post("/bundle/import", response_model=s.BundleImportResult, tags=["bundles"],

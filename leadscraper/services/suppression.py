@@ -28,13 +28,14 @@ from sqlalchemy.engine import Engine
 
 from ..core.identity import identity_domain
 from ..core.normalize import name_key, normalize_phone
-from ..db.models import SuppressionEntry, SuppressionList
+from ..db.models import SavedConfig, SuppressionEntry, SuppressionList
 from .errors import Conflict, Invalid, NotFound
 from .query import Page, aware, clamp, fetch_page, order_by, utcnow
 from .workspace import Workspace
 
 LISTS = SuppressionList.__table__
 ENTRIES = SuppressionEntry.__table__
+CONFIGS = SavedConfig.__table__
 KINDS = ("name", "domain", "phone")
 MODES = ("exclude", "flag")
 ERASURE_LIST = "Erasure requests"
@@ -73,15 +74,55 @@ def guess_kind(value: str) -> str:
 
 # --- lists ---------------------------------------------------------------------------------
 
-def _shape(row: dict[str, Any]) -> dict[str, Any]:
-    return {"id": int(row["id"]), "name": row["name"], "mode": row["mode"],
-            "entries": int(row.get("entries") or 0), "created_at": aware(row["created_at"])}
+def _shape(row: dict[str, Any], usage: dict[str, list[dict[str, Any]]] | None = None,
+           kinds: dict[int, dict[str, int]] | None = None) -> dict[str, Any]:
+    """A list, with (UI-5) the saved searches whose latest version names it
+    (``used_by``), its entries per kind, and ``applies_everywhere`` for the
+    workspace's erasure list, which every export applies whatever the config says."""
+    list_id = int(row["id"])
+    return {"id": list_id, "name": row["name"], "mode": row["mode"],
+            "entries": int(row.get("entries") or 0), "created_at": aware(row["created_at"]),
+            "kinds": {k: int((kinds or {}).get(list_id, {}).get(k, 0)) for k in KINDS},
+            "used_by": list((usage or {}).get(row["name"], [])),
+            "applies_everywhere": row["name"] == ERASURE_LIST}
 
 
 def _base(ws: Workspace):
     count = (select(func.count()).select_from(ENTRIES)
              .where(ENTRIES.c.list_id == LISTS.c.id).scalar_subquery().label("entries"))
     return select(LISTS, count).where(LISTS.c.workspace_id == ws.id)
+
+
+def _usage(conn, ws: Workspace) -> dict[str, list[dict[str, Any]]]:
+    """List name -> the saved searches (each at its latest version) that name it in
+    ``filters.suppression_lists``: what a search uses is what its next run applies."""
+    rows = conn.execute(select(CONFIGS.c.id, CONFIGS.c.name, CONFIGS.c.version,
+                               CONFIGS.c.document)
+                        .where(CONFIGS.c.workspace_id == ws.id)
+                        .order_by(CONFIGS.c.name, CONFIGS.c.version)).all()
+    families: dict[str, dict[str, Any]] = {}
+    for config_id, name, _version, document in rows:
+        family = families.setdefault(name, {"id": int(config_id), "document": None})
+        family["document"] = document or {}           # the last one read is the latest
+    out: dict[str, list[dict[str, Any]]] = {}
+    for name, family in families.items():
+        filters = (family["document"] or {}).get("filters") or {}
+        named = filters.get("suppression_lists") or [] if isinstance(filters, dict) else []
+        for list_name in dict.fromkeys(str(n) for n in named):
+            out.setdefault(list_name, []).append({"id": family["id"], "name": name})
+    return out
+
+
+def _kinds(conn, list_ids: list[int]) -> dict[int, dict[str, int]]:
+    if not list_ids:
+        return {}
+    out: dict[int, dict[str, int]] = {}
+    for list_id, kind, count in conn.execute(
+            select(ENTRIES.c.list_id, ENTRIES.c.kind, func.count())
+            .where(ENTRIES.c.list_id.in_(list_ids))
+            .group_by(ENTRIES.c.list_id, ENTRIES.c.kind)):
+        out.setdefault(int(list_id), {})[kind] = int(count)
+    return out
 
 
 def list_lists(engine: Engine, ws: Workspace, *, q: str | None = None, sort: str | None = None,
@@ -94,21 +135,25 @@ def list_lists(engine: Engine, ws: Workspace, *, q: str | None = None, sort: str
                                             "created_at": LISTS.c.created_at}, "name"))
     with engine.connect() as conn:
         rows, total = fetch_page(conn, query, limit=limit, offset=offset)
-    return Page([_shape(r) for r in rows], total, limit, offset)
+        usage = _usage(conn, ws)
+        kinds = _kinds(conn, [int(r["id"]) for r in rows])
+    return Page([_shape(r, usage, kinds) for r in rows], total, limit, offset)
 
 
 def get_list(engine: Engine, ws: Workspace, list_id: int) -> dict[str, Any]:
     with engine.connect() as conn:
         row = conn.execute(_base(ws).where(LISTS.c.id == list_id)).mappings().first()
-    if row is None:
-        raise NotFound(f"no suppression list {list_id}")
-    return _shape(dict(row))
+        if row is None:
+            raise NotFound(f"no suppression list {list_id}")
+        return _shape(dict(row), _usage(conn, ws), _kinds(conn, [list_id]))
 
 
 def find_list(engine: Engine, ws: Workspace, name: str) -> dict[str, Any] | None:
     with engine.connect() as conn:
         row = conn.execute(_base(ws).where(LISTS.c.name == name)).mappings().first()
-    return _shape(dict(row)) if row else None
+        if row is None:
+            return None
+        return _shape(dict(row), _usage(conn, ws), _kinds(conn, [int(row["id"])]))
 
 
 def create_list(engine: Engine, ws: Workspace, *, name: str, mode: str = "exclude",

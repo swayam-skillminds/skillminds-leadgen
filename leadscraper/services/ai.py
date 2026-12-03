@@ -353,8 +353,10 @@ def delete_candidate(engine: Engine, ws: Workspace, candidate_id: int) -> dict[s
 
 # --- usage ------------------------------------------------------------------------------------
 
-def usage(engine: Engine, ws: Workspace, *, run_id: int | None = None) -> dict[str, Any]:
-    """AI spend from the ledger: totals, by provider, by feature (assist calls: run None)."""
+def usage(engine: Engine, ws: Workspace, *, run_id: int | None = None,
+          since: datetime | None = None) -> dict[str, Any]:
+    """AI spend from the ledger: totals, by provider, by feature (assist calls: run None).
+    ``since`` keeps ledger rows written at or after it (UI-5: this month)."""
     query = select(USAGE.c.provider, USAGE.c.model, USAGE.c.feature,
                    func.sum(USAGE.c.calls), func.sum(USAGE.c.cache_hits),
                    func.sum(USAGE.c.failures), func.sum(USAGE.c.input_tokens),
@@ -362,6 +364,10 @@ def usage(engine: Engine, ws: Workspace, *, run_id: int | None = None) -> dict[s
                    func.sum(USAGE.c.cost_usd)).where(USAGE.c.workspace_id == ws.id)
     if run_id is not None:
         query = query.where(USAGE.c.run_id == run_id)
+    if since is not None:
+        if since.tzinfo is None:
+            since = since.replace(tzinfo=timezone.utc)
+        query = query.where(USAGE.c.created_at >= since)
     query = query.group_by(USAGE.c.provider, USAGE.c.model, USAGE.c.feature)
     with engine.connect() as conn:
         rows = conn.execute(query.order_by(USAGE.c.provider, USAGE.c.model,
@@ -378,6 +384,6 @@ def usage(engine: Engine, ws: Workspace, *, run_id: int | None = None) -> dict[s
             acc[row[key]] = round(acc.get(row[key], 0.0) + row["cost_usd"], 6)
         return acc
 
-    return {"run_id": run_id, "cost_usd": round(sum(r["cost_usd"] for r in out), 6),
+    return {"run_id": run_id, "since": since, "cost_usd": round(sum(r["cost_usd"] for r in out), 6),
             "calls": sum(r["calls"] for r in out), "by_provider": total("provider"),
             "by_feature": total("feature"), "rows": out}

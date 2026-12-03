@@ -763,15 +763,31 @@ class SuppressionEntryIn(BaseModel):
     value: str = Field(..., min_length=1)
 
 
+class SearchRef(BaseModel):
+    id: int
+    name: str
+
+
 class SuppressionListOut(BaseModel):
     model_config = examples({"id": 2, "name": "Existing customers", "mode": "exclude",
-                             "entries": 140, "created_at": NOW})
+                             "entries": 140, "created_at": NOW,
+                             "kinds": {"name": 20, "domain": 100, "phone": 20},
+                             "used_by": [{"id": 4, "name": "Pune ERP prospects"}],
+                             "applies_everywhere": False})
 
     id: int
     name: str
     mode: Literal["exclude", "flag"]
     entries: int
     created_at: datetime
+    kinds: dict[str, int] = Field(
+        default_factory=dict, description="Entries per kind: name, domain, phone (UI-5).")
+    used_by: list[SearchRef] = Field(
+        default_factory=list, description="Saved searches whose latest version names this list "
+                                          "in filters.suppression_lists (UI-5).")
+    applies_everywhere: bool = Field(
+        False, description="The workspace's erasure list: every export applies it, whatever "
+                           "the search names (UI-5).")
 
 
 class SuppressionListCreate(BaseModel):
@@ -856,6 +872,25 @@ class AuditTargetsOut(BaseModel):
 
 
 # --- schedules -----------------------------------------------------------------------------------
+
+class SchedulePreviewIn(BaseModel):
+    model_config = examples({"cron": "0 6 * * 1", "timezone": "Asia/Kolkata"})
+
+    cron: str = Field(..., description="Five fields: minute hour day month weekday.")
+    timezone: str = "UTC"
+
+
+class SchedulePreviewOut(BaseModel):
+    model_config = examples({"cron": "0 6 * * 1", "timezone": "Asia/Kolkata", "valid": True,
+                             "error": None, "next_runs": [NOW, NOW, NOW]})
+
+    cron: str
+    timezone: str
+    valid: bool
+    error: str | None = None
+    next_runs: list[datetime] = Field(default_factory=list,
+                                      description="The next three firings, UTC.")
+
 
 class ScheduleOut(BaseModel):
     model_config = examples({
@@ -1019,6 +1054,55 @@ class PurgeResult(BaseModel):
     seen_urls: int
     log_files: int
     organizations: dict[str, int]
+
+
+class BundlePreviewList(BaseModel):
+    name: str
+    exists: bool
+    entries: int
+
+
+class BundlePreviewOrgs(BaseModel):
+    project: str
+    mode: Literal["verbatim", "merged"]
+    rows: int
+
+
+class BundlePreview(BaseModel):
+    """What importing a bundle would do (UI-5); nothing is written."""
+
+    model_config = examples({
+        "manifest": {"format": "leadscraper-bundle", "format_version": 1,
+                     "app_version": "0.3.0", "schema_revision": "0008"},
+        "saved_configs": {"added": ["Pune dentists"], "new_version": ["Austin agencies"],
+                          "skipped": [], "invalid": []},
+        "presets": {"added": [], "renamed": [], "skipped": ["mumbai-event-vendors.yaml"]},
+        "suppression_lists": [{"name": "Existing customers", "exists": True, "entries": 140}],
+        "projects": {"created": ["Pune dentists"], "existing": []},
+        "schedules": {"added": ["Monthly Pune"], "skipped": []},
+        "candidate_sources": {"added": 2, "skipped": 0},
+        "organizations": [{"project": "Pune dentists", "mode": "verbatim", "rows": 412}],
+        "runs": {"added": 5, "skipped": 0}, "settings_applied": False,
+        "leads": True, "history": True})
+
+    manifest: dict[str, Any]
+    saved_configs: dict[str, list[Any]] = Field(
+        ..., description="Names by outcome: added (a new saved search), new_version (it "
+                         "replaces the latest version), skipped (identical), invalid.")
+    presets: dict[str, list[str]]
+    suppression_lists: list[BundlePreviewList] = Field(
+        ..., description="Lists by name; an existing one has the entries merged in.")
+    projects: dict[str, list[str]]
+    schedules: dict[str, list[str]] = Field(..., description="Schedules arrive disabled.")
+    candidate_sources: dict[str, int]
+    organizations: list[BundlePreviewOrgs] = Field(
+        ..., description="verbatim: into a new or empty project; merged: through the "
+                         "identity rules, as a run would (outcomes known once merged).")
+    runs: dict[str, int]
+    settings_applied: bool = Field(
+        ..., description="The bundle's settings fill a workspace that has none of its own.")
+    leads: bool
+    history: bool
 
 
 class BundleImportResult(BaseModel):
@@ -1291,6 +1375,7 @@ class AIUsageOut(BaseModel):
                   "searches": 0, "cost_usd": 0.0255}]})
 
     run_id: int | None = None
+    since: datetime | None = Field(None, description="The `since` asked for, if any (UI-5).")
     cost_usd: float
     calls: int
     by_provider: dict[str, float]
