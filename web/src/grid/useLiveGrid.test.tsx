@@ -55,6 +55,7 @@ describe("useLiveGrid", () => {
     await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("live"));
     expect(screen.getByTestId("units")).toHaveTextContent("648");
     expect(calls.filter((c) => c.startsWith("GET /api/v1/runs/42/units"))).toHaveLength(2);
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1)); // opened by the effect after that render
     const [source] = FakeEventSource.instances;
     expect(source.url).toBe("/api/v1/runs/42/events?after=0");
 
@@ -154,5 +155,23 @@ describe("reopening a run", () => {
     await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
     expect(FakeEventSource.instances[0].url).toBe("/api/v1/runs/7/events?after=12");
     expect(screen.getByTestId("status")).toHaveTextContent("live");
+  });
+
+  it("catches up from the history when the page stops following before the stream said the run ended", async () => {
+    const unit = { key: "demo|maps|North|Bakers", lead_type: "demo", source: "maps", area: "North", category: "Bakers", scope: "combo", status: "running", found: 0, new: 0, merged: 0, seconds: null, expected_seconds: 10, priority: null, skip_reason: "", skip_class: null, error: "", started_at: null, finished_at: null };
+    const finished = { type: "unit_finished", seq: 13, run_id: 7, at: "", unit: unit.key, lead_type: "demo", source: "maps", status: "done", found: 2, new: 2, merged: 0, seconds: 3 };
+    const { calls } = stubFetch({
+      "GET /api/v1/runs/7/events/history": (url: URL) => (url.searchParams.get("after") === "12" ? [finished] : [PROGRESS(12, 0)]),
+      "GET /api/v1/runs/7/units": { items: [unit], total: 1, limit: 500, offset: 0 },
+      "GET /api/v1/runs/7": { id: 7, post_progress: [] },
+    });
+    const view = render(<Probe runId={7} streamKey="attempt-1" />);
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+    expect(screen.getByTestId("states")).toHaveTextContent("running:1");
+    // The status poll sees the end first: the page stops following, then reads what it missed.
+    view.rerender(<Probe runId={7} streamKey={null} />);
+    await waitFor(() => expect(screen.getByTestId("states")).toHaveTextContent("done:1"));
+    expect(calls.filter((c) => c.includes("events/history")).at(-1)).toContain("after=12");
+    expect(screen.getByTestId("status")).toHaveTextContent("ended");
   });
 });

@@ -101,9 +101,9 @@ async function allUnits(runId: number): Promise<GridUnit[]> {
 const HISTORY_PAGE = 5000;
 
 /** Every event the run has recorded so far (GET /runs/{id}/events/history), in pages. */
-async function allEvents(runId: number): Promise<RunEvent[]> {
+async function allEvents(runId: number, from = 0): Promise<RunEvent[]> {
   const events: RunEvent[] = [];
-  for (let after = 0; ; ) {
+  for (let after = from; ; ) {
     const page = (await unwrap(
       api.GET("/api/v1/runs/{run_id}/events/history", { params: { path: { run_id: runId }, query: { after, limit: HISTORY_PAGE } } }),
     )) as unknown as RunEvent[];
@@ -127,6 +127,8 @@ export interface LiveGridState extends RunLive {
  * value = connect again from where the page is (a paused run resumed). The stream closes
  * itself after a final run state; EventSource reconnects on its own after a drop (or when
  * the server ends the stream for a preview cutting in), resuming from the last event id.
+ * When the caller stops following before the stream said the run ended (its status poll saw
+ * the end first), the page catches up from the history, so the last units still land.
  */
 export function useLiveGrid(runId: number | null, streamKey: string | null = "live"): LiveGridState {
   const [state, dispatch] = useReducer(reducer, undefined, () => runLive());
@@ -135,6 +137,11 @@ export function useLiveGrid(runId: number | null, streamKey: string | null = "li
   const [endedKey, setEndedKey] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<number | null>(null);
   const seq = useRef(0);
+  const followed = useRef<string | null>(null);
+  const current = useRef(runId);
+  useEffect(() => {
+    current.current = runId;
+  }, [runId]);
 
   useEffect(() => {
     seq.current = state.grid.seq;
@@ -185,11 +192,25 @@ export function useLiveGrid(runId: number | null, streamKey: string | null = "li
     source.onerror = () => {
       if (source.readyState === EventSource.CLOSED) setError({ runId, message: "The live connection to this run closed." });
     };
+    followed.current = streamKey;
     return () => {
       source.close();
       batcher.dispose();
     };
   }, [runId, loaded, streamKey]);
+
+  // Stopped following a stream that hadn't ended: read what it would still have sent.
+  useEffect(() => {
+    const was = followed.current;
+    if (runId === null || loaded !== runId || streamKey !== null || was === null || endedKey === was) return;
+    followed.current = null;
+    allEvents(runId, seq.current).then(
+      (events) => {
+        if (current.current === runId && events.length) dispatch({ type: "events", events });
+      },
+      () => {}, // the checkpoint on a reload is the fallback; the page stays as it was
+    );
+  }, [runId, loaded, streamKey, endedKey]);
 
   let status: LiveGridState["status"];
   if (error && error.runId === runId) status = "error";
