@@ -185,8 +185,13 @@ def all_entries(engine: Engine, list_id: int) -> list[dict[str, str]]:
 
 
 def add_entries(engine: Engine, ws: Workspace, list_id: int,
-                entries: Iterable[dict[str, str]]) -> dict[str, int]:
-    """Add {kind, value} entries; duplicates and values that match nothing are skipped."""
+                entries: Iterable[dict[str, str]], *,
+                return_entries: bool = False) -> dict[str, Any]:
+    """Add {kind, value} entries; duplicates and values that match nothing are skipped.
+
+    ``return_entries`` (the API's add, UI-4): the result also lists the added entries
+    with their ids, so a client can take one back (``DELETE …/entries/{id}``).
+    """
     get_list(engine, ws, list_id)
     with engine.connect() as conn:
         existing = {(r.kind, r.value) for r in conn.execute(
@@ -205,10 +210,20 @@ def add_entries(engine: Engine, ws: Workspace, list_id: int,
         rows.append({"workspace_id": ws.id, "list_id": list_id, "kind": kind,
                      "value": value[:500], "created_at": now})
         added += 1
+    out: dict[str, Any] = {"added": added, "skipped": skipped}
     if rows:
         with engine.begin() as conn:
-            conn.execute(ENTRIES.insert(), rows)
-    return {"added": added, "skipped": skipped}
+            if return_entries:
+                ids = [conn.execute(ENTRIES.insert().values(**row)).inserted_primary_key[0]
+                       for row in rows]
+                out["entries"] = [{"id": int(i), "kind": r["kind"], "value": r["value"],
+                                   "created_at": aware(r["created_at"])}
+                                  for i, r in zip(ids, rows)]
+            else:
+                conn.execute(ENTRIES.insert(), rows)
+    elif return_entries:
+        out["entries"] = []
+    return out
 
 
 def delete_entry(engine: Engine, ws: Workspace, list_id: int, entry_id: int) -> None:

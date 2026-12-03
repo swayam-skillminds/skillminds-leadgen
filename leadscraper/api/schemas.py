@@ -837,6 +837,9 @@ class EntriesResult(BaseModel):
     #: Rows nothing usable could be read from (the first 50), and how many in all.
     unclassified: list[dict[str, Any]] | None = None
     unclassified_count: int | None = None
+    #: UI-4, adding entries through the API: the entries added, with their ids (so one
+    #: can be taken back). Not filled by an import.
+    entries: list["SuppressionEntryOut"] | None = None
 
 
 class AuditTargetsOut(BaseModel):
@@ -1431,8 +1434,12 @@ class RecordOut(BaseModel):
     top_signal: dict[str, Any] | None
     signals: int
     lead_types: list[str]
-    #: What the run did to it: new | updated | unchanged (None for a project).
+    #: What the run did to it: new | updated | unchanged (None for a project). With
+    #: ``against`` (or ``scope=new``): what changed since that run ended, as the diff says.
     change: str | None
+    #: Why a known organisation counts as updated against that run, e.g.
+    #: "new signal: Website redesign" (UI-4); None otherwise.
+    change_reason: str | None = None
     #: Names of "flag" suppression lists it is on.
     suppressed: list[str]
     #: Every column of its workbook row, by column key (``columns``).

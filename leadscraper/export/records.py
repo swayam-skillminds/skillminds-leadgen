@@ -55,7 +55,12 @@ class ExportRecord:
     first_seen: datetime | None = None
     last_seen: datetime | None = None
     #: What the exported run did to it: new | updated | unchanged (None: no run).
+    #: Against an earlier run (``scope=new``, or ``scope=run`` with ``against``), what
+    #: changed since that run ended, as ``GET /runs/{id}/diff`` says.
     change: str | None = None
+    #: Why a known organisation counts as updated against that run ("new signal: ..."),
+    #: from the diff; None otherwise (UI-4).
+    change_reason: str | None = None
     #: Names of "flag" suppression lists it matched.
     flags: list[str] = field(default_factory=list)
     #: Which of the run's places it is in ("" when unknown).

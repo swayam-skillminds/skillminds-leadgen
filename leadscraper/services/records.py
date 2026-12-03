@@ -145,6 +145,7 @@ def _item(table, record, position: int, keys: set[str],
         "top_signal": _signal(signals[0] if signals else None, titles),
         "signals": len(signals),
         "lead_types": list(record.lead_types), "change": record.change,
+        "change_reason": record.change_reason,
         "suppressed": list(record.flags), "values": values,
     }
 

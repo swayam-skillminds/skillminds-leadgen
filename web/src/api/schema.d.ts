@@ -1999,6 +1999,8 @@ export interface components {
             }[] | null;
             /** Unclassified Count */
             unclassified_count?: number | null;
+            /** Entries */
+            entries?: components["schemas"]["SuppressionEntryOut"][] | null;
         };
         /**
          * EraseRequest
@@ -4253,6 +4255,8 @@ export interface components {
             lead_types: string[];
             /** Change */
             change: string | null;
+            /** Change Reason */
+            change_reason?: string | null;
             /** Suppressed */
             suppressed: string[];
             /** Values */

@@ -8978,6 +8978,20 @@
        }
       ],
       "title": "Unclassified Count"
+     },
+     "entries": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/SuppressionEntryOut"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entries"
      }
     },
     "type": "object",
@@ -13276,6 +13290,17 @@
        }
       ],
       "title": "Change"
+     },
+     "change_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Reason"
      },
      "suppressed": {
       "items": {

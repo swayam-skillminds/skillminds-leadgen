@@ -345,17 +345,25 @@ def build_table(engine: Engine, ws: Workspace, *, run_id: int | None = None,
     query = select(ORGS.c.id, ORGS.c.record, ORGS.c.lead_types).where(
         ORGS.c.project_id == project_id)
     used_against = None
+    # Changes against an earlier run (UI-4): the diff's own verdicts, with its reasons.
+    compared: dict[int, tuple[str, str | None]] = {}
     if scope == "run":
         query = query.where(ORGS.c.id.in_(select(MEMBERS.c.organization_id).where(
             MEMBERS.c.run_id == run_id)))
+        if against is not None:
+            # Compared with a named run, the Change column says what changed since
+            # that run ended (as /runs/{id}/diff), not what this run's writes did.
+            used_against, items = diff_items(engine, ws, run_id, against)
+            compared = {i["organization_id"]: (i["change"], i.get("reason")) for i in items
+                        if i["change"] != "only_in_against"}
     elif scope == "new":
         used_against, items = diff_items(engine, ws, run_id, against)
         # New ones are among the run's own members: select those, keep the new
         # ones below (no IN list of possibly tens of thousands of ids). A known
         # organisation with a new signal is news too (UI-0, audit M4).
-        new_changes = {i["organization_id"]: i["change"] for i in items
-                       if i["change"] == "new" or i.get("reason")}
-        new_ids = set(new_changes)
+        compared = {i["organization_id"]: (i["change"], i.get("reason")) for i in items
+                    if i["change"] == "new" or i.get("reason")}
+        new_ids = set(compared)
         query = query.where(ORGS.c.id.in_(select(MEMBERS.c.organization_id).where(
             MEMBERS.c.run_id == run_id)))
     with engine.connect() as conn:
@@ -393,8 +401,9 @@ def build_table(engine: Engine, ws: Workspace, *, run_id: int | None = None,
             signals=facts["signals"].get(org_id, []), people=facts["people"].get(org_id, []),
             inferred=facts["inferred"].get(org_id, []), first_seen=_epoch(lead.first_seen),
             last_seen=max(seen) if seen else None,
-            change=new_changes.get(int(org_id), "new") if scope == "new"
+            change=compared[int(org_id)][0] if int(org_id) in compared
             else actions.get(int(org_id)),
+            change_reason=compared[int(org_id)][1] if int(org_id) in compared else None,
             flags=matcher.flags(lead), place=place_of(lead, places),
             attributes=facts["attributes"].get(org_id, {}), as_of=now))
     score_records(records, cfg, scorer.score_weights, now=now)

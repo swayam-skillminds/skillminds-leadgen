@@ -72,7 +72,8 @@ def list_entries(list_id: int, kind: Literal["name", "domain", "phone"] | None =
 def add_entries(list_id: int, body: s.EntriesAdd, engine: Engine = Depends(get_engine),
                 ws: Workspace = Depends(current_workspace)):
     return suppression.add_entries(engine, ws, list_id,
-                                   [e.model_dump(exclude_none=True) for e in body.entries])
+                                   [e.model_dump(exclude_none=True) for e in body.entries],
+                                   return_entries=True)
 
 
 @router.delete("/suppression-lists/{list_id}/entries/{entry_id}", status_code=204,
