@@ -186,7 +186,7 @@ function Totals({ overview, format }: { overview: Overview; format: (n: number) 
 function Top({ overview }: { overview: Overview }) {
   const reduce = useReducedMotion();
   return (
-    <Card title="The ten best" className="lg:row-span-2">
+    <Card title="The ten best">
       <ol className="grid gap-2" data-testid="overview-top">
         {overview.top.map((row, index) => (
           <motion.li
@@ -327,8 +327,11 @@ export function OverviewMirror({ run, format }: { run: Run; format: (n: number) 
           <Totals overview={overview.data} format={format} />
           <div className="grid items-start gap-4 lg:grid-cols-3">
             <Top overview={overview.data} />
-            <Coverage overview={overview.data} format={format} />
-            <Breakdowns overview={overview.data} format={format} />
+            {/* Coverage and the breakdowns flow as columns beside the ten best: no row gaps. */}
+            <div className="gap-4 sm:columns-2 lg:col-span-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
+              <Coverage overview={overview.data} format={format} />
+              <Breakdowns overview={overview.data} format={format} />
+            </div>
           </div>
           <details className="rounded-lg border-2 border-rule bg-surface p-4">
             <summary className="min-h-6 cursor-pointer font-semibold">About this search, as the workbook’s Overview tab puts it</summary>

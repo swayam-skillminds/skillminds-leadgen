@@ -88,7 +88,7 @@ export function RunNumbers({ run, progress, activity, format }: { run: Run; prog
           sub={budget ? <Bar share={elapsed / budget} label={`${formatDuration(elapsed)} of a ${formatDuration(budget)} limit`} /> : "No time limit set"}
         >
           {formatDuration(elapsed) || "0 min"}
-          {budget ? <span className="text-lg font-bold text-ink-2"> of {formatDuration(budget)}</span> : null}
+          {budget ? <span className="text-lg font-bold whitespace-nowrap text-ink-2"> of {formatDuration(budget)}</span> : null}
         </Tile>
         <Tile label="Time left" testId="run-eta" sub={leftSub}>
           {left}
@@ -99,13 +99,13 @@ export function RunNumbers({ run, progress, activity, format }: { run: Run; prog
           sub={total ? <Bar share={(done + skipped) / total} label={`${done} of ${total} parts done${skipped ? `, ${skipped} skipped` : ""}`} /> : "Planning the parts"}
         >
           {format(done)}
-          <span className="text-lg font-bold text-ink-2"> of {format(total)}</span>
+          <span className="text-lg font-bold whitespace-nowrap text-ink-2"> of {format(total)}</span>
         </Tile>
       </dl>
       <p className="flex min-h-7 items-center gap-2 text-ink-2" data-testid="run-activity">
         <span className="rounded-pill bg-paper-2 px-2.5 py-0.5 text-[0.8125rem] font-semibold text-ink">Now</span>
         <span className="min-w-0 truncate">
-          {activity?.text ? activity.text : status === "queued" ? "Waiting for the worker" : status === "paused" ? "Resting until you resume" : "Getting started"}
+          {activity?.text ? activity.text : status === "queued" ? "Waiting for the worker" : status === "paused" ? "Resting until you resume" : done > 0 ? "Exploring the map, part by part" : "Getting started"}
         </span>
       </p>
     </section>
