@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, type RouterHistory } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { AppShell } from "../shell/AppShell";
+import { isStep, type Step } from "../new/draft";
 import { hasBeenWelcomed, Welcome } from "../welcome/Welcome";
 import { NotBuilt, NotFound, RouteError } from "./pages";
 
@@ -8,6 +9,8 @@ import { NotBuilt, NotFound, RouteError } from "./pages";
 // screen loads on demand (and on hover/focus of its link: defaultPreload "intent").
 const Home = lazy(() => import("../home/Home").then((m) => ({ default: m.Home })));
 const NewSearch = lazy(() => import("../new/NewSearch").then((m) => ({ default: m.NewSearch })));
+const Builder = lazy(() => import("../new/Builder").then((m) => ({ default: m.Builder })));
+const RunLanding = lazy(() => import("./RunLanding").then((m) => ({ default: m.RunLanding })));
 const SystemPage = lazy(() => import("./SystemPage").then((m) => ({ default: m.SystemPage })));
 
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
@@ -30,7 +33,7 @@ function Front() {
 const newRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/new",
-  // The welcome page's brief arrives here (UI-2 turns it into a plan).
+  // The welcome page's brief arrives here; ?preset=FILE opens a ready-made search.
   validateSearch: (search: Record<string, unknown>) => ({
     brief: typeof search.brief === "string" && search.brief ? search.brief : undefined,
     preset: typeof search.preset === "string" && search.preset ? search.preset : undefined,
@@ -45,10 +48,42 @@ const newRoute = createRoute({
   },
 });
 
+const buildRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/new/build",
+  validateSearch: (search: Record<string, unknown>): { step: Step; mode: "form" | "config" } => ({
+    step: isStep(search.step) ? search.step : "basics",
+    mode: search.mode === "config" ? "config" : "form",
+  }),
+  component: function BuildRoute() {
+    const { step, mode } = buildRoute.useSearch();
+    return (
+      <Suspense fallback={null}>
+        <Builder step={step} mode={mode} />
+      </Suspense>
+    );
+  },
+});
+
+const runRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/runs/$runId",
+  component: function RunRoute() {
+    const { runId } = runRoute.useParams();
+    return (
+      <Suspense fallback={null}>
+        <RunLanding key={runId} runId={Number(runId)} />
+      </Suspense>
+    );
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   page("/", Front),
   page("/welcome", () => <Welcome />),
   newRoute,
+  buildRoute,
+  runRoute,
   page("/projects", () => <NotBuilt title="Projects" phase="UI-4" what="Projects, their searches and every record" />),
   page("/lists", () => <NotBuilt title="Lists" phase="UI-5" what="Suppression lists and erasure requests" />),
   page("/sources", () => <NotBuilt title="Sources" phase="UI-5" what="Every source, its health and its terms" />),

@@ -1,160 +1,310 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef } from "react";
+// New search: the Start strip (UI-2). Describe what you want (POST /ai/icp drafts a search; it
+// works without AI from an offering), start from a ready-made search, a recent one, or a blank
+// page. Each opens the builder with the draft in it.
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useId, useRef, useState } from "react";
 import { api, unwrap, type Schemas } from "../api/client";
-import { leadTypesQuery, presetsQuery } from "../api/queries";
+import { presetsQuery, recentRunsQuery } from "../api/queries";
+import { Annotate } from "../brand/Annotate";
 import { LeadTypeIcon } from "../brand/Illustrations";
 import { Pip } from "../brand/Pip";
 import { accentStyle, type Accent } from "../grid/accents";
-import { fromEstimateUnit } from "../grid/model";
-import { TerritoryGrid } from "../grid/TerritoryGrid";
-import type { GridBlockData } from "../grid/types";
-import { countryName, formatDuration, MIDPOINT, sourceLabel } from "../lib/format";
-import { BriefInput } from "../ui/BriefInput";
+import { countryName, formatDateTime, MIDPOINT } from "../lib/format";
+import { useTypedPlaceholder } from "../ui/BriefInput";
+import { buttonClass } from "../ui/buttons";
 import { Container, PageTitle } from "../ui/Page";
+import { FRIENDLY } from "../welcome/friendly";
+import { blankDocument, loadDraft, newDraft, storeDraft, type Doc, type Draft } from "./draft";
+import { ChipList, inputClass } from "./fields";
+import { offeringsQuery } from "./live";
 
 type Preset = Schemas["Preset"];
+type RunSummary = Schemas["RunSummary"];
 const ACCENTS: Accent[] = ["tangerine", "sky", "mint", "sunflower"];
 
-interface PresetDoc {
-  geography?: { areas?: { name: string }[] };
-  lead_types?: Record<string, { categories?: { name: string }[] } | undefined>;
-}
-
-/** Facts a person can read off a ready-made search, all from its own document. */
-function presetFacts(preset: Preset) {
-  const doc = preset.document as PresetDoc;
-  const kinds = doc.lead_types?.local_business?.categories?.length ?? 0;
-  const areas = doc.geography?.areas?.length ?? 0;
-  return {
-    where: [preset.places.join(", "), countryName(preset.country)].filter(Boolean).join(", "),
-    kinds,
-    areas,
-    order: {
-      area: doc.geography?.areas?.map((a) => a.name) ?? [],
-      category: doc.lead_types?.local_business?.categories?.map((c) => c.name) ?? [],
-    },
+function useOpenDraft() {
+  const navigate = useNavigate();
+  return (draft: Draft) => {
+    storeDraft(draft);
+    void navigate({ to: "/new/build", search: { step: "basics", mode: "form" } });
   };
 }
 
-const slug = (file: string) => file.replace(/\W+/g, "-");
+const leadTypesOf = (doc: Doc) =>
+  Object.entries((doc.lead_types as Record<string, { enabled?: boolean } | undefined>) ?? {})
+    .filter(([, section]) => section?.enabled !== false)
+    .map(([key]) => key);
 
-/** The real plan of a ready-made search: POST /estimate (a dry run that makes no requests). */
-function PresetPlan({ preset }: { preset: Preset }) {
-  const ref = useRef<HTMLElement>(null);
-  const facts = presetFacts(preset);
-  const leadTypes = useQuery(leadTypesQuery);
-  const estimate = useQuery({
-    queryKey: ["estimate", "preset", preset.file],
-    queryFn: () => unwrap(api.POST("/api/v1/estimate", { body: { config: preset.document } })),
-    staleTime: 5 * 60_000,
+const presetDraft = (preset: Preset) => newDraft(structuredClone(preset.document as Doc), `Ready-made: ${preset.name ?? preset.file}`);
+
+function Describe({ brief: initialBrief }: { brief?: string }) {
+  const open = useOpenDraft();
+  const id = useId();
+  const offerings = useQuery(offeringsQuery);
+  const [brief, setBrief] = useState(initialBrief ?? "");
+  const [offering, setOffering] = useState("");
+  const [country, setCountry] = useState("");
+  const [places, setPlaces] = useState<string[]>([]);
+  const [focused, setFocused] = useState(false);
+  const [empty, setEmpty] = useState(false);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const placeholder = useTypedPlaceholder(!focused && brief === "");
+  const draft = useMutation({
+    mutationFn: () =>
+      unwrap(
+        api.POST("/api/v1/ai/icp", {
+          body: {
+            brief: brief.trim(),
+            offering: offering || null,
+            country: country.length === 2 ? country.toUpperCase() : null,
+            places: places.length ? places : null,
+          },
+        }),
+      ),
+    onSuccess: (result) => {
+      const notes = [...result.notes, ...result.errors.map((e) => String(e))];
+      const origin = result.source === "ai" ? "Drafted by Pip from your description" : "Drafted from your offering (no AI answered)";
+      open(newDraft(result.config as Doc, origin, { notes }));
+    },
   });
-  useEffect(() => {
-    ref.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [preset.file]);
-
-  const blocks: GridBlockData[] = useMemo(() => {
-    if (!estimate.data || !leadTypes.data) return [];
-    const units = (estimate.data.units ?? []).map(fromEstimateUnit);
-    return leadTypes.data
-      .filter((lt) => units.some((u) => u.lead_type === lt.key))
-      .map((lt) => ({ leadType: lt.key, title: lt.title, descriptor: lt.grid, units: units.filter((u) => u.lead_type === lt.key) }));
-  }, [estimate.data, leadTypes.data]);
-  const parts = estimate.data?.units?.length ?? 0;
+  const needsOffering = Boolean(draft.error?.message.includes("offering"));
 
   return (
-    <section ref={ref} aria-labelledby="plan-title" className="mt-12 scroll-mt-24 rounded-xl border-2 border-rule bg-surface p-5 shadow-md sm:p-7">
-      <div className="flex flex-wrap items-start justify-between gap-4" style={{ viewTransitionName: `preset-${slug(preset.file)}` }}>
+    <section aria-labelledby={`${id}-title`} className="relative rounded-xl border-[3px] border-ink bg-surface p-5 shadow-lift sm:p-7">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="plan-title" className="font-display text-3xl font-extrabold tracking-[-0.025em]">
-            The map for {preset.name ?? preset.file}
+          <h2 id={`${id}-title`} className="font-display text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
+            Describe what you <Annotate kind="underline">want</Annotate>
           </h2>
-          <p className="mt-1 text-ink-2">{facts.where}: the exact route Pip would follow.</p>
+          <p className="mt-1 max-w-[60ch] text-ink-2">What you sell, to whom and where. Pip drafts the whole search; you check it before anything runs.</p>
         </div>
-        <Link to="/new" search={(prev: { brief?: string; preset?: string }) => ({ ...prev, preset: undefined })} className="press rounded-pill px-3 py-2 text-sm font-semibold underline decoration-2 underline-offset-4">
-          Close the map
-        </Link>
+        <Pip state={draft.isPending || brief ? "thinking" : "idle"} size={72} className="shrink-0 max-sm:hidden" />
       </div>
-
-      {estimate.isPending || leadTypes.isPending ? (
-        <div className="mt-6 flex items-center gap-3 text-ink-2">
-          <Pip state="thinking" size={64} />
-          <p>Pip is planning the route… This is a dry run: nothing is fetched from the web.</p>
-        </div>
-      ) : null}
-      {estimate.isError || leadTypes.isError ? (
-        <div role="alert" className="mt-6 flex items-center gap-3">
-          <Pip state="oops" size={64} />
-          <p>
-            Couldn’t plan this search: {(estimate.error ?? leadTypes.error)?.message}{" "}
-            <button type="button" className="font-semibold underline decoration-2 underline-offset-4" onClick={() => void estimate.refetch()}>
-              Try again
-            </button>
+      <form
+        className="mt-5 grid gap-4"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!brief.trim()) {
+            setEmpty(true);
+            input.current?.focus();
+            return;
+          }
+          draft.mutate();
+        }}
+      >
+        <div className="grid gap-1.5">
+          <label htmlFor={`${id}-brief`} className="font-semibold">
+            Your description
+          </label>
+          <textarea
+            ref={input}
+            id={`${id}-brief`}
+            name="brief"
+            value={brief}
+            rows={2}
+            maxLength={2000}
+            aria-invalid={empty || undefined}
+            aria-describedby={`${id}-brief-hint`}
+            placeholder={placeholder}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onChange={(event) => {
+              setBrief(event.target.value);
+              setEmpty(false);
+            }}
+            className="min-h-20 w-full resize-y rounded-md border-2 border-rule-strong bg-paper px-4 py-3 text-lg placeholder:text-ink-2 focus-visible:border-navy aria-[invalid=true]:border-tangerine-deep"
+          />
+          <p id={`${id}-brief-hint`} aria-live="polite" className={["text-sm", empty ? "font-semibold text-tangerine-deep" : "text-ink-2"].join(" ")}>
+            {empty ? "Type a few words first, like “We build websites for dental clinics in Pune”." : "A sentence or two is enough."}
           </p>
         </div>
-      ) : null}
-      {estimate.data && leadTypes.data ? (
-        <>
-          <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-            <span>
-              <span className="font-display text-2xl font-extrabold">{parts}</span> parts of the map
-            </span>
-            {estimate.data.p50_seconds != null ? (
-              <span>
-                about <span className="font-display text-2xl font-extrabold">{formatDuration(estimate.data.p50_seconds)}</span>
-                {estimate.data.p90_seconds != null && estimate.data.p90_seconds > estimate.data.p50_seconds ? (
-                  <span className="text-ink-2"> (up to {formatDuration(estimate.data.p90_seconds)})</span>
-                ) : null}
-              </span>
-            ) : null}
-          </p>
-          <p className="mt-1 max-w-[65ch] text-ink-2">
-            Each tile is one place and one kind of business, searched on one source. It takes a while because Pip goes slowly and
-            politely.
-          </p>
-          <div className="mt-6">
-            <TerritoryGrid blocks={blocks} place={preset.places[0] ?? null} order={facts.order} sourceLabel={sourceLabel} label={`${preset.name ?? preset.file} plan`} />
+        <div className="grid gap-4 md:grid-cols-[1fr_12rem]">
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-offering`} className="font-semibold">
+              What you offer
+            </label>
+            <select
+              id={`${id}-offering`}
+              name="offering"
+              value={offering}
+              onChange={(event) => setOffering(event.target.value)}
+              aria-invalid={needsOffering || undefined}
+              aria-describedby={`${id}-offering-hint`}
+              className={inputClass}
+            >
+              <option value="">Let Pip work it out from the description</option>
+              {(offerings.data?.items ?? []).map((o) => (
+                <option key={o.key} value={o.key}>
+                  {o.title}
+                </option>
+              ))}
+            </select>
+            <p id={`${id}-offering-hint`} className="text-sm text-ink-2">
+              Works without AI too: pick an offering and Pip starts from it.
+            </p>
           </div>
-          <details className="mt-6 rounded-lg border-2 border-rule bg-paper-2 px-4 py-3">
-            <summary className="cursor-pointer font-semibold">Run it today from the command line</summary>
-            <p className="mt-2 text-sm text-ink-2">Starting searches from this page comes with the search builder. Until then, on the machine running the engine:</p>
-            <code className="mt-2 block font-mono text-sm [overflow-wrap:anywhere]">python run.py --config presets/{preset.file}</code>
-          </details>
-        </>
-      ) : null}
+          <div className="grid gap-1.5">
+            <label htmlFor={`${id}-country`} className="font-semibold">
+              Country code <span className="font-normal text-ink-2">(optional)</span>
+            </label>
+            <input
+              id={`${id}-country`}
+              name="country"
+              value={country}
+              maxLength={2}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="IN"
+              aria-describedby={`${id}-country-hint`}
+              onChange={(event) => setCountry(event.target.value.replace(/[^a-z]/gi, "").toUpperCase())}
+              className={`${inputClass} uppercase`}
+            />
+            <p id={`${id}-country-hint`} className="text-sm text-ink-2">
+              {country.length === 2 ? countryName(country) : "Two letters, like IN or GB."}
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-1.5">
+          <label htmlFor={`${id}-places`} className="font-semibold">
+            Places <span className="font-normal text-ink-2">(optional)</span>
+          </label>
+          <ChipList id={`${id}-places`} values={places} onChange={setPlaces} itemLabel="place" placeholder="Add a city…" />
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" className={buttonClass("primary", "lg")} disabled={draft.isPending}>
+            {draft.isPending ? "Drafting…" : "Draft my search"}
+          </button>
+          <p className="max-w-[46ch] text-sm text-ink-2">
+            The draft includes who you’re after. That part describes your target; it doesn’t filter what the search finds.
+          </p>
+        </div>
+        {draft.isError ? (
+          <div role="alert" className="flex items-start gap-3 rounded-lg border-2 border-ink bg-sunflower-soft p-4">
+            <Pip state="oops" size={48} />
+            <p>
+              <span className="font-semibold">Pip couldn’t draft that.</span> {draft.error.message}
+              {needsOffering ? " Pick what you offer above and try again." : ""}
+            </p>
+          </div>
+        ) : null}
+      </form>
     </section>
   );
 }
 
-/** New search. Turning a brief into a plan is UI-2 (POST /ai/icp + the stepper); until then
- * the brief is kept and every ready-made search opens its real plan. */
+function PresetCard({ preset, index }: { preset: Preset; index: number }) {
+  const open = useOpenDraft();
+  const doc = preset.document as Doc;
+  const kinds = leadTypesOf(doc);
+  const categories = ((doc.lead_types as { local_business?: { categories?: unknown[] } } | undefined)?.local_business?.categories ?? []).length;
+  const where = [preset.places.join(", "), countryName(preset.country)].filter(Boolean).join(", ");
+  return (
+    <li style={accentStyle(ACCENTS[index % ACCENTS.length])}>
+      <button
+        type="button"
+        onClick={() => open(presetDraft(preset))}
+        className="press sticker group flex h-full w-full flex-col items-start gap-3 rounded-lg bg-surface p-5 text-left transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lift"
+      >
+        <span className="flex size-14 items-center justify-center rounded-md bg-accent-soft">
+          <LeadTypeIcon kind={kinds[0] ?? "local_business"} size={40} />
+        </span>
+        <span className="font-display text-xl font-bold">{preset.name ?? preset.file}</span>
+        <span className="text-ink-2">{where}</span>
+        <span className="text-sm text-ink-2">
+          {[kinds.map((k) => FRIENDLY[k]?.title ?? k).join(", "), categories ? `${categories} kinds of business` : null].filter(Boolean).join(MIDPOINT)}
+        </span>
+        <span className="mt-auto inline-flex items-center gap-1.5 font-semibold">
+          Start from this
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none">
+            <path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+const isRunConfig = (config: unknown): config is Doc => Boolean(config) && typeof (config as Doc).schema_version === "number";
+
+function RecentCard({ run }: { run: RunSummary }) {
+  const open = useOpenDraft();
+  const title = run.config_name ?? run.project ?? `Search ${run.id}`;
+  // The list holds summaries: the run's own config comes with the run.
+  const load = useMutation({
+    mutationFn: () => unwrap(api.GET("/api/v1/runs/{run_id}", { params: { path: { run_id: run.id } } })),
+    onSuccess: (full) => {
+      if (isRunConfig(full.config)) open(newDraft(structuredClone(full.config), `Again: ${title}`));
+    },
+  });
+  const unusable = load.isSuccess && !isRunConfig(load.data.config);
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => load.mutate()}
+        disabled={load.isPending}
+        className="press flex h-full w-full flex-col items-start gap-1 rounded-lg border-2 border-rule-strong bg-surface p-4 text-left hover:border-ink"
+      >
+        <span className="font-display text-lg font-bold">{title}</span>
+        <span className="text-sm text-ink-2">{formatDateTime(run.created_at)}</span>
+        <span className="mt-2 text-sm font-semibold">{load.isPending ? "Opening…" : "Search again, or change it first"}</span>
+      </button>
+      {load.isError || unusable ? (
+        <p role="alert" className="mt-2 text-sm">
+          {load.isError ? `Couldn’t open it: ${load.error.message}` : "This search was made from an older kind of config; open it from its project instead."}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
 export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: string }) {
+  const open = useOpenDraft();
   const presets = useQuery(presetsQuery);
-  const selected = presets.data?.find((p) => p.file === chosen);
+  const recent = useQuery(recentRunsQuery);
+  const [resume] = useState(loadDraft);
+  const opened = useRef(false);
+  // A link to /new?preset=FILE opens that ready-made search straight away.
+  const fromLink = chosen ? presets.data?.find((p) => p.file === chosen) : undefined;
+  useEffect(() => {
+    if (fromLink && !opened.current) {
+      opened.current = true;
+      open(presetDraft(fromLink));
+    }
+  }, [fromLink, open]);
+  const recentRuns = (recent.data?.items ?? []).slice(0, 3);
+
   return (
     <Container className="py-12">
-      <div className="flex items-end justify-between gap-6">
-        <PageTitle lead="Tell Pip who you’re looking for, or open a ready-made search to see its map.">New search</PageTitle>
-        <Pip state={brief ? "thinking" : "idle"} size={120} className="mb-6 max-sm:hidden" />
-      </div>
-      <div className="max-w-3xl">
-        <BriefInput key={brief ?? ""} defaultValue={brief ?? ""} tail="none" readyMade={false} />
-      </div>
-      {brief ? (
-        <div className="mt-6 flex max-w-3xl items-start gap-4 rounded-xl border-[3px] border-ink bg-sunflower-soft p-5 shadow-md" role="status">
-          <p>
-            Pip noted <span className="font-semibold">“{brief}”</span>. Turning a sentence into a search plan is the very next thing
-            being built. Meanwhile, open the ready-made search closest to it and see the exact map Pip would explore.
-          </p>
-        </div>
+      <PageTitle lead="Tell Pip who you’re looking for, or start from something that already works.">New search</PageTitle>
+      {resume ? (
+        <p className="-mt-4 mb-8 flex flex-wrap items-center gap-3 rounded-lg border-2 border-rule bg-paper-2 px-4 py-3">
+          <span>
+            You were shaping <span className="font-semibold">“{String(resume.document.name ?? "a search")}”</span>.
+          </span>
+          <Link to="/new/build" search={{ step: "basics", mode: "form" }} className={buttonClass("secondary", "md", "min-h-10 px-4 text-sm")}>
+            Carry on
+          </Link>
+        </p>
       ) : null}
+      <div className="max-w-4xl">
+        <Describe brief={brief} />
+      </div>
 
       <section aria-labelledby="ready-made-title" className="mt-14 scroll-mt-24" id="ready-made">
-        <h2 id="ready-made-title" className="font-display text-3xl tracking-[-0.025em] font-extrabold">
+        <h2 id="ready-made-title" className="font-display text-3xl font-extrabold tracking-[-0.025em]">
           Ready-made searches
         </h2>
-        <p className="mt-2 max-w-[60ch] text-ink-2">Complete searches someone already set up: the places, the kinds of business and where to look.</p>
-        {presets.isPending ? <p className="mt-6 text-ink-2">Fetching the ready-made searches…</p> : null}
+        <p className="mt-2 max-w-[60ch] text-ink-2">Complete searches someone already set up: the places, what to look for and where. Open one and change anything.</p>
+        {presets.isPending ? (
+          <ul className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading the ready-made searches">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="h-48 rounded-lg border-2 border-rule bg-paper-2" />
+            ))}
+          </ul>
+        ) : null}
         {presets.isError ? (
           <div role="alert" className="mt-6 flex items-center gap-4">
             <Pip state="oops" size={64} />
@@ -167,42 +317,48 @@ export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: 
           </div>
         ) : null}
         {presets.data && presets.data.length === 0 ? <p className="mt-6 text-ink-2">No ready-made searches are installed.</p> : null}
-        {presets.data && presets.data.length > 0 ? (
+        {presets.data?.length ? (
           <ul className="mt-6 grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {presets.data.map((preset, i) => {
-              const facts = presetFacts(preset);
-              const isOpen = preset.file === chosen;
-              return (
-                <li key={preset.file} style={accentStyle(ACCENTS[i % ACCENTS.length])}>
-                  <Link
-                    to="/new"
-                    search={{ brief, preset: preset.file }}
-                    aria-current={isOpen ? "true" : undefined}
-                    className="press sticker group flex h-full flex-col gap-3 rounded-lg bg-surface p-5 transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lift aria-[current=true]:bg-accent-soft"
-                    style={isOpen ? undefined : { viewTransitionName: `preset-${slug(preset.file)}` }}
-                  >
-                    <span className="flex size-14 items-center justify-center rounded-md bg-accent-soft group-aria-[current=true]:bg-surface">
-                      <LeadTypeIcon kind="local_business" size={40} />
-                    </span>
-                    <span className="font-display text-xl font-bold">{preset.name ?? preset.file}</span>
-                    <span className="text-ink-2">{facts.where}</span>
-                    <span className="text-ink-2">
-                      {[facts.areas ? `${facts.areas} areas` : null, facts.kinds ? `${facts.kinds} kinds of business` : null].filter(Boolean).join(MIDPOINT)}
-                    </span>
-                    <span className="mt-auto inline-flex items-center gap-1.5 font-semibold">
-                      {isOpen ? "Its map is below" : "See its map"}
-                      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                        <path d={isOpen ? "M10 4v11M5 11l5 5 5-5" : "M4 10h11M11 5l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+            {presets.data.map((preset, i) => (
+              <PresetCard key={preset.file} preset={preset} index={i} />
+            ))}
           </ul>
         ) : null}
       </section>
-      {selected ? <PresetPlan key={selected.file} preset={selected} /> : null}
+
+      <div className="mt-14 grid gap-10 lg:grid-cols-[2fr_1fr]">
+        <section aria-labelledby="recent-title">
+          <h2 id="recent-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+            Recent searches
+          </h2>
+          {recent.isPending ? <p className="mt-3 text-ink-2">Fetching your recent searches…</p> : null}
+          {recent.isError ? (
+            <p role="alert" className="mt-3">
+              Couldn’t load recent searches: {recent.error.message}{" "}
+              <button type="button" className="font-semibold underline" onClick={() => void recent.refetch()}>
+                Try again
+              </button>
+            </p>
+          ) : null}
+          {recent.data && recentRuns.length === 0 ? <p className="mt-3 text-ink-2">None yet. Your searches show up here to run again.</p> : null}
+          {recentRuns.length ? (
+            <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+              {recentRuns.map((run) => (
+                <RecentCard key={run.id} run={run} />
+              ))}
+            </ul>
+          ) : null}
+        </section>
+        <section aria-labelledby="blank-title" className="rounded-xl border-2 border-dashed border-ink p-5">
+          <h2 id="blank-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+            A blank page
+          </h2>
+          <p className="mt-2 text-ink-2">Know exactly what you want? Fill in every step yourself.</p>
+          <button type="button" className={buttonClass("secondary", "md", "mt-4")} onClick={() => open(newDraft(blankDocument(), "A blank search"))}>
+            Start blank
+          </button>
+        </section>
+      </div>
     </Container>
   );
 }

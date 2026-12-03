@@ -14,7 +14,7 @@ export const EXAMPLES = [
   "Restaurants with an outdated website in Nashik",
 ];
 
-function useTypedPlaceholder(active: boolean) {
+export function useTypedPlaceholder(active: boolean) {
   const reduce = useReducedMotion();
   const [text, setText] = useState(EXAMPLES[0]);
   useEffect(() => {
