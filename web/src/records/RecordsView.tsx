@@ -62,7 +62,7 @@ function Pager({ offset, total, onPage, label }: { offset: number; total: number
 
 function Problem({ title, error, onRetry }: { title: string; error: Error; onRetry: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-4 rounded-lg border-2 border-ink bg-tangerine-soft p-5 text-on-accent">
+    <div role="alert" className="flex flex-wrap items-center gap-4 rounded-lg border-2 border-ink bg-tangerine-soft p-5">
       <Pip state="oops" size={64} />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{title}</p>

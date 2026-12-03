@@ -181,7 +181,7 @@ function Signals({ org, now, signalTitle }: { org: Organization; now: string | u
               <p className="flex flex-wrap items-center gap-2 text-[0.8125rem] font-semibold text-ink-2">
                 {signalTitle(signal.lead_type, signal.type)}
                 {due ? (
-                  <span className={`rounded-pill px-2 py-0.5 text-on-accent ${due.past ? "bg-paper-2" : "bg-sunflower-soft"}`}>{due.past ? `Expired, ${due.text}` : sentence(due.text)}</span>
+                  <span className={`rounded-pill px-2 py-0.5 text-ink ${due.past ? "bg-paper-2" : "bg-sunflower-soft"}`}>{due.past ? `Expired, ${due.text}` : sentence(due.text)}</span>
                 ) : null}
               </p>
               <p className="mt-1 font-semibold [overflow-wrap:anywhere]">{signal.title || signalTitle(signal.lead_type, signal.type)}</p>
@@ -396,56 +396,57 @@ export function OrgDrawer({
   return (
     <ModalOverlay isOpen={orgId !== undefined} onOpenChange={(open) => (open ? null : onClose())} isDismissable className="fb-overlay fixed inset-0 z-30 bg-ink/30">
       <Modal className="fb-drawer fixed inset-y-0 right-0 flex w-full max-w-[40rem] flex-col border-l-2 border-ink bg-surface shadow-lift">
-        <Dialog className="flex min-h-0 flex-1 flex-col outline-none" aria-label={org.data?.name ?? "A find"} data-testid="org-drawer">
-          <div ref={panel} onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col">
-            <div className="flex items-center justify-between gap-3 border-b-2 border-rule bg-paper-2 px-5 py-3">
-              {stepper ? (
-                <div className="flex items-center gap-2" role="group" aria-label="Step through the finds">
-                  <Button className={buttonClass("secondary")} isDisabled={!stepper.canPrev} onPress={() => stepper.onStep(-1)} aria-keyshortcuts="ArrowUp">
-                    <span aria-hidden="true">↑</span> Previous
-                  </Button>
-                  <Button className={buttonClass("secondary")} isDisabled={!stepper.canNext} onPress={() => stepper.onStep(1)} aria-keyshortcuts="ArrowDown">
-                    <span aria-hidden="true">↓</span> Next
-                  </Button>
-                  <span className="text-sm text-ink-2 tabular" aria-live="polite" data-testid="drawer-position">
-                    {stepper.position} of {stepper.total}
-                  </span>
-                </div>
-              ) : (
-                <span />
-              )}
-              <Button slot="close" className={buttonClass("quiet")}>
-                Close
-              </Button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
-              {org.isPending ? (
-                <div className="grid gap-4" aria-busy="true" aria-label="Loading this find">
-                  <span className="h-5 w-1/3 animate-pulse rounded-pill bg-paper-2" />
-                  <span className="h-10 w-3/4 animate-pulse rounded-md bg-paper-2" />
-                  <span className="h-32 animate-pulse rounded-md bg-paper-2" />
-                  <span className="h-48 animate-pulse rounded-md bg-paper-2" />
-                </div>
-              ) : org.isError ? (
-                <div role="alert" className="grid justify-items-start gap-3">
-                  <Pip state="oops" size={96} />
-                  <Heading slot="title" className="font-display text-2xl font-extrabold">
-                    {org.error.message.startsWith("no organization") ? "This find isn’t here any more" : "Couldn’t open this find"}
-                  </Heading>
-                  <p className="text-ink-2">
-                    {org.error.message.startsWith("no organization") ? "It was merged into another record or erased since this page loaded." : org.error.message}
-                  </p>
-                  <Button className={buttonClass("secondary")} onPress={() => void org.refetch()}>
-                    Try again
-                  </Button>
-                </div>
-              ) : (
-                <Body key={org.data.id} org={org.data} record={record} now={now} usedBySearch={usedBySearch} leadTypeTitle={leadTypeTitle} signalTitle={signalTitle} />
-              )}
-            </div>
-            {stepper ? <p className="border-t-2 border-rule px-5 py-2 text-[0.8125rem] text-ink-2 max-sm:hidden">Tip: ↑ and ↓ step through the list.</p> : null}
-          </div>
-        </Dialog>
+        {/* The key handler wraps the dialog: on opening, focus is on the dialog itself. */}
+        <div ref={panel} onKeyDown={onKeyDown} className="flex min-h-0 flex-1 flex-col">
+          <Dialog className="flex min-h-0 flex-1 flex-col outline-none" aria-label={org.data?.name ?? "A find"} data-testid="org-drawer">
+              <div className="flex items-center justify-between gap-3 border-b-2 border-rule bg-paper-2 px-5 py-3">
+                {stepper ? (
+                  <div className="flex items-center gap-2" role="group" aria-label="Step through the finds">
+                    <Button className={buttonClass("secondary")} isDisabled={!stepper.canPrev} onPress={() => stepper.onStep(-1)} aria-keyshortcuts="ArrowUp">
+                      <span aria-hidden="true">↑</span> Previous
+                    </Button>
+                    <Button className={buttonClass("secondary")} isDisabled={!stepper.canNext} onPress={() => stepper.onStep(1)} aria-keyshortcuts="ArrowDown">
+                      <span aria-hidden="true">↓</span> Next
+                    </Button>
+                    <span className="text-sm text-ink-2 tabular" aria-live="polite" data-testid="drawer-position">
+                      {stepper.position} of {stepper.total}
+                    </span>
+                  </div>
+                ) : (
+                  <span />
+                )}
+                <Button slot="close" className={buttonClass("quiet")}>
+                  Close
+                </Button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
+                {org.isPending ? (
+                  <div className="grid gap-4" aria-busy="true" aria-label="Loading this find">
+                    <span className="h-5 w-1/3 animate-pulse rounded-pill bg-paper-2" />
+                    <span className="h-10 w-3/4 animate-pulse rounded-md bg-paper-2" />
+                    <span className="h-32 animate-pulse rounded-md bg-paper-2" />
+                    <span className="h-48 animate-pulse rounded-md bg-paper-2" />
+                  </div>
+                ) : org.isError ? (
+                  <div role="alert" className="grid justify-items-start gap-3">
+                    <Pip state="oops" size={96} />
+                    <Heading slot="title" className="font-display text-2xl font-extrabold">
+                      {org.error.message.startsWith("no organization") ? "This find isn’t here any more" : "Couldn’t open this find"}
+                    </Heading>
+                    <p className="text-ink-2">
+                      {org.error.message.startsWith("no organization") ? "It was merged into another record or erased since this page loaded." : org.error.message}
+                    </p>
+                    <Button className={buttonClass("secondary")} onPress={() => void org.refetch()}>
+                      Try again
+                    </Button>
+                  </div>
+                ) : (
+                  <Body key={org.data.id} org={org.data} record={record} now={now} usedBySearch={usedBySearch} leadTypeTitle={leadTypeTitle} signalTitle={signalTitle} />
+                )}
+              </div>
+              {stepper ? <p className="border-t-2 border-rule px-5 py-2 text-[0.8125rem] text-ink-2 max-sm:hidden">Tip: ↑ and ↓ step through the list.</p> : null}
+          </Dialog>
+        </div>
       </Modal>
     </ModalOverlay>
   );

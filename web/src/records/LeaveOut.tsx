@@ -153,7 +153,7 @@ export function LeaveOutDialog({
           )}
 
           {applies === false ? (
-            <p className="rounded-md bg-sunflower-soft p-3 text-sm text-on-accent">
+            <p className="rounded-md bg-sunflower-soft p-3 text-sm text-ink">
               This search doesn’t use {listName ? `“${listName}”` : "that list"}, so its workbook keeps {org.name}. Searches that name the list under Filters leave it out.
             </p>
           ) : null}

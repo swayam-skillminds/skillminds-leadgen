@@ -68,7 +68,7 @@ export function ChangeBadge({ change, reason }: { change: Change; reason?: strin
   const words = CHANGE_WORDS[change];
   return (
     <span className="grid justify-items-start gap-0.5">
-      <span className={`inline-flex items-center rounded-pill px-2.5 py-0.5 text-[0.8125rem] font-semibold text-on-accent ${CHANGE_FILL[change]}`} title={`Precise term: ${words.term}`}>
+      <span className={`inline-flex items-center rounded-pill px-2.5 py-0.5 text-[0.8125rem] font-semibold text-ink ${CHANGE_FILL[change]}`} title={`Precise term: ${words.term}`}>
         {words.label}
       </span>
       {reason ? <span className="max-w-[22ch] text-[0.8125rem] leading-snug text-ink-2">{sentence(reason)}</span> : null}

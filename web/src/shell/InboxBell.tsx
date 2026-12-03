@@ -106,7 +106,8 @@ export function InboxBell() {
             <p className="px-4 py-4 text-sm text-ink-2">All quiet. Finished searches, problems and new sources to review show up here.</p>
           ) : null}
           {inbox.data && inbox.data.items.length > 0 ? (
-            <ul className="max-h-80 overflow-y-auto overscroll-contain">
+            // A scroll box takes focus, so keyboard users can scroll a long inbox (axe: scrollable-region-focusable).
+            <ul className="max-h-80 overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy" tabIndex={0} aria-label="Latest">
               {inbox.data.items.map((item) => (
                 <li key={item.id} className="border-b border-rule px-4 py-2.5 last:border-b-0">
                   <p className={["text-sm", item.read ? "text-ink-2" : "font-semibold"].join(" ")}>
