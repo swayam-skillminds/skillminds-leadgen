@@ -23,7 +23,10 @@ for (const { name, options } of VIEWPORTS) {
     await context.addInitScript(() => localStorage.setItem("fieldbook.welcomed", "yes"));
     const page = await context.newPage();
     for (const route of ROUTES) {
-      await page.goto(base + route, { waitUntil: "networkidle" });
+      // A live run keeps an event stream open, so the network never idles: wait for the
+      // page's own loading skeletons (aria-busy) to go instead.
+      await page.goto(base + route, { waitUntil: "load" });
+      await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(1200);
       const slug = route === "/" ? "home" : route.replace(/^\//, "").replace(/\W+/g, "-");
       const file = join(out, `${slug}-${name}-${theme === "dark" ? "night" : "light"}.png`);

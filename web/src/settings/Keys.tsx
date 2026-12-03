@@ -35,7 +35,8 @@ function usedBy(items: UsedBy[]): string {
   const names = items.map((u) =>
     u.kind === "ai_provider" ? `AI (${u.title ?? u.name})` : u.kind === "notification" ? `the notification “${u.name}”` : (u.title ?? u.name),
   );
-  return names.length ? `Used by ${names.join(", ")}.` : "";
+  const unique = [...new Set(names)];
+  return unique.length ? `Used by ${unique.join(", ")}.` : "";
 }
 
 /** Where a server's key goes: the exact names, copyable. */
@@ -229,7 +230,7 @@ export function KeysSettings({ highlight }: { highlight?: string }) {
             />
           ) : null}
           <p className="text-ink-2">
-            {data.items.filter((s) => s.configured).length} of {data.items.length} set. {data.note}
+            {data.items.filter((s) => s.configured).length} of {data.items.length} set. {data.mode === "server" ? "" : data.note}
           </p>
           <ul className="grid gap-4 xl:grid-cols-2" aria-label="Keys">
             {items.map((secret) => (
