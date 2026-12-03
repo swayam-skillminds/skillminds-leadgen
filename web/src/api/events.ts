@@ -51,12 +51,37 @@ export interface PostProgressEvent extends EventBase {
   status: "running" | "done" | "skipped" | "failed";
   step: string;
 }
+/** The runner's numbers after each unit: what's done, what's new, and the time left
+ * (`eta_*`: remaining seconds, p50 / p90; `budget_remaining_seconds` with a time limit). */
+export interface ProgressEvent extends EventBase {
+  type: "progress";
+  units_done: number;
+  units_total: number;
+  units_skipped: number;
+  new: number;
+  merged: number;
+  elapsed_seconds: number;
+  eta_p50_seconds: number | null;
+  eta_p90_seconds: number | null;
+  budget_remaining_seconds: number | null;
+}
+/** What the run is doing now, in the runner's words ("website enrichment: 40/310"). */
+export interface ActivityEvent extends EventBase {
+  type: "activity";
+  phase: string;
+  text: string;
+  lead_type: string | null;
+}
+export interface FailureEvent extends EventBase {
+  type: "failure";
+  source: string;
+  reason: string;
+  detail: string;
+  url: string | null;
+}
 export interface OtherEvent extends EventBase {
   type:
     | "plan"
-    | "progress"
-    | "activity"
-    | "failure"
     | "ai_spend"
     | "sleep_detected"
     | "run_finished";
@@ -69,6 +94,9 @@ export type RunEvent =
   | UnitFinishedEvent
   | UnitSkippedEvent
   | PostProgressEvent
+  | ProgressEvent
+  | ActivityEvent
+  | FailureEvent
   | OtherEvent;
 
 export const EVENT_TYPES: RunEvent["type"][] = [

@@ -5,6 +5,7 @@ import { Wordmark } from "../brand/Mark";
 import { PRODUCT_NAME } from "../brand/name";
 import { springs } from "../motion/tokens";
 import { ThemeSwitch } from "../theme/ThemeSwitch";
+import { Toasts } from "../ui/toast";
 import { InboxBell } from "./InboxBell";
 import { SoundSwitch } from "./SoundSwitch";
 import { StatusIndicator } from "./StatusIndicator";
@@ -107,6 +108,7 @@ export function AppShell() {
       <main id="main" tabIndex={-1} className="flex w-full flex-1 flex-col outline-none">
         <Outlet />
       </main>
+      <Toasts />
       <footer className="border-t-2 border-rule bg-paper-2">
         <div className="mx-auto flex max-w-[76rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 text-sm text-ink-2 sm:px-6">
           <Wordmark size={22} />

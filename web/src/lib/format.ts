@@ -43,3 +43,44 @@ export function countryName(code: string | null | undefined): string {
 
 /** The midpoint separator, with thin spaces either side (typography: punct-midpoints). */
 export const MIDPOINT = "\u2009·\u2009";
+
+/** Run statuses after which nothing changes until someone acts (resume, rerun). */
+export const ENDED_STATUSES = new Set(["completed", "failed", "cancelled"]);
+
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+/**
+ * Counts formatted like the run's country, as the workbook does (A.8): India groups
+ * 1,00,000, the US 100,000. `en-<country>` picks the grouping; unknown codes fall back
+ * to the viewer's locale.
+ */
+export function numberFormatter(country: string | null | undefined): (value: number) => string {
+  const key = (country ?? "").toUpperCase();
+  let format = numberFormats.get(key);
+  if (!format) {
+    try {
+      format = new Intl.NumberFormat(key ? `en-${key}` : undefined, { maximumFractionDigits: 1 });
+    } catch {
+      format = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+    }
+    numberFormats.set(key, format);
+  }
+  return (value: number) => format.format(value);
+}
+
+/** A time in the viewer's timezone, and the same moment in another zone (for a hover). */
+export function formatDateTimeIn(iso: string | null | undefined, timeZone: string | null | undefined): string {
+  if (!iso || !timeZone) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone, timeZoneName: "short" }).format(date);
+  } catch {
+    return "";
+  }
+}
+
+/** A share (0 to 1) as a whole percentage. */
+export function percent(share: number | null | undefined): string {
+  return share == null ? "" : `${Math.round(share * 100)}%`;
+}

@@ -10,7 +10,7 @@ import { NotBuilt, NotFound, RouteError } from "./pages";
 const Home = lazy(() => import("../home/Home").then((m) => ({ default: m.Home })));
 const NewSearch = lazy(() => import("../new/NewSearch").then((m) => ({ default: m.NewSearch })));
 const Builder = lazy(() => import("../new/Builder").then((m) => ({ default: m.Builder })));
-const RunLanding = lazy(() => import("./RunLanding").then((m) => ({ default: m.RunLanding })));
+const RunPage = lazy(() => import("../run/RunPage").then((m) => ({ default: m.RunPage })));
 const SystemPage = lazy(() => import("./SystemPage").then((m) => ({ default: m.SystemPage })));
 
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
@@ -65,14 +65,28 @@ const buildRoute = createRoute({
   },
 });
 
+const RUN_TABS = ["failures", "units", "estimate"] as const;
+type RunTab = (typeof RUN_TABS)[number];
+
 const runRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/runs/$runId",
+  // The open tab lives in the URL (A.6: linkable): ?tab=failures|units|estimate.
+  validateSearch: (search: Record<string, unknown>): { tab?: RunTab } => ({
+    tab: RUN_TABS.includes(search.tab as RunTab) ? (search.tab as RunTab) : undefined,
+  }),
   component: function RunRoute() {
     const { runId } = runRoute.useParams();
+    const { tab } = runRoute.useSearch();
+    const navigate = runRoute.useNavigate();
     return (
       <Suspense fallback={null}>
-        <RunLanding key={runId} runId={Number(runId)} />
+        <RunPage
+          key={runId}
+          runId={Number(runId)}
+          tab={tab ?? "failures"}
+          onTabChange={(next) => void navigate({ search: { tab: next }, replace: true, resetScroll: false, viewTransition: false })}
+        />
       </Suspense>
     );
   },

@@ -489,3 +489,39 @@ html[data-ready]::view-transition-new(root) {
 .pip-bob {
   animation: pip-bob 1.4s ease-in-out infinite;
 }
+
+/* Toasts rise in; the cancel window's bar runs down to nothing (UI-3). */
+@keyframes fb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.fb-toast {
+  animation: fb-toast-in var(--fb-dur-normal) var(--fb-ease-enter);
+}
+@keyframes fb-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}
+.fb-countdown {
+  animation: fb-countdown linear forwards;
+}
+/* A bar that grows to its share (time used, parts done): scaleX from the left. */
+.fb-bar {
+  transform-origin: left center;
+  transition: transform var(--fb-dur-slow) var(--fb-ease-move);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-toast {
+    animation: fb-fade var(--fb-dur-fast) ease;
+  }
+  /* The window still ends after 5 s; the bar simply stays put. */
+  .fb-countdown {
+    animation: none;
+  }
+  .fb-bar {
+    transition: none;
+  }
+}
