@@ -525,3 +525,67 @@ html[data-ready]::view-transition-new(root) {
     transition: none;
   }
 }
+
+/* UI-4: a dimmed overlay that fades, a dialog that pops, and the find drawer that slides in
+   from the right edge. Reduced motion: a short fade, no travel. */
+@keyframes fb-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fb-overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fb-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+@keyframes fb-drawer-in {
+  from {
+    transform: translateX(min(40rem, 100%));
+  }
+}
+@keyframes fb-drawer-out {
+  to {
+    transform: translateX(min(40rem, 100%));
+  }
+}
+.fb-overlay[data-entering] {
+  animation: fb-overlay-in var(--fb-dur-normal) var(--fb-ease-enter);
+}
+.fb-overlay[data-exiting] {
+  animation: fb-overlay-out var(--fb-dur-fast) var(--fb-ease-exit);
+}
+.fb-pop[data-entering] {
+  animation: fb-pop-in var(--fb-dur-normal) var(--fb-ease-spring);
+}
+.fb-drawer[data-entering] {
+  animation: fb-drawer-in var(--fb-dur-normal) var(--fb-ease-enter);
+}
+.fb-drawer[data-exiting] {
+  animation: fb-drawer-out var(--fb-dur-fast) var(--fb-ease-exit);
+}
+/* Stepping to the next find: its content rises in (the panel stays put). */
+@keyframes fb-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.fb-step {
+  animation: fb-step-in var(--fb-dur-fast) var(--fb-ease-enter);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-pop[data-entering],
+  .fb-drawer[data-entering],
+  .fb-step {
+    animation: fb-fade var(--fb-dur-fast) ease !important;
+  }
+  .fb-drawer[data-exiting] {
+    animation: fb-overlay-out var(--fb-dur-fast) ease !important;
+  }
+}

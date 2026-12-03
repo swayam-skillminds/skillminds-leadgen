@@ -7,6 +7,15 @@ export function formatDateTime(iso: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? iso : dateTime.format(date);
 }
 
+const dateOnly = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+
+/** A day in the viewer's timezone ("3 Dec 2026"): first-seen dates, deadlines. */
+export function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? iso : dateOnly.format(date);
+}
+
 /** snake_case source names as words until the catalog carries display labels. */
 const WORDS: Record<string, string> = { serp: "search", linkedin: "LinkedIn", hn: "HN", ted: "TED", gem: "GeM", cppp: "CPPP", sam: "SAM" };
 

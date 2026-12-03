@@ -1,8 +1,9 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, type RouterHistory } from "@tanstack/react-router";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { AppShell } from "../shell/AppShell";
 import { isStep, type Step } from "../new/draft";
 import { hasBeenWelcomed, Welcome } from "../welcome/Welcome";
+import { validateRecordsSearch, type RecordsSearch } from "../records/search";
 import { NotBuilt, NotFound, RouteError } from "./pages";
 
 // Only the shell and the welcome page's first viewport are in the main chunk; every other
@@ -12,6 +13,9 @@ const NewSearch = lazy(() => import("../new/NewSearch").then((m) => ({ default: 
 const Builder = lazy(() => import("../new/Builder").then((m) => ({ default: m.Builder })));
 const RunPage = lazy(() => import("../run/RunPage").then((m) => ({ default: m.RunPage })));
 const SystemPage = lazy(() => import("./SystemPage").then((m) => ({ default: m.SystemPage })));
+const RunRecordsPage = lazy(() => import("../run/RunRecordsPage").then((m) => ({ default: m.RunRecordsPage })));
+const ProjectsList = lazy(() => import("../projects/Projects").then((m) => ({ default: m.ProjectsList })));
+const ProjectPage = lazy(() => import("../projects/Projects").then((m) => ({ default: m.ProjectPage })));
 
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
 
@@ -92,13 +96,66 @@ const runRoute = createRoute({
   },
 });
 
+// UI-4: a search's every find, with its comparison and the open find, all in the URL.
+const runRecordsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/runs/$runId/records",
+  validateSearch: validateRecordsSearch,
+  component: function RunRecordsRoute() {
+    const { runId } = runRecordsRoute.useParams();
+    const search = runRecordsRoute.useSearch();
+    const navigate = runRecordsRoute.useNavigate();
+    const onSearch = useCallback(
+      (next: RecordsSearch) => void navigate({ search: next, replace: true, resetScroll: false, viewTransition: false }),
+      [navigate],
+    );
+    return (
+      <Suspense fallback={null}>
+        <RunRecordsPage key={runId} runId={Number(runId)} search={search} onSearch={onSearch} />
+      </Suspense>
+    );
+  },
+});
+
+const PROJECT_TABS = ["overview", "finds", "history", "searches", "schedules"] as const;
+type ProjectTab = (typeof PROJECT_TABS)[number];
+
+const projectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/projects/$projectId",
+  validateSearch: (search: Record<string, unknown>): RecordsSearch & { tab?: ProjectTab } => ({
+    ...validateRecordsSearch(search),
+    tab: PROJECT_TABS.includes(search.tab as ProjectTab) && search.tab !== "overview" ? (search.tab as ProjectTab) : undefined,
+  }),
+  component: function ProjectRoute() {
+    const { projectId } = projectRoute.useParams();
+    const search = projectRoute.useSearch();
+    const navigate = projectRoute.useNavigate();
+    const onSearch = useCallback(
+      (next: RecordsSearch & { tab?: ProjectTab }) => void navigate({ search: next, replace: true, resetScroll: false, viewTransition: false }),
+      [navigate],
+    );
+    return (
+      <Suspense fallback={null}>
+        <ProjectPage key={projectId} projectId={Number(projectId)} search={search} onSearch={onSearch} />
+      </Suspense>
+    );
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   page("/", Front),
   page("/welcome", () => <Welcome />),
   newRoute,
   buildRoute,
   runRoute,
-  page("/projects", () => <NotBuilt title="Projects" phase="UI-4" what="Projects, their searches and every record" />),
+  runRecordsRoute,
+  page("/projects", () => (
+    <Suspense fallback={null}>
+      <ProjectsList />
+    </Suspense>
+  )),
+  projectRoute,
   page("/lists", () => <NotBuilt title="Lists" phase="UI-5" what="Suppression lists and erasure requests" />),
   page("/sources", () => <NotBuilt title="Sources" phase="UI-5" what="Every source, its health and its terms" />),
   page("/settings", () => <NotBuilt title="Settings" phase="UI-5" what="Keys, AI, notifications and data settings" />),

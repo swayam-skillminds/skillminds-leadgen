@@ -62,7 +62,7 @@ function RunCard({ run, index }: { run: RunSummary; index: number }) {
   const name = run.config_name || run.project || `Search ${run.id}`;
   return (
     <motion.li
-      className="flex flex-col gap-3 rounded-lg border-2 border-rule bg-surface p-5 shadow-sm"
+      className="relative flex flex-col gap-3 rounded-lg border-2 border-rule bg-surface p-5 shadow-sm transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
       style={accentStyle(ACCENTS[run.id % ACCENTS.length])}
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -70,7 +70,16 @@ function RunCard({ run, index }: { run: RunSummary; index: number }) {
       data-run={run.id}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display text-lg leading-snug font-bold [overflow-wrap:anywhere]">{name}</h3>
+        <h3 className="font-display text-lg leading-snug font-bold [overflow-wrap:anywhere]">
+          {/* The whole card is the link's hit area (::after): one tab stop per search. */}
+          <Link
+            to="/runs/$runId"
+            params={{ runId: String(run.id) }}
+            className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-navy"
+          >
+            {name}
+          </Link>
+        </h3>
         <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-paper-2 px-2.5 py-1 text-[0.8125rem] font-semibold">
           <StateGlyph state={state.glyph} />
           {state.label}

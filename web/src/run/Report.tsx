@@ -2,7 +2,7 @@
 // didn't finish named, then the Overview mirror: totals, new / updated, the top 10,
 // breakdowns, coverage, or why the search came back empty. Every figure is the workbook's
 // own (GET /runs/{id}/overview runs the same summary over the same table).
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
@@ -11,9 +11,9 @@ import { api, unwrap, type Schemas } from "../api/client";
 import { Pip } from "../brand/Pip";
 import type { PostProgress } from "../grid/types";
 import { MIDPOINT, percent, sourceLabel } from "../lib/format";
-import { scoreStyle } from "../lib/score";
 import { springs, stagger } from "../motion/tokens";
 import { buttonClass } from "../ui/buttons";
+import { ScoreChip } from "../ui/ScoreChip";
 import { overviewQuery } from "./queries";
 import { SKIP_CLASS_WORDS } from "./words";
 
@@ -48,6 +48,11 @@ export function Downloads({ run, glow }: { run: Run; glow: boolean }) {
             {sheets.isPending ? "Sending to Google Sheets…" : "Send to Google Sheets"}
           </Button>
         </div>
+        <p>
+          <Link to="/runs/$runId/records" params={{ runId: String(run.id) }} search={{}} className={buttonClass("secondary")} data-testid="run-records">
+            See every find, and what changed
+          </Link>
+        </p>
         <div aria-live="polite">
           {sheets.isSuccess ? (
             <p className="text-sm">
@@ -145,15 +150,6 @@ function ShareBar({ share, label }: { share: number | null; label: string }) {
   );
 }
 
-function ScoreChip({ score }: { score: number | null | undefined }) {
-  if (score == null) return null;
-  return (
-    <span className="inline-flex min-w-12 justify-center rounded-pill px-2.5 py-0.5 font-semibold tabular" style={scoreStyle(score)}>
-      {score.toFixed(1)}
-    </span>
-  );
-}
-
 function Totals({ overview, format }: { overview: Overview; format: (n: number) => string }) {
   const t = overview.totals;
   const pill = "inline-flex items-center gap-1.5 rounded-pill border-2 border-rule bg-surface px-3 py-1 font-semibold";
@@ -164,15 +160,20 @@ function Totals({ overview, format }: { overview: Overview; format: (n: number) 
         <span className="ml-3 font-display text-2xl font-bold">{t.records === 1 ? "business in your workbook" : "businesses in your workbook"}</span>
       </p>
       <ul className="flex flex-wrap gap-2 text-sm" aria-label="What changed">
-        <li className={pill}>
-          <span className="size-2.5 rounded-pill bg-mint" aria-hidden="true" />
-          {format(t.new)} new
-        </li>
-        <li className={pill}>
-          <span className="size-2.5 rounded-pill bg-sky" aria-hidden="true" />
-          {format(t.updated)} updated
-        </li>
-        {t.unchanged ? <li className={pill}>{format(t.unchanged)} found again, nothing new</li> : null}
+        {/* New / updated describe one search; a whole project's overview has neither. */}
+        {overview.scope !== "project" ? (
+          <>
+            <li className={pill}>
+              <span className="size-2.5 rounded-pill bg-mint" aria-hidden="true" />
+              {format(t.new)} new
+            </li>
+            <li className={pill}>
+              <span className="size-2.5 rounded-pill bg-sky" aria-hidden="true" />
+              {format(t.updated)} updated
+            </li>
+            {t.unchanged ? <li className={pill}>{format(t.unchanged)} found again, nothing new</li> : null}
+          </>
+        ) : null}
         {t.avg_score != null ? (
           <li className={pill}>
             Average score <ScoreChip score={t.avg_score} />
@@ -303,49 +304,69 @@ export function OverviewMirror({ run, format }: { run: Run; format: (n: number) 
       <h2 id="overview-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] font-extrabold tracking-[-0.02em]">
         What you found
       </h2>
-      {overview.isPending ? (
-        <div className="grid gap-3" aria-busy="true" aria-label="Loading the overview">
-          <div className="h-20 rounded-lg bg-paper-2" />
-          <div className="grid gap-3 lg:grid-cols-3">
-            <div className="h-72 rounded-lg bg-paper-2" />
-            <div className="h-72 rounded-lg bg-paper-2" />
-            <div className="h-72 rounded-lg bg-paper-2" />
-          </div>
-        </div>
-      ) : overview.isError ? (
-        <div role="alert" className="flex flex-wrap items-center gap-4 rounded-lg border-2 border-ink bg-tangerine-soft p-4">
-          <Pip state="oops" size={48} />
-          <p className="min-w-0 flex-1">Couldn’t build the overview: {overview.error.message}. The workbook download still works.</p>
-          <Button className={buttonClass("secondary")} onPress={() => void overview.refetch()}>
-            Try again
-          </Button>
-        </div>
-      ) : overview.data.totals.records === 0 ? (
-        <Empty overview={overview.data} run={run} />
-      ) : (
-        <>
-          <Totals overview={overview.data} format={format} />
-          <div className="grid items-start gap-4 lg:grid-cols-3">
-            <Top overview={overview.data} />
-            {/* Coverage and the breakdowns flow as columns beside the ten best: no row gaps. */}
-            <div className="gap-4 sm:columns-2 lg:col-span-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-              <Coverage overview={overview.data} format={format} />
-              <Breakdowns overview={overview.data} format={format} />
-            </div>
-          </div>
-          <details className="rounded-lg border-2 border-rule bg-surface p-4">
-            <summary className="min-h-6 cursor-pointer font-semibold">About this search, as the workbook’s Overview tab puts it</summary>
-            <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[12rem_1fr]">
-              {overview.data.run_summary.map((row) => (
-                <div key={row.label} className="contents">
-                  <dt className="font-semibold text-ink-2">{row.label}</dt>
-                  <dd className="[overflow-wrap:anywhere]">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </details>
-        </>
-      )}
+      <OverviewBody overview={overview} format={format} empty={(data) => <Empty overview={data} run={run} />} />
     </section>
+  );
+}
+
+/** The Overview mirror's body for any overview query (a run's, or a whole project's). */
+export function OverviewBody({
+  overview,
+  format,
+  empty,
+  summaryLabel = "About this search, as the workbook’s Overview tab puts it",
+}: {
+  overview: UseQueryResult<Overview, Error>;
+  format: (n: number) => string;
+  empty: (overview: Overview) => ReactNode;
+  summaryLabel?: string;
+}) {
+  if (overview.isPending) {
+    return (
+      <div className="grid gap-3" aria-busy="true" aria-label="Loading the overview">
+        <div className="h-20 rounded-lg bg-paper-2" />
+        <div className="grid gap-3 lg:grid-cols-3">
+          <div className="h-72 rounded-lg bg-paper-2" />
+          <div className="h-72 rounded-lg bg-paper-2" />
+          <div className="h-72 rounded-lg bg-paper-2" />
+        </div>
+      </div>
+    );
+  }
+  if (overview.isError) {
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-4 rounded-lg border-2 border-ink bg-tangerine-soft p-4">
+        <Pip state="oops" size={48} />
+        <p className="min-w-0 flex-1">Couldn’t build the overview: {overview.error.message}. The workbook download still works.</p>
+        <Button className={buttonClass("secondary")} onPress={() => void overview.refetch()}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
+  if (overview.data.totals.records === 0) return <>{empty(overview.data)}</>;
+  return (
+    <>
+      <Totals overview={overview.data} format={format} />
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <Top overview={overview.data} />
+        {/* Coverage and the breakdowns flow as columns beside the ten best: no row gaps. */}
+        <div className="gap-4 sm:columns-2 lg:col-span-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
+          <Coverage overview={overview.data} format={format} />
+          <Breakdowns overview={overview.data} format={format} />
+        </div>
+      </div>
+      <details className="rounded-lg border-2 border-rule bg-surface p-4">
+        <summary className="min-h-6 cursor-pointer font-semibold">{summaryLabel}</summary>
+        <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[12rem_1fr]">
+          {overview.data.run_summary.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="font-semibold text-ink-2">{row.label}</dt>
+              <dd className="[overflow-wrap:anywhere]">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </>
   );
 }
