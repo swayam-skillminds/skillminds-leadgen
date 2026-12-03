@@ -428,6 +428,7 @@ def build_table(engine: Engine, ws: Workspace, *, run_id: int | None = None,
     context.update({
         "config_name": (snapshot or {}).get("name") or "",
         "places": places, "areas": areas, "country": country,
+        "country_code": (getattr(config, "country", None) or None) if config is not None else None,
         "lead_types": [(lt.key, lt.title) for lt in lead_types],
         "depth": config.get("depth") if config is not None else None,
         "time_budget_minutes": config.get("time_budget_minutes") if config is not None else None,

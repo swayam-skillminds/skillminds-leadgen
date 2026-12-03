@@ -1467,3 +1467,125 @@ class RecordsPage(BaseModel):
     generated_at: datetime
     #: Records left out by exclude suppression lists.
     excluded: int
+
+
+# --- UI-3: the run report and the queue ---------------------------------------------------------
+
+class OverviewRow(BaseModel):
+    label: str
+    value: str
+
+
+class OverviewTotals(BaseModel):
+    records: int
+    new: int
+    updated: int
+    unchanged: int
+    excluded_by_suppression: int
+    left_out_by_filters: int
+    avg_score: float | None
+    with_phone: int
+    with_email: int
+    with_website: int
+    with_signal: int
+
+
+class BreakdownRow(BaseModel):
+    label: str
+    records: int
+    #: Of all the export's records (0-1); a list label counts a record under each item.
+    share: float
+    avg_score: float | None
+    with_phone: int
+
+
+class Breakdown(BaseModel):
+    title: str
+    rows: list[BreakdownRow]
+
+
+class CoverageRow(BaseModel):
+    field: str
+    filled: int
+    #: 0-1; None for an empty export.
+    coverage: float | None
+    note: str
+
+
+class TopRow(BaseModel):
+    rank: int
+    id: int
+    name: str | None
+    score: float
+    where: str
+    #: The header of the "what" column (Category, Role, ...) for this run, if any.
+    what_header: str | None
+    what: Any = None
+    phone: str | None
+    website: str | None
+    signal: str | None
+
+
+class LegendRow(BaseModel):
+    header: str
+    description: str
+
+
+class Overview(BaseModel):
+    """The workbook's Overview tab as data: the same numbers, from the same table."""
+
+    model_config = examples({
+        "scope": "run", "run_id": 42, "project_id": 3, "project": "Pune dentists",
+        "against": None, "generated_at": NOW, "timezone": "Asia/Kolkata", "currency": "INR",
+        "country": "IN", "sorted_by": "score (highest first)",
+        "run_summary": [{"label": "Project", "value": "Pune dentists"},
+                        {"label": "Run", "value": "#42 · completed"}],
+        "totals": {"records": 37, "new": 30, "updated": 7, "unchanged": 0,
+                   "excluded_by_suppression": 0, "left_out_by_filters": 0, "avg_score": 54.2,
+                   "with_phone": 35, "with_email": 12, "with_website": 22, "with_signal": 0},
+        "breakdowns": [{"title": "By score band", "rows": [
+            {"label": "High (70+)", "records": 9, "share": 0.2432, "avg_score": 78.1,
+             "with_phone": 9}]}],
+        "coverage": [{"field": "Phone", "filled": 35, "coverage": 0.9459,
+                      "note": "Published numbers only."}],
+        "top": [{"rank": 1, "id": 12, "name": "Smile Dental", "score": 88.5,
+                 "where": "Baner, Pune", "what_header": "Category", "what": "Dentists",
+                 "phone": "+91 98200 12345", "website": "https://smiledental.example",
+                 "signal": None}],
+        "legend": [{"header": "Score", "description": "0-100: fit, intent and reach."}],
+        "empty_reasons": []})
+
+    scope: str
+    run_id: int | None
+    project_id: int
+    project: str
+    against: int | None
+    #: The moment scores were computed for (pass as ``as_of`` to an export).
+    generated_at: datetime
+    #: The run's zone and money, for formatting like the workbook.
+    timezone: str
+    currency: str
+    #: The run's country as an ISO code ("IN"), for number formatting.
+    country: str | None
+    sorted_by: str
+    #: The Overview's "Run summary" lines, in order (label, value), in the workbook's words.
+    run_summary: list[OverviewRow]
+    totals: OverviewTotals
+    breakdowns: list[Breakdown]
+    coverage: list[CoverageRow]
+    #: The ten best-scored records.
+    top: list[TopRow]
+    legend: list[LegendRow]
+    #: Why an empty export is empty ([] when it has records).
+    empty_reasons: list[str]
+
+
+class Queue(BaseModel):
+    """The worker's one lane: what runs now and what waits, in pick-up order."""
+
+    model_config = examples({"active": [RUN_EXAMPLE], "queued": []})
+
+    #: Running, pausing or stopping (one, with one worker).
+    active: list[RunSummary]
+    #: Waiting, in the order the worker takes them: previews first, then oldest first.
+    queued: list[RunSummary]

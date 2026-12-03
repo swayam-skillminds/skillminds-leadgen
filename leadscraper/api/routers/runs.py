@@ -62,6 +62,13 @@ def list_runs(project_id: int | None = None,
                           offset=offset).to_dict()
 
 
+@router.get("/queue", response_model=s.Queue, tags=["runs"],
+            summary="The worker's lane: the active run and the queued ones in the order the "
+                    "worker takes them (previews cut in)")
+def get_queue(engine: Engine = Depends(get_engine), ws: Workspace = Depends(current_workspace)):
+    return runs.queue(engine, ws)
+
+
 @router.get("/runs/{run_id}", response_model=s.Run, tags=["runs"],
             summary="Everything history keeps about a run: snapshot, timings, estimate vs "
                     "actual, counts per lead type and source, failures, AI usage, files")
@@ -158,6 +165,21 @@ async def run_records(
         records.records, engine, ws, run_id=run_id, scope=scope, against=against, sort=sort,
         change=change, lead_type=lead_type, q=q, has=list(has), min_score=min_score,
         max_score=max_score, as_of=as_of, limit=limit, offset=offset)
+
+
+@router.get("/runs/{run_id}/overview", response_model=s.Overview, tags=["runs"],
+            summary="The run's workbook Overview as data: totals, new/updated, top 10, "
+                    "breakdowns, coverage, or why it is empty")
+async def run_overview(
+        run_id: int,
+        scope: Literal["run", "new", "project"] | None = Query(
+            None, description="As the export: run (default), new, project."),
+        against: int | None = None,
+        as_of: datetime | None = Query(None, description="Score signals as of this moment "
+                                                         "(default: now)."),
+        engine: Engine = Depends(get_engine), ws: Workspace = Depends(current_workspace)):
+    return await run_in_threadpool(records.overview, engine, ws, run_id=run_id, scope=scope,
+                                   against=against, as_of=as_of)
 
 
 @router.get("/runs/{run_id}/events/history", response_model=list[s.Event], tags=["runs"],

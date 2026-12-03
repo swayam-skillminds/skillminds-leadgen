@@ -307,6 +307,28 @@ def post_progress(engine: Engine, run_id: int,
     return list((engine_stats or {}).get("post_progress") or [])
 
 
+def queue(engine: Engine, ws: Workspace) -> dict[str, Any]:
+    """The worker's one lane (UI-3): what it is running now and what waits, in the order
+    it will pick them up (``db.runs.next_queued``: previews first, then oldest first).
+
+    One worker runs one run at a time (``docs/deploy.md``), so a queued preview is
+    shown cutting in: the active run makes way for it at its next unit boundary."""
+    from ..db.runs import ACTIVE, next_queued
+
+    order = {run_id: n for n, run_id in enumerate(next_queued(engine))}
+    query = (select(RUNS, PROJECTS.c.name.label("project_name"))
+             .join(PROJECTS, PROJECTS.c.id == RUNS.c.project_id)
+             .where(RUNS.c.workspace_id == ws.id,
+                    RUNS.c.status.in_(sorted(ACTIVE | {"queued"}))))
+    with engine.connect() as conn:
+        rows = [dict(r) for r in conn.execute(query).mappings().all()]
+    active = sorted((r for r in rows if r["status"] in ACTIVE), key=lambda r: r["id"])
+    queued = sorted((r for r in rows if r["status"] == "queued"),
+                    key=lambda r: (order.get(int(r["id"]), len(order)), r["id"]))
+    return {"active": [_summary(r, r["project_name"]) for r in active],
+            "queued": [_summary(r, r["project_name"]) for r in queued]}
+
+
 # --- control -----------------------------------------------------------------------------
 
 def control_run(engine: Engine, ws: Workspace, run_id: int, action: str) -> dict[str, Any]:

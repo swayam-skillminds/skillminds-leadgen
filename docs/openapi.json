@@ -1565,6 +1565,85 @@
     }
    }
   },
+  "/api/v1/projects/{project_id}/overview": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "The project's workbook Overview as data (every organisation it holds)",
+    "operationId": "project_overview_api_v1_projects__project_id__overview_get",
+    "parameters": [
+     {
+      "name": "project_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Project Id"
+      }
+     },
+     {
+      "name": "as_of",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "As Of"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflicts with the current state.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/organizations": {
    "get": {
     "tags": [
@@ -3156,6 +3235,47 @@
     }
    }
   },
+  "/api/v1/queue": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "The worker's lane: the active run and the queued ones in the order the worker takes them (previews cut in)",
+    "operationId": "get_queue_api_v1_queue_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Queue"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflicts with the current state.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/runs/{run_id}": {
    "get": {
     "tags": [
@@ -4090,6 +4210,126 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/RecordsPage"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not found.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflicts with the current state.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Message"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/runs/{run_id}/overview": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "The run's workbook Overview as data: totals, new/updated, top 10, breakdowns, coverage, or why it is empty",
+    "operationId": "run_overview_api_v1_runs__run_id__overview_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "scope",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "run",
+          "new",
+          "project"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "As the export: run (default), new, project.",
+       "title": "Scope"
+      },
+      "description": "As the export: run (default), new, project."
+     },
+     {
+      "name": "against",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Against"
+      }
+     },
+     {
+      "name": "as_of",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Score signals as of this moment (default: now).",
+       "title": "As Of"
+      },
+      "description": "Score signals as of this moment (default: now)."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
         }
        }
       }
@@ -7686,6 +7926,67 @@
     ],
     "title": "Body_post_bundle_api_v1_bundle_import_post"
    },
+   "Breakdown": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/BreakdownRow"
+      },
+      "type": "array",
+      "title": "Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "rows"
+    ],
+    "title": "Breakdown"
+   },
+   "BreakdownRow": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "records": {
+      "type": "integer",
+      "title": "Records"
+     },
+     "share": {
+      "type": "number",
+      "title": "Share"
+     },
+     "avg_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Score"
+     },
+     "with_phone": {
+      "type": "integer",
+      "title": "With Phone"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "records",
+     "share",
+     "avg_score",
+     "with_phone"
+    ],
+    "title": "BreakdownRow"
+   },
    "BundleImportResult": {
     "properties": {
      "manifest": {
@@ -8436,6 +8737,41 @@
       }
      }
     ]
+   },
+   "CoverageRow": {
+    "properties": {
+     "field": {
+      "type": "string",
+      "title": "Field"
+     },
+     "filled": {
+      "type": "integer",
+      "title": "Filled"
+     },
+     "coverage": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Coverage"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "field",
+     "filled",
+     "coverage",
+     "note"
+    ],
+    "title": "CoverageRow"
    },
    "DiffItem": {
     "properties": {
@@ -10011,6 +10347,24 @@
      }
     ]
    },
+   "LegendRow": {
+    "properties": {
+     "header": {
+      "type": "string",
+      "title": "Header"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     }
+    },
+    "type": "object",
+    "required": [
+     "header",
+     "description"
+    ],
+    "title": "LegendRow"
+   },
    "Message": {
     "properties": {
      "detail": {
@@ -11020,6 +11374,305 @@
       "website": "https://smiledental.in"
      }
     ]
+   },
+   "Overview": {
+    "properties": {
+     "scope": {
+      "type": "string",
+      "title": "Scope"
+     },
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "project_id": {
+      "type": "integer",
+      "title": "Project Id"
+     },
+     "project": {
+      "type": "string",
+      "title": "Project"
+     },
+     "against": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Against"
+     },
+     "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Generated At"
+     },
+     "timezone": {
+      "type": "string",
+      "title": "Timezone"
+     },
+     "currency": {
+      "type": "string",
+      "title": "Currency"
+     },
+     "country": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Country"
+     },
+     "sorted_by": {
+      "type": "string",
+      "title": "Sorted By"
+     },
+     "run_summary": {
+      "items": {
+       "$ref": "#/components/schemas/OverviewRow"
+      },
+      "type": "array",
+      "title": "Run Summary"
+     },
+     "totals": {
+      "$ref": "#/components/schemas/OverviewTotals"
+     },
+     "breakdowns": {
+      "items": {
+       "$ref": "#/components/schemas/Breakdown"
+      },
+      "type": "array",
+      "title": "Breakdowns"
+     },
+     "coverage": {
+      "items": {
+       "$ref": "#/components/schemas/CoverageRow"
+      },
+      "type": "array",
+      "title": "Coverage"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/TopRow"
+      },
+      "type": "array",
+      "title": "Top"
+     },
+     "legend": {
+      "items": {
+       "$ref": "#/components/schemas/LegendRow"
+      },
+      "type": "array",
+      "title": "Legend"
+     },
+     "empty_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Empty Reasons"
+     }
+    },
+    "type": "object",
+    "required": [
+     "scope",
+     "run_id",
+     "project_id",
+     "project",
+     "against",
+     "generated_at",
+     "timezone",
+     "currency",
+     "country",
+     "sorted_by",
+     "run_summary",
+     "totals",
+     "breakdowns",
+     "coverage",
+     "top",
+     "legend",
+     "empty_reasons"
+    ],
+    "title": "Overview",
+    "description": "The workbook's Overview tab as data: the same numbers, from the same table.",
+    "examples": [
+     {
+      "breakdowns": [
+       {
+        "rows": [
+         {
+          "avg_score": 78.1,
+          "label": "High (70+)",
+          "records": 9,
+          "share": 0.2432,
+          "with_phone": 9
+         }
+        ],
+        "title": "By score band"
+       }
+      ],
+      "country": "IN",
+      "coverage": [
+       {
+        "coverage": 0.9459,
+        "field": "Phone",
+        "filled": 35,
+        "note": "Published numbers only."
+       }
+      ],
+      "currency": "INR",
+      "empty_reasons": [],
+      "generated_at": "2026-10-07T09:30:00Z",
+      "legend": [
+       {
+        "description": "0-100: fit, intent and reach.",
+        "header": "Score"
+       }
+      ],
+      "project": "Pune dentists",
+      "project_id": 3,
+      "run_id": 42,
+      "run_summary": [
+       {
+        "label": "Project",
+        "value": "Pune dentists"
+       },
+       {
+        "label": "Run",
+        "value": "#42 \u00b7 completed"
+       }
+      ],
+      "scope": "run",
+      "sorted_by": "score (highest first)",
+      "timezone": "Asia/Kolkata",
+      "top": [
+       {
+        "id": 12,
+        "name": "Smile Dental",
+        "phone": "+91 98200 12345",
+        "rank": 1,
+        "score": 88.5,
+        "website": "https://smiledental.example",
+        "what": "Dentists",
+        "what_header": "Category",
+        "where": "Baner, Pune"
+       }
+      ],
+      "totals": {
+       "avg_score": 54.2,
+       "excluded_by_suppression": 0,
+       "left_out_by_filters": 0,
+       "new": 30,
+       "records": 37,
+       "unchanged": 0,
+       "updated": 7,
+       "with_email": 12,
+       "with_phone": 35,
+       "with_signal": 0,
+       "with_website": 22
+      }
+     }
+    ]
+   },
+   "OverviewRow": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "label",
+     "value"
+    ],
+    "title": "OverviewRow"
+   },
+   "OverviewTotals": {
+    "properties": {
+     "records": {
+      "type": "integer",
+      "title": "Records"
+     },
+     "new": {
+      "type": "integer",
+      "title": "New"
+     },
+     "updated": {
+      "type": "integer",
+      "title": "Updated"
+     },
+     "unchanged": {
+      "type": "integer",
+      "title": "Unchanged"
+     },
+     "excluded_by_suppression": {
+      "type": "integer",
+      "title": "Excluded By Suppression"
+     },
+     "left_out_by_filters": {
+      "type": "integer",
+      "title": "Left Out By Filters"
+     },
+     "avg_score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Score"
+     },
+     "with_phone": {
+      "type": "integer",
+      "title": "With Phone"
+     },
+     "with_email": {
+      "type": "integer",
+      "title": "With Email"
+     },
+     "with_website": {
+      "type": "integer",
+      "title": "With Website"
+     },
+     "with_signal": {
+      "type": "integer",
+      "title": "With Signal"
+     }
+    },
+    "type": "object",
+    "required": [
+     "records",
+     "new",
+     "updated",
+     "unchanged",
+     "excluded_by_suppression",
+     "left_out_by_filters",
+     "avg_score",
+     "with_phone",
+     "with_email",
+     "with_website",
+     "with_signal"
+    ],
+    "title": "OverviewTotals"
    },
    "Page_CandidateSourceOut_": {
     "properties": {
@@ -12391,6 +13044,60 @@
        "Pune dentists": 12
       },
       "seen_urls": 300
+     }
+    ]
+   },
+   "Queue": {
+    "properties": {
+     "active": {
+      "items": {
+       "$ref": "#/components/schemas/RunSummary"
+      },
+      "type": "array",
+      "title": "Active"
+     },
+     "queued": {
+      "items": {
+       "$ref": "#/components/schemas/RunSummary"
+      },
+      "type": "array",
+      "title": "Queued"
+     }
+    },
+    "type": "object",
+    "required": [
+     "active",
+     "queued"
+    ],
+    "title": "Queue",
+    "description": "The worker's one lane: what runs now and what waits, in pick-up order.",
+    "examples": [
+     {
+      "active": [
+       {
+        "active_seconds": 842.6,
+        "attempts": 1,
+        "config_name": "Pune dentists",
+        "created_at": "2026-10-07T09:30:00Z",
+        "error": "",
+        "estimate_p50_seconds": 912.4,
+        "estimate_p90_seconds": 1388.0,
+        "finished_at": "2026-10-07T09:30:00Z",
+        "heartbeat_at": "2026-10-07T09:30:00Z",
+        "id": 42,
+        "kind": "run",
+        "new": 37,
+        "project": "Pune dentists",
+        "project_id": 3,
+        "saved_config_id": 19,
+        "started_at": "2026-10-07T09:30:00Z",
+        "status": "completed",
+        "units_done": 8,
+        "units_total": 8,
+        "updated": 12
+       }
+      ],
+      "queued": []
      }
     ]
    },
@@ -15482,6 +16189,97 @@
       "ok": false
      }
     ]
+   },
+   "TopRow": {
+    "properties": {
+     "rank": {
+      "type": "integer",
+      "title": "Rank"
+     },
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "where": {
+      "type": "string",
+      "title": "Where"
+     },
+     "what_header": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "What Header"
+     },
+     "what": {
+      "title": "What"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "website": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Website"
+     },
+     "signal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signal"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rank",
+     "id",
+     "name",
+     "score",
+     "where",
+     "what_header",
+     "phone",
+     "website",
+     "signal"
+    ],
+    "title": "TopRow"
    },
    "ValidationError": {
     "properties": {

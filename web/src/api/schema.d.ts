@@ -263,6 +263,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The project's workbook Overview as data (every organisation it holds) */
+        get: operations["project_overview_api_v1_projects__project_id__overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations": {
         parameters: {
             query?: never;
@@ -472,6 +489,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The worker's lane: the active run and the queued ones in the order the worker takes them (previews cut in) */
+        get: operations["get_queue_api_v1_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -617,6 +651,23 @@ export interface paths {
         };
         /** The run's records exactly as its workbook has them: paged, sortable, filterable */
         get: operations["run_records_api_v1_runs__run_id__records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The run's workbook Overview as data: totals, new/updated, top 10, breakdowns, coverage, or why it is empty */
+        get: operations["run_overview_api_v1_runs__run_id__overview_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1374,6 +1425,26 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Breakdown */
+        Breakdown: {
+            /** Title */
+            title: string;
+            /** Rows */
+            rows: components["schemas"]["BreakdownRow"][];
+        };
+        /** BreakdownRow */
+        BreakdownRow: {
+            /** Label */
+            label: string;
+            /** Records */
+            records: number;
+            /** Share */
+            share: number;
+            /** Avg Score */
+            avg_score: number | null;
+            /** With Phone */
+            with_phone: number;
+        };
         /**
          * BundleImportResult
          * @example {
@@ -1804,6 +1875,17 @@ export interface components {
              * @default
              */
             description: string;
+        };
+        /** CoverageRow */
+        CoverageRow: {
+            /** Field */
+            field: string;
+            /** Filled */
+            filled: number;
+            /** Coverage */
+            coverage: number | null;
+            /** Note */
+            note: string;
         };
         /** DiffItem */
         DiffItem: {
@@ -2595,6 +2677,13 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** LegendRow */
+        LegendRow: {
+            /** Header */
+            header: string;
+            /** Description */
+            description: string;
+        };
         /**
          * Message
          * @example {
@@ -3067,6 +3156,156 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string | null;
+        };
+        /**
+         * Overview
+         * @description The workbook's Overview tab as data: the same numbers, from the same table.
+         * @example {
+         *       "breakdowns": [
+         *         {
+         *           "rows": [
+         *             {
+         *               "avg_score": 78.1,
+         *               "label": "High (70+)",
+         *               "records": 9,
+         *               "share": 0.2432,
+         *               "with_phone": 9
+         *             }
+         *           ],
+         *           "title": "By score band"
+         *         }
+         *       ],
+         *       "country": "IN",
+         *       "coverage": [
+         *         {
+         *           "coverage": 0.9459,
+         *           "field": "Phone",
+         *           "filled": 35,
+         *           "note": "Published numbers only."
+         *         }
+         *       ],
+         *       "currency": "INR",
+         *       "empty_reasons": [],
+         *       "generated_at": "2026-10-07T09:30:00Z",
+         *       "legend": [
+         *         {
+         *           "description": "0-100: fit, intent and reach.",
+         *           "header": "Score"
+         *         }
+         *       ],
+         *       "project": "Pune dentists",
+         *       "project_id": 3,
+         *       "run_id": 42,
+         *       "run_summary": [
+         *         {
+         *           "label": "Project",
+         *           "value": "Pune dentists"
+         *         },
+         *         {
+         *           "label": "Run",
+         *           "value": "#42 · completed"
+         *         }
+         *       ],
+         *       "scope": "run",
+         *       "sorted_by": "score (highest first)",
+         *       "timezone": "Asia/Kolkata",
+         *       "top": [
+         *         {
+         *           "id": 12,
+         *           "name": "Smile Dental",
+         *           "phone": "+91 98200 12345",
+         *           "rank": 1,
+         *           "score": 88.5,
+         *           "website": "https://smiledental.example",
+         *           "what": "Dentists",
+         *           "what_header": "Category",
+         *           "where": "Baner, Pune"
+         *         }
+         *       ],
+         *       "totals": {
+         *         "avg_score": 54.2,
+         *         "excluded_by_suppression": 0,
+         *         "left_out_by_filters": 0,
+         *         "new": 30,
+         *         "records": 37,
+         *         "unchanged": 0,
+         *         "updated": 7,
+         *         "with_email": 12,
+         *         "with_phone": 35,
+         *         "with_signal": 0,
+         *         "with_website": 22
+         *       }
+         *     }
+         */
+        Overview: {
+            /** Scope */
+            scope: string;
+            /** Run Id */
+            run_id: number | null;
+            /** Project Id */
+            project_id: number;
+            /** Project */
+            project: string;
+            /** Against */
+            against: number | null;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Timezone */
+            timezone: string;
+            /** Currency */
+            currency: string;
+            /** Country */
+            country: string | null;
+            /** Sorted By */
+            sorted_by: string;
+            /** Run Summary */
+            run_summary: components["schemas"]["OverviewRow"][];
+            totals: components["schemas"]["OverviewTotals"];
+            /** Breakdowns */
+            breakdowns: components["schemas"]["Breakdown"][];
+            /** Coverage */
+            coverage: components["schemas"]["CoverageRow"][];
+            /** Top */
+            top: components["schemas"]["TopRow"][];
+            /** Legend */
+            legend: components["schemas"]["LegendRow"][];
+            /** Empty Reasons */
+            empty_reasons: string[];
+        };
+        /** OverviewRow */
+        OverviewRow: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /** OverviewTotals */
+        OverviewTotals: {
+            /** Records */
+            records: number;
+            /** New */
+            new: number;
+            /** Updated */
+            updated: number;
+            /** Unchanged */
+            unchanged: number;
+            /** Excluded By Suppression */
+            excluded_by_suppression: number;
+            /** Left Out By Filters */
+            left_out_by_filters: number;
+            /** Avg Score */
+            avg_score: number | null;
+            /** With Phone */
+            with_phone: number;
+            /** With Email */
+            with_email: number;
+            /** With Website */
+            with_website: number;
+            /** With Signal */
+            with_signal: number;
         };
         /**
          * Page[CandidateSourceOut]
@@ -3889,6 +4128,43 @@ export interface components {
             organizations: {
                 [key: string]: number;
             };
+        };
+        /**
+         * Queue
+         * @description The worker's one lane: what runs now and what waits, in pick-up order.
+         * @example {
+         *       "active": [
+         *         {
+         *           "active_seconds": 842.6,
+         *           "attempts": 1,
+         *           "config_name": "Pune dentists",
+         *           "created_at": "2026-10-07T09:30:00Z",
+         *           "error": "",
+         *           "estimate_p50_seconds": 912.4,
+         *           "estimate_p90_seconds": 1388,
+         *           "finished_at": "2026-10-07T09:30:00Z",
+         *           "heartbeat_at": "2026-10-07T09:30:00Z",
+         *           "id": 42,
+         *           "kind": "run",
+         *           "new": 37,
+         *           "project": "Pune dentists",
+         *           "project_id": 3,
+         *           "saved_config_id": 19,
+         *           "started_at": "2026-10-07T09:30:00Z",
+         *           "status": "completed",
+         *           "units_done": 8,
+         *           "units_total": 8,
+         *           "updated": 12
+         *         }
+         *       ],
+         *       "queued": []
+         *     }
+         */
+        Queue: {
+            /** Active */
+            active: components["schemas"]["RunSummary"][];
+            /** Queued */
+            queued: components["schemas"]["RunSummary"][];
         };
         /**
          * QueuedRun
@@ -5477,6 +5753,29 @@ export interface components {
             /** Error */
             error: string;
         };
+        /** TopRow */
+        TopRow: {
+            /** Rank */
+            rank: number;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string | null;
+            /** Score */
+            score: number;
+            /** Where */
+            where: string;
+            /** What Header */
+            what_header: string | null;
+            /** What */
+            what?: unknown;
+            /** Phone */
+            phone: string | null;
+            /** Website */
+            website: string | null;
+            /** Signal */
+            signal: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -6578,6 +6877,57 @@ export interface operations {
             };
         };
     };
+    project_overview_api_v1_projects__project_id__overview_get: {
+        parameters: {
+            query?: {
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_organizations_api_v1_organizations_get: {
         parameters: {
             query?: {
@@ -7510,6 +7860,44 @@ export interface operations {
             };
         };
     };
+    get_queue_api_v1_queue_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Queue"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+        };
+    };
     get_run_api_v1_runs__run_id__get: {
         parameters: {
             query?: never;
@@ -7957,6 +8345,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecordsPage"];
+                };
+            };
+            /** @description Not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Conflicts with the current state. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_overview_api_v1_runs__run_id__overview_get: {
+        parameters: {
+            query?: {
+                /** @description As the export: run (default), new, project. */
+                scope?: ("run" | "new" | "project") | null;
+                against?: number | null;
+                /** @description Score signals as of this moment (default: now). */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Overview"];
                 };
             };
             /** @description Not found. */

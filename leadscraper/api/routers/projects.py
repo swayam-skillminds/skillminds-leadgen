@@ -111,6 +111,15 @@ async def project_records(
         limit=limit, offset=offset)
 
 
+@router.get("/projects/{project_id}/overview", response_model=s.Overview, tags=["projects"],
+            summary="The project's workbook Overview as data (every organisation it holds)")
+async def project_overview(project_id: int, as_of: datetime | None = None,
+                           engine: Engine = Depends(get_engine),
+                           ws: Workspace = Depends(current_workspace)):
+    return await run_in_threadpool(records.overview, engine, ws, project_id=project_id,
+                                   as_of=as_of)
+
+
 @router.get("/organizations", response_model=s.Page[s.OrganizationSummary],
             tags=["organizations"],
             summary="Organisations of a project or a run: filter, sort, page")

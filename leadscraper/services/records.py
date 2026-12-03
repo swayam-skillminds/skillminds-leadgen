@@ -230,3 +230,47 @@ def records(engine: Engine, ws: Workspace, *, run_id: int | None = None,
         "sorted_by": table.sort_label, "generated_at": table.generated_at,
         "excluded": table.excluded,
     }
+
+
+def _plain(value: Any) -> Any:
+    """A breakdown or top-10 value as text a table cell shows (lists joined)."""
+    if isinstance(value, (list, tuple)):
+        return ", ".join(str(v) for v in value if v not in (None, "")) or None
+    if isinstance(value, datetime):
+        return aware(value).isoformat()
+    return value
+
+
+def overview(engine: Engine, ws: Workspace, *, run_id: int | None = None,
+             project_id: int | None = None, scope: str | None = None,
+             against: int | None = None, as_of: datetime | None = None) -> dict[str, Any]:
+    """The workbook's Overview tab as data (UI-3: the run report's mirror).
+
+    The same ``summarise`` the workbook and the JSON export's ``summary`` use, over
+    the same cached ``ExportTable`` as the records pages, so the app's report and the
+    downloaded workbook carry the same numbers. Labels stay the workbook's words.
+    """
+    from ..export.summary import summarise
+
+    table = table_for(engine, ws, run_id=run_id, project_id=project_id, scope=scope,
+                      against=against, as_of=as_of)
+    summary = summarise(table)
+    context = table.context
+    return {
+        "scope": table.scope, "run_id": table.run["id"] if table.run else None,
+        "project_id": int(table.project["id"]), "project": table.project.get("name") or "",
+        "against": table.against, "generated_at": table.generated_at,
+        "timezone": table.timezone, "currency": table.currency,
+        "country": context.get("country_code") or None,
+        "sorted_by": table.sort_label,
+        "run_summary": [{"label": label, "value": value}
+                        for label, value in summary["run_summary"]],
+        "totals": summary["totals"],
+        "breakdowns": summary["breakdowns"],
+        "coverage": summary["coverage"],
+        "top": [{**row, "what": _plain(row.get("what")), "phone": _plain(row.get("phone"))}
+                for row in summary["top"]],
+        "legend": [{"header": header, "description": description}
+                   for header, description in summary["legend"]],
+        "empty_reasons": summary["empty_reasons"],
+    }
