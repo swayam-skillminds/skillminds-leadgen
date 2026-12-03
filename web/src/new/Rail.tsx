@@ -79,6 +79,14 @@ function sampleLine(row: SampleRow) {
   return [row.category, row.area ?? row.place].filter(Boolean).join(MIDPOINT);
 }
 
+/** A preview is over once it ended and, if it completed, its sample is on the run: the worker
+ * stores the sample just after the run reaches "completed" (given up after 30 s). */
+function settled(run: Run) {
+  if (!FINISHED.has(run.status)) return false;
+  if (run.status !== "completed" || run.preview) return true;
+  return Boolean(run.finished_at) && Date.now() - Date.parse(run.finished_at!) > 30_000;
+}
+
 /** The sample's length: the API's own default (about two minutes). */
 const PREVIEW_SECONDS = 120;
 
@@ -98,11 +106,11 @@ function Preview({ firstGuess, valid }: { firstGuess: number | null; valid: bool
     queryKey: ["runs", runId, "preview"],
     queryFn: () => unwrap(api.GET("/api/v1/runs/{run_id}", { params: { path: { run_id: runId! } } })),
     enabled: runId !== null,
-    refetchInterval: (query) => (query.state.data && FINISHED.has(query.state.data.status) ? false : 1500),
+    refetchInterval: (query) => (query.state.data && settled(query.state.data as Run) ? false : 1500),
   });
   const data = run.data as Run | undefined;
   const preview = (data?.preview ?? null) as PreviewData | null;
-  const finished = data ? FINISHED.has(data.status) : false;
+  const finished = data ? settled(data) : false;
   const stale = previewedDoc !== null && previewedDoc !== canonical(draft.document);
   const someoneRunning = (active.data?.items.length ?? 0) > 0;
   const est = preview?.estimate;

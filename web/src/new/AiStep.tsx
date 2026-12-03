@@ -26,7 +26,21 @@ const smallSecondary = buttonClass("secondary", "md", "min-h-10 px-4 text-sm");
 
 function Providers() {
   const providers = useQuery(providersQuery);
-  if (providers.isPending) return <p className="text-ink-2">Checking which AI helpers are set up…</p>;
+  if (providers.isPending)
+    // The same shape as the answer, so the sections below don't jump when it arrives.
+    return (
+      <section aria-busy="true" aria-labelledby="providers-title" className="grid gap-3">
+        <h3 id="providers-title" className="font-display text-xl font-bold">
+          AI helpers
+        </h3>
+        <p className="text-ink-2">Checking which AI helpers are set up…</p>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <li key={i} className="h-[4.75rem] rounded-md border-2 border-rule bg-paper-2" />
+          ))}
+        </ul>
+      </section>
+    );
   if (providers.isError)
     return (
       <p role="alert">
@@ -92,7 +106,7 @@ function Features() {
               <input
                 id={id}
                 type="checkbox"
-                className="mt-1 size-5 shrink-0 accent-[var(--fb-navy)]"
+                className="mt-0.5 size-6 shrink-0 accent-[var(--fb-navy)]"
                 checked={chosen.includes(f.name)}
                 onChange={(event) => set("ai.features", event.target.checked ? [...chosen, f.name] : chosen.filter((c) => c !== f.name))}
                 aria-describedby={`${id}-text`}

@@ -230,7 +230,7 @@ export function Field({
           <input
             id={id}
             type="checkbox"
-            className="mt-1 size-5 shrink-0 accent-[var(--fb-navy)]"
+            className="mt-0.5 size-6 shrink-0 accent-[var(--fb-navy)]"
             checked={Boolean(shown)}
             aria-describedby={described}
             onChange={(event) => onChange(path, event.target.checked)}

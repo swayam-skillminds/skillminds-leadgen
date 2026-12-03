@@ -484,7 +484,8 @@ export function Builder({ step, mode }: { step: Step; mode: Mode }) {
   }
   if (schema.isPending)
     return (
-      <Container className="py-16">
+      // A screen tall: the footer stays put while the form arrives.
+      <Container className="min-h-dvh py-16">
         <div className="flex items-center gap-4 text-ink-2" aria-busy="true">
           <Pip state="thinking" size={72} />
           <p>Laying out the form…</p>

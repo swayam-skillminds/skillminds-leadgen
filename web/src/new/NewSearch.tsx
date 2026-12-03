@@ -134,7 +134,7 @@ function Describe({ brief: initialBrief }: { brief?: string }) {
               aria-describedby={`${id}-offering-hint`}
               className={inputClass}
             >
-              <option value="">Let Pip work it out from the description</option>
+              <option value="">Let Pip work it out</option>
               {(offerings.data?.items ?? []).map((o) => (
                 <option key={o.key} value={o.key}>
                   {o.title}

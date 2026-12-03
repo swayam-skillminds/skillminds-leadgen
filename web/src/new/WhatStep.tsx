@@ -204,7 +204,7 @@ function SourcesPanel({ leadType, sources }: { leadType: string; sources: Source
                 id={id}
                 type="checkbox"
                 role="switch"
-                className="mt-1 size-5 shrink-0 accent-[var(--fb-navy)]"
+                className="mt-0.5 size-6 shrink-0 accent-[var(--fb-navy)]"
                 checked={on(s)}
                 disabled={!s.applicable}
                 aria-describedby={`${id}-why`}
@@ -261,7 +261,14 @@ export function WhatStep({ hints, schema, errors }: StepProps) {
           {typeErrors.map((e) => e.msg.replace(/^Value error, /, "")).join(" ")}
         </p>
       ) : null}
-      {leadTypes.isPending ? <p className="text-ink-2">Fetching what Pip can find…</p> : null}
+      {leadTypes.isPending ? (
+        // Placeholders hold the list's room, so nothing below jumps when it arrives.
+        <ul className="grid gap-4" aria-busy="true" aria-label="Fetching what Pip can find…">
+          {Array.from({ length: 9 }, (_, i) => (
+            <li key={i} className="h-[5.25rem] rounded-xl border-2 border-rule bg-paper-2" />
+          ))}
+        </ul>
+      ) : null}
       {leadTypes.isError ? (
         <p role="alert">
           Couldn’t load the kinds of finds: {leadTypes.error.message}{" "}

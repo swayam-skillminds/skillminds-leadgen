@@ -58,7 +58,7 @@ const buildRoute = createRoute({
   component: function BuildRoute() {
     const { step, mode } = buildRoute.useSearch();
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="min-h-dvh" />}>
         <Builder step={step} mode={mode} />
       </Suspense>
     );
