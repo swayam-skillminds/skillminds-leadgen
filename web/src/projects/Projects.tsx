@@ -1,25 +1,25 @@
 // Projects (UI-4 §1, §2): the list with counts and the last search, and one project's page:
 // its overview (the workbook's Overview for everything it holds, plus the project export),
 // then every find, the search history, saved searches and schedules, as tabs in the URL.
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
-import { api, unwrap, type Schemas } from "../api/client";
+import type { Schemas } from "../api/client";
 import { Pip } from "../brand/Pip";
 import { accentStyle, type Accent } from "../grid/accents";
 import { StateGlyph } from "../grid/StateGlyph";
 import type { CellState } from "../grid/states";
-import { formatDate, formatDateTime, formatDateTimeIn, MIDPOINT, numberFormatter } from "../lib/format";
+import { formatDate, formatDateTime, MIDPOINT, numberFormatter } from "../lib/format";
 import { springs, stagger } from "../motion/tokens";
 import { RecordsView } from "../records/RecordsView";
-import { projectConfigsQuery, projectOverviewQuery, projectQuery, projectRunsQuery, projectsQuery, schedulesQuery } from "../records/queries";
+import { projectConfigsQuery, projectOverviewQuery, projectQuery, projectRunsQuery, projectsQuery } from "../records/queries";
+import { ProjectSchedules } from "../schedules/Schedules";
 import type { RecordsSearch } from "../records/search";
 import { OverviewBody } from "../run/Report";
 import { buttonClass } from "../ui/buttons";
 import { Container, PageTitle } from "../ui/Page";
-import { showToast } from "../ui/toast";
 
 type Project = Schemas["Project"];
 type RunSummary = Schemas["RunSummary"];
@@ -240,47 +240,6 @@ function Searches({ project }: { project: Project }) {
   );
 }
 
-function Schedules({ project }: { project: Project }) {
-  const navigate = useNavigate();
-  const configs = useQuery(projectConfigsQuery(project.name));
-  const schedules = useQuery(schedulesQuery);
-  const runNow = useMutation({
-    mutationFn: (id: number) => unwrap(api.POST("/api/v1/schedules/{schedule_id}/run", { params: { path: { schedule_id: id } } })),
-    onSuccess: (run) => void navigate({ to: "/runs/$runId", params: { runId: String(run.run_id) } }),
-    onError: (error: Error) => showToast({ title: "Couldn’t start it", description: error.message, tone: "error" }),
-  });
-  if (configs.isPending || schedules.isPending) return <div className="h-48 animate-pulse rounded-lg bg-paper-2" aria-busy="true" aria-label="Loading schedules" />;
-  if (configs.isError) return <Problem title="Couldn’t load the saved searches." error={configs.error} onRetry={() => void configs.refetch()} />;
-  if (schedules.isError) return <Problem title="Couldn’t load the schedules." error={schedules.error} onRetry={() => void schedules.refetch()} />;
-  const ids = new Set(configs.data.items.map((config) => config.id));
-  const mine = schedules.data.items.filter((schedule) => ids.has(schedule.saved_config_id));
-  if (!mine.length) return <p className="text-ink-2">No schedules repeat this project’s searches yet.</p>;
-  return (
-    <ul className="grid gap-3" data-testid="project-schedules">
-      {mine.map((schedule) => (
-        <li key={schedule.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg border-2 border-rule bg-surface p-4">
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold [overflow-wrap:anywhere]">
-              {schedule.name || schedule.config_name}
-              {schedule.enabled ? null : <span className="ml-2 rounded-pill bg-paper-2 px-2 py-0.5 text-sm font-normal">off</span>}
-            </p>
-            <p className="text-sm text-ink-2">
-              <code className="font-mono">{schedule.cron}</code>
-              {MIDPOINT}
-              {schedule.timezone}
-              {schedule.only_new ? `${MIDPOINT}only what’s new` : ""}
-            </p>
-            {schedule.next_runs?.length ? <p className="text-sm">Next: {schedule.next_runs.map((when) => formatDateTimeIn(when, schedule.timezone)).join("; ")}</p> : null}
-          </div>
-          <Button className={buttonClass("secondary")} isDisabled={runNow.isPending} onPress={() => runNow.mutate(schedule.id)}>
-            Run now
-          </Button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 const TAB_LABELS: Record<ProjectTab, string> = {
   overview: "Overview",
   finds: "Every find",
@@ -375,7 +334,7 @@ export function ProjectPage({ projectId, search, onSearch }: { projectId: number
           <Searches project={data} />
         </TabPanel>
         <TabPanel id="schedules" className="pt-6 outline-none">
-          <Schedules project={data} />
+          <ProjectSchedules projectName={data.name} />
         </TabPanel>
       </Tabs>
     </Container>
