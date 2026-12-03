@@ -134,7 +134,7 @@ export function RecordsTable({
         sortDescriptor={toDescriptor(sort)}
         onSortChange={(descriptor) => onSort(fromDescriptor(descriptor))}
         onRowAction={(key) => onOpen(Number(key))}
-        className="w-full min-w-[64rem] border-separate border-spacing-0 text-[0.9375rem]"
+        className="w-full min-w-[84rem] border-separate border-spacing-0 text-[0.9375rem]"
       >
         <TableHeader>
           <Header id="score" title="Overall score, as the workbook's Score column">Score</Header>
@@ -167,12 +167,12 @@ export function RecordsTable({
                   <span className="underline decoration-rule-strong decoration-2 underline-offset-4">{record.name}</span>
                   {record.suppressed.length ? <span className="mt-0.5 block text-[0.8125rem] font-normal text-tangerine-deep">Flagged: {record.suppressed.join(", ")}</span> : null}
                 </Cell>
-                {showChange ? <Cell className={cell}>{record.change ? <ChangeBadge change={record.change as Change} reason={record.change_reason} /> : null}</Cell> : null}
+                {showChange ? <Cell className={`${cell} min-w-[8.5rem]`}>{record.change ? <ChangeBadge change={record.change as Change} reason={record.change_reason} /> : null}</Cell> : null}
                 <Cell className={cell}>{record.category ?? ""}</Cell>
                 <Cell className={cell}>{record.area ?? record.place ?? ""}</Cell>
                 <Cell className={`${cell} whitespace-nowrap tabular`}>{record.phone ?? ""}</Cell>
-                <Cell className={`${cell} [overflow-wrap:anywhere]`}>{record.email ?? ""}</Cell>
-                <Cell className={`${cell} [overflow-wrap:anywhere]`}>
+                <Cell className={`${cell} min-w-[13rem] [overflow-wrap:anywhere]`}>{record.email ?? ""}</Cell>
+                <Cell className={`${cell} min-w-[13rem] [overflow-wrap:anywhere]`}>
                   {website ? (
                     <a href={website} target="_blank" rel="noreferrer noopener" className="font-semibold underline decoration-2 underline-offset-4">
                       {shortUrl(website)}
