@@ -110,14 +110,31 @@ export function describeCron(cron: string): string {
   return plan ? describePlan(plan) : `Cron: ${cron}`;
 }
 
-/** Every IANA timezone the browser knows, the viewer's own first. */
+// Browsers still list some zones by their old names (Chromium: Asia/Calcutta); people and the
+// IANA database now use the new ones, and the API takes either.
+const RENAMED: Record<string, string> = {
+  "Asia/Calcutta": "Asia/Kolkata",
+  "Asia/Katmandu": "Asia/Kathmandu",
+  "Asia/Rangoon": "Asia/Yangon",
+  "Asia/Saigon": "Asia/Ho_Chi_Minh",
+  "Europe/Kiev": "Europe/Kyiv",
+  "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+  "Atlantic/Faeroe": "Atlantic/Faroe",
+};
+
+/** A timezone under its current IANA name. */
+export function currentZoneName(zone: string): string {
+  return RENAMED[zone] ?? zone;
+}
+
+/** Every IANA timezone the browser knows, under current names, the viewer's own first. */
 export function timezones(): string[] {
-  const own = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const own = currentZoneName(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC");
   let all: string[];
   try {
     all = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
   } catch {
     all = [];
   }
-  return [...new Set([own, "UTC", ...all])];
+  return [...new Set([own, "UTC", ...all.map(currentZoneName)])];
 }

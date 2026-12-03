@@ -15,6 +15,7 @@ import { SettingsFrame, settingsQuery } from "./Frame";
 
 type Target = Schemas["NotificationOut"];
 type Kind = "desktop" | "webhook" | "email";
+type EventId = (typeof EVENTS)[number]["id"];
 
 const EVENTS = [
   { id: "run_completed", label: "A search finished" },
@@ -235,7 +236,7 @@ function NewTargetDialog({ isOpen, onOpenChange, local }: { isOpen: boolean; onO
   const [secret, setSecret] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [events, setEvents] = useState<string[]>(EVENTS.map((e) => e.id));
+  const [events, setEvents] = useState<EventId[]>(EVENTS.map((e) => e.id));
   const recipients = to
     .split(/[,;\s]+/)
     .map((s) => s.trim())

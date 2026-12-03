@@ -67,7 +67,7 @@ function TestButton({ provider }: { provider: Provider }) {
   });
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <Button className={buttonClass("quiet")} aria-label={`Test ${label(provider)}`} isDisabled={test.isPending} onPress={() => test.mutate()}>
+      <Button className={buttonClass("quiet")} aria-label={`Test: ${label(provider)}`} isDisabled={test.isPending} onPress={() => test.mutate()}>
         {test.isPending ? "Testing…" : "Test"}
       </Button>
       <span role="status" className="text-sm">
@@ -126,13 +126,13 @@ function ChainItem({
         {provider.bills_separately ? <Pill tone="info">Billed separately</Pill> : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button className={buttonClass("quiet")} aria-label={`Move ${name} up`} isDisabled={index === 0} onPress={() => onMove(index, index - 1)}>
+        <Button className={buttonClass("quiet")} aria-label={`Move up: ${name}`} isDisabled={index === 0} onPress={() => onMove(index, index - 1)}>
           Move up
         </Button>
-        <Button className={buttonClass("quiet")} aria-label={`Move ${name} down`} isDisabled={index === count - 1} onPress={() => onMove(index, index + 1)}>
+        <Button className={buttonClass("quiet")} aria-label={`Move down: ${name}`} isDisabled={index === count - 1} onPress={() => onMove(index, index + 1)}>
           Move down
         </Button>
-        <Button className={buttonClass("quiet")} aria-label={`Stop using ${name}`} isDisabled={count === 1} onPress={onRemove}>
+        <Button className={buttonClass("quiet")} aria-label={`Stop using: ${name}`} isDisabled={count === 1} onPress={onRemove}>
           Stop using
         </Button>
         <TestButton provider={provider} />
@@ -211,7 +211,7 @@ function Chain({ providers, stored }: { providers: Provider[]; stored: Entry[] }
                   <span className="min-w-0 flex-1 font-semibold">{label(p)}</span>
                   <Pill tone={state.tone}>{state.text}</Pill>
                   {p.bills_separately ? <Pill tone="info">Billed separately</Pill> : null}
-                  <Button className={buttonClass("secondary")} aria-label={`Use ${label(p)}`} onPress={() => change([...order, p.name])}>
+                  <Button className={buttonClass("secondary")} aria-label={`Use it: ${label(p)}`} onPress={() => change([...order, p.name])}>
                     Use it
                   </Button>
                 </li>

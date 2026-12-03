@@ -407,7 +407,7 @@ function ImportDialog({ list, isOpen, onOpenChange }: { list: List; isOpen: bool
         {data ? (
           <div className="grid gap-4" data-testid="import-preview">
             <p>
-              <span className="font-semibold">{file?.name}</span>: {plural(data.read, "row", "rows")}.
+              <span className="font-semibold">{file?.name}</span>: {plural(data.read ?? 0, "row", "rows")}.
             </p>
             {data.by_header ? (
               <div>
@@ -560,7 +560,7 @@ export function ListPage({ listId, search, onSearch }: { listId: number; search:
             void unwrap(
               api.POST("/api/v1/suppression-lists/{list_id}/entries", {
                 params: { path: { list_id: listId } },
-                body: { entries: [{ kind: entry.kind, value: entry.value }] },
+                body: { entries: [{ kind: entry.kind as Kind, value: entry.value }] },
               }),
             ).then(refresh);
           },

@@ -68,7 +68,12 @@ export function ScheduleDialog({
   onSaved?: (saved: Schedule) => void;
 }) {
   const queryClient = useQueryClient();
-  const zones = useMemo(() => timezones(), []);
+  // A stored schedule's own zone stays choosable even if this browser doesn't list it.
+  const storedZone = schedule?.timezone;
+  const zones = useMemo(() => {
+    const known = timezones();
+    return storedZone && !known.includes(storedZone) ? [storedZone, ...known] : known;
+  }, [storedZone]);
   const startPlan = schedule ? fromCron(schedule.cron) : DEFAULT_PLAN;
   const [mode, setMode] = useState<"form" | "config">(startPlan ? "form" : "config");
   const [plan, setPlan] = useState<Plan>(startPlan ?? DEFAULT_PLAN);
@@ -274,7 +279,7 @@ export function ScheduleDialog({
             <p className="text-ink-2">Working out the dates…</p>
           ) : preview.data?.valid ? (
             <ol className="mt-1 grid gap-0.5">
-              {preview.data.next_runs.map((when) => (
+              {(preview.data.next_runs ?? []).map((when) => (
                 <li key={when}>
                   <Firing when={when} timezone={timezone} />
                 </li>
@@ -424,7 +429,7 @@ function ScheduleCard({ schedule, searches }: { schedule: Schedule; searches: Sa
           {schedule.only_new ? <Pill tone="info">Only what’s new</Pill> : <Pill>Everything</Pill>}
         </div>
       </div>
-      {schedule.enabled && schedule.next_runs.length ? (
+      {schedule.enabled && schedule.next_runs?.length ? (
         <div className="text-sm">
           <span className="font-semibold">Next: </span>
           {schedule.next_runs.map((when, i) => (

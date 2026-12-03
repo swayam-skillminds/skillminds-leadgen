@@ -83,7 +83,16 @@ export function formatDateTimeIn(iso: string | null | undefined, timeZone: strin
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   try {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone, timeZoneName: "short" }).format(date);
+    // Explicit parts: Intl refuses dateStyle / timeStyle together with timeZoneName.
+    return new Intl.DateTimeFormat(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone,
+      timeZoneName: "short",
+    }).format(date);
   } catch {
     return "";
   }
