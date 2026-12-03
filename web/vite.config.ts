@@ -82,5 +82,6 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
+    testTimeout: 15_000, // axe over a whole page takes seconds under a parallel run
   },
 });
