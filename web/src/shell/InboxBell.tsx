@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import { Button, Dialog, DialogTrigger, Heading, Popover } from "react-aria-components";
 import { api, unwrap } from "../api/client";
 import { inboxQuery } from "../api/queries";
-import { formatDateTime } from "../lib/format";
+import { Link } from "@tanstack/react-router";
+import { InboxList } from "../inbox/Inbox";
 import { duration, ease, springs } from "../motion/tokens";
 
 function BellGlyph() {
@@ -23,8 +24,8 @@ function BellGlyph() {
 }
 
 /** The inbox bell (A.7) with the workspace's real unread count (GET /inbox). It wiggles once
- * when a new item arrives (never on load). The full inbox panel comes in UI-5; this lists
- * the newest few. */
+ * when a new item arrives (never on load). The panel lists the newest twenty, grouped Today /
+ * Earlier, each linking to its run or setting (UI-5); /inbox has the rest. */
 export function InboxBell() {
   const inbox = useQuery(inboxQuery);
   const client = useQueryClient();
@@ -78,49 +79,48 @@ export function InboxBell() {
       </Button>
       <Popover placement="bottom end" offset={10} className="fb-popover w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-lg border-2 border-ink bg-surface text-ink shadow-lift">
         <Dialog ref={dialog} className="outline-none" aria-label="Inbox">
-          <div className="flex items-center justify-between border-b-2 border-rule bg-paper-2 px-4 py-2.5">
-            <Heading slot="title" className="font-display text-lg font-bold">
-              Inbox
-            </Heading>
-            {unread > 0 ? (
-              <Button
-                onPress={() => readAll.mutate()}
-                isDisabled={readAll.isPending}
-                className="press rounded-pill px-3 py-1.5 text-[0.8125rem] font-semibold underline decoration-2 underline-offset-4 data-[hovered]:bg-surface"
-              >
-                {readAll.isPending ? "Marking…" : "Mark all read"}
-              </Button>
-            ) : null}
-          </div>
-          {inbox.isPending ? <p className="px-4 py-3 text-sm text-ink-2">Loading the inbox…</p> : null}
-          {inbox.isError ? (
-            <div className="px-4 py-3 text-sm">
-              <p>Couldn’t load the inbox: {inbox.error.message}</p>
-              <Button onPress={() => inbox.refetch()} className="press mt-2 font-semibold underline decoration-2 underline-offset-4">
-                Try again
-              </Button>
-            </div>
-          ) : null}
-          {readAll.isError ? <p className="px-4 pt-2 text-sm">Couldn’t mark them read: {readAll.error.message}</p> : null}
-          {inbox.data && inbox.data.items.length === 0 ? (
-            <p className="px-4 py-4 text-sm text-ink-2">All quiet. Finished searches, problems and new sources to review show up here.</p>
-          ) : null}
-          {inbox.data && inbox.data.items.length > 0 ? (
-            // A scroll box takes focus, so keyboard users can scroll a long inbox (axe: scrollable-region-focusable).
-            <ul className="max-h-80 overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy" tabIndex={0} aria-label="Latest">
-              {inbox.data.items.map((item) => (
-                <li key={item.id} className="border-b border-rule px-4 py-2.5 last:border-b-0">
-                  <p className={["text-sm", item.read ? "text-ink-2" : "font-semibold"].join(" ")}>
-                    {item.read ? null : <span className="sr-only">Unread: </span>}
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-ink-2">
-                    <time dateTime={item.created_at}>{formatDateTime(item.created_at)}</time>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          {({ close }) => (
+            <>
+              <div className="flex items-center justify-between border-b-2 border-rule bg-paper-2 px-4 py-2.5">
+                <Heading slot="title" className="font-display text-lg font-bold">
+                  Inbox
+                </Heading>
+                {unread > 0 ? (
+                  <Button
+                    onPress={() => readAll.mutate()}
+                    isDisabled={readAll.isPending}
+                    className="press rounded-pill px-3 py-1.5 text-[0.8125rem] font-semibold underline decoration-2 underline-offset-4 data-[hovered]:bg-surface"
+                  >
+                    {readAll.isPending ? "Marking…" : "Mark all read"}
+                  </Button>
+                ) : null}
+              </div>
+              {inbox.isPending ? <p className="px-4 py-3 text-sm text-ink-2">Loading the inbox…</p> : null}
+              {inbox.isError ? (
+                <div className="px-4 py-3 text-sm">
+                  <p>Couldn’t load the inbox: {inbox.error.message}</p>
+                  <Button onPress={() => inbox.refetch()} className="press mt-2 font-semibold underline decoration-2 underline-offset-4">
+                    Try again
+                  </Button>
+                </div>
+              ) : null}
+              {readAll.isError ? <p className="px-4 pt-2 text-sm">Couldn’t mark them read: {readAll.error.message}</p> : null}
+              {inbox.data && inbox.data.items.length === 0 ? (
+                <p className="px-4 py-4 text-sm text-ink-2">All quiet. Finished searches, problems and new sources to review show up here.</p>
+              ) : null}
+              {inbox.data && inbox.data.items.length > 0 ? (
+                // A scroll box takes focus, so keyboard users can scroll a long inbox (axe: scrollable-region-focusable).
+                <div className="max-h-96 overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy" tabIndex={0} role="region" aria-label="Latest">
+                  <InboxList items={inbox.data.items} compact onNavigate={close} />
+                </div>
+              ) : null}
+              <div className="border-t-2 border-rule px-4 py-2.5">
+                <Link to="/inbox" onClick={close} className="text-sm font-semibold underline decoration-2 underline-offset-4">
+                  See everything{inbox.data && inbox.data.total > inbox.data.items.length ? ` (${inbox.data.total})` : ""}
+                </Link>
+              </div>
+            </>
+          )}
         </Dialog>
       </Popover>
     </DialogTrigger>

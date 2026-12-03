@@ -11,11 +11,13 @@ import { formatDateTime } from "../lib/format";
 import { springs, stagger } from "../motion/tokens";
 import { buttonClass } from "../ui/buttons";
 import { Container } from "../ui/Page";
+import { StatusBoard } from "./StatusBoard";
 
 type RunSummary = Schemas["RunSummary"];
 
 // Home for a returning visitor (UI-REDESIGN-PROMPT A.7): a greeting, one big New search,
-// and the workspace's real recent searches as little maps. The full status board is UI-5.
+// the status board (UI-5: running now, finished since you last looked, needs attention,
+// coming up) and the workspace's real recent searches as little maps.
 function greeting(now = new Date()) {
   const hour = now.getHours();
   return hour < 5 ? "Burning the midnight oil" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -187,6 +189,10 @@ export function Home() {
         </Container>
       </section>
       {/* min-height: loading, empty and loaded states take about the same room (no shift). */}
+      <Container className="pt-12">
+        <h2 className="mb-6 font-display text-3xl font-extrabold tracking-[-0.025em]">How things stand</h2>
+        <StatusBoard />
+      </Container>
       <Container className="min-h-[30rem] py-12">
         <h2 className="mb-6 font-display text-3xl tracking-[-0.025em] font-extrabold">Recent searches</h2>
         <Recent />

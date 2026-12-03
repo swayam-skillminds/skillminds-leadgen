@@ -17,8 +17,8 @@ export const healthQuery = queryOptions({
 });
 
 export const inboxQuery = queryOptions({
-  queryKey: ["inbox", { limit: 5 }],
-  queryFn: () => unwrap(api.GET("/api/v1/inbox", { params: { query: { limit: 5 } } })),
+  queryKey: ["inbox", { limit: 20 }],
+  queryFn: () => unwrap(api.GET("/api/v1/inbox", { params: { query: { limit: 20 } } })),
   refetchInterval: 30_000,
 });
 

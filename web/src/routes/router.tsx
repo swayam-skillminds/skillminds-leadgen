@@ -4,7 +4,9 @@ import { AppShell } from "../shell/AppShell";
 import { isStep, type Step } from "../new/draft";
 import { hasBeenWelcomed, Welcome } from "../welcome/Welcome";
 import { validateRecordsSearch, type RecordsSearch } from "../records/search";
-import { NotBuilt, NotFound, RouteError } from "./pages";
+import { validateListSearch, type ListSearch } from "../lists/search";
+import { SOURCE_TABS, type SourceTab } from "../sources/tabs";
+import { NotFound, RouteError } from "./pages";
 
 // Only the shell and the welcome page's first viewport are in the main chunk; every other
 // screen loads on demand (and on hover/focus of its link: defaultPreload "intent").
@@ -15,12 +17,89 @@ const RunPage = lazy(() => import("../run/RunPage").then((m) => ({ default: m.Ru
 const SystemPage = lazy(() => import("./SystemPage").then((m) => ({ default: m.SystemPage })));
 const RunRecordsPage = lazy(() => import("../run/RunRecordsPage").then((m) => ({ default: m.RunRecordsPage })));
 const ProjectsList = lazy(() => import("../projects/Projects").then((m) => ({ default: m.ProjectsList })));
+const ListsPage = lazy(() => import("../lists/Lists").then((m) => ({ default: m.ListsPage })));
+const ListPage = lazy(() => import("../lists/Lists").then((m) => ({ default: m.ListPage })));
+const SourcesPage = lazy(() => import("../sources/Sources").then((m) => ({ default: m.SourcesPage })));
+const GeneralSettings = lazy(() => import("../settings/General").then((m) => ({ default: m.GeneralSettings })));
+const KeysSettings = lazy(() => import("../settings/Keys").then((m) => ({ default: m.KeysSettings })));
+const AISettings = lazy(() => import("../settings/AI").then((m) => ({ default: m.AISettings })));
+const NotificationsSettings = lazy(() => import("../settings/Notifications").then((m) => ({ default: m.NotificationsSettings })));
+const DataSettings = lazy(() => import("../settings/Data").then((m) => ({ default: m.DataSettings })));
+const BundlesSettings = lazy(() => import("../settings/Bundles").then((m) => ({ default: m.BundlesSettings })));
+const InboxPage = lazy(() => import("../inbox/Inbox").then((m) => ({ default: m.InboxPage })));
 const ProjectPage = lazy(() => import("../projects/Projects").then((m) => ({ default: m.ProjectPage })));
 
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
 
 const page = (path: string, component: () => React.ReactNode) =>
   createRoute({ getParentRoute: () => rootRoute, path, component });
+
+/** A lazily loaded screen without search parameters. */
+const lazyPage = (path: string, Screen: React.ComponentType) =>
+  page(path, () => (
+    <Suspense fallback={null}>
+      <Screen />
+    </Suspense>
+  ));
+
+// UI-5: a list's entries, with the search box, kind filter and page in the URL.
+const listRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/lists/$listId",
+  validateSearch: validateListSearch,
+  component: function ListRoute() {
+    const { listId } = listRoute.useParams();
+    const search = listRoute.useSearch();
+    const navigate = listRoute.useNavigate();
+    const onSearch = useCallback(
+      (next: ListSearch) => void navigate({ search: next, replace: true, resetScroll: false, viewTransition: false }),
+      [navigate],
+    );
+    return (
+      <Suspense fallback={null}>
+        <ListPage key={listId} listId={Number(listId)} search={search} onSearch={onSearch} />
+      </Suspense>
+    );
+  },
+});
+
+const sourcesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/sources",
+  // An inbox item "candidate sources proposed" opens ?tab=candidates.
+  validateSearch: (search: Record<string, unknown>): { tab?: SourceTab } => ({
+    tab: SOURCE_TABS.includes(search.tab as SourceTab) && search.tab !== "sources" ? (search.tab as SourceTab) : undefined,
+  }),
+  component: function SourcesRoute() {
+    const { tab } = sourcesRoute.useSearch();
+    const navigate = sourcesRoute.useNavigate();
+    return (
+      <Suspense fallback={null}>
+        <SourcesPage
+          tab={tab ?? "sources"}
+          onTab={(next) => void navigate({ search: { tab: next === "sources" ? undefined : next }, replace: true, resetScroll: false, viewTransition: false })}
+        />
+      </Suspense>
+    );
+  },
+});
+
+const keysRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/settings/keys",
+  // "not run (key missing)" cells and inbox items link here with the key's name (A.5).
+  validateSearch: (search: Record<string, unknown>) => ({
+    secret: typeof search.secret === "string" ? search.secret : undefined,
+  }),
+  component: function KeysRoute() {
+    const { secret } = keysRoute.useSearch();
+    return (
+      <Suspense fallback={null}>
+        <KeysSettings highlight={secret} />
+      </Suspense>
+    );
+  },
+});
 
 /** The front door: the welcome tour for a first-time visitor, Home after that. */
 function Front() {
@@ -156,23 +235,17 @@ const routeTree = rootRoute.addChildren([
     </Suspense>
   )),
   projectRoute,
-  page("/lists", () => <NotBuilt title="Lists" phase="UI-5" what="Suppression lists and erasure requests" />),
-  page("/sources", () => <NotBuilt title="Sources" phase="UI-5" what="Every source, its health and its terms" />),
-  page("/settings", () => <NotBuilt title="Settings" phase="UI-5" what="Keys, AI, notifications and data settings" />),
-  page("/settings/system", () => (
-    <Suspense fallback={null}>
-      <SystemPage />
-    </Suspense>
-  )),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/settings/keys",
-    // "not run (key missing)" cells link here with the key's name (A.5).
-    validateSearch: (search: Record<string, unknown>) => ({
-      secret: typeof search.secret === "string" ? search.secret : undefined,
-    }),
-    component: () => <NotBuilt title="Keys" phase="UI-5" what="Adding and replacing keys" />,
-  }),
+  lazyPage("/lists", ListsPage),
+  listRoute,
+  sourcesRoute,
+  lazyPage("/inbox", InboxPage),
+  lazyPage("/settings", GeneralSettings),
+  keysRoute,
+  lazyPage("/settings/ai", AISettings),
+  lazyPage("/settings/notifications", NotificationsSettings),
+  lazyPage("/settings/data", DataSettings),
+  lazyPage("/settings/bundles", BundlesSettings),
+  lazyPage("/settings/system", SystemPage),
   // The living style guide (/specimen): outside the navigation, loaded only when opened.
   createRoute({
     getParentRoute: () => rootRoute,
