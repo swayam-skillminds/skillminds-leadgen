@@ -62,14 +62,14 @@ on them, ≥ 6:1); text in an accent hue uses its `-deep` shade.
 | `rule-strong` | `#857a68` | `#77819f` | control borders (≥ 3:1) |
 | `navy` | `#1f3864` | `#a9c1ff` | **the interaction colour** (workbook navy by day, a glowing periwinkle at night) |
 | `on-navy` | `#ffffff` | `#0f1526` | text on navy |
-| `tangerine` / `-soft` / `-deep` | `#ff7a3d` / `#ffe1d0` / `#a83c08` | `#ff8a52` / `#3b2419` / `#ff8a52` | local businesses, the circled word, "start here" |
-| `mint` / `-soft` / `-deep` | `#4fd1a1` / `#d2f4e6` / `#0d7552` | `#5ee0b0` / `#12362c` / `#5ee0b0` | hiring, done, success |
-| `sky` / `-soft` / `-deep` | `#6cb8ff` / `#dbedff` / `#1d5ea6` | `#7cc4ff` / `#142b48` / `#7cc4ff` | funding and news, links in illustrations |
+| `tangerine` / `-soft` / `-deep` | `#ff7a3d` / `#ffe1d0` / `#a83c08` | `#ff8a52` / `#3b2419` / `#ff9b6a` | local businesses, the circled word, "start here" |
+| `mint` / `-soft` / `-deep` | `#4fd1a1` / `#d2f4e6` / `#0d7552` | `#5ee0b0` / `#12362c` / `#6ee8bb` | hiring, done, success |
+| `sky` / `-soft` / `-deep` | `#6cb8ff` / `#dbedff` / `#1d5ea6` | `#7cc4ff` / `#142b48` / `#8ccbff` | funding and news, links in illustrations |
 | `sunflower` / `-soft` / `-deep` | `#ffc93c` / `#fff0c2` / `#855600` | `#ffd45c` / `#3a3015` / `#ffd45c` | Pip, "key missing", celebration |
 | `score-low` / `-mid` / `-high` | `#ffc6bb` / `#ffe596` / `#bdeccd` | same, with dark text | score fills only (red / amber / green meaning kept) |
 
 - **Night expedition** is composed, not inverted: deep ink-blue sky, warm off-white text, accents
-  brighten and glow (a soft coloured shadow on stickers and running tiles).
+  brighten, and stickers get a soft, offset, accent-tinted shadow (running tiles keep their pulse, no glow).
 - **Lead-type accents** (one per block, for headers, done tiles and progress bars): local
   businesses tangerine, hiring mint, funding and news sky, decision-makers sunflower, digital audit
   sky, tenders mint, new registrations tangerine, tech stack sunflower, app store mint. They repeat
@@ -80,20 +80,20 @@ on them, ≥ 6:1); text in an accent hue uses its `-deep` shade.
 
 | Role | Face | Setting |
 |---|---|---|
-| Display (headlines, big numbers, wordmark) | **Bricolage Grotesque** (variable, `opsz` + `wght`, OFL, Fontsource, self-hosted) | 700–800, tracking −0.03 em, optical size follows the size, so big headlines get its ink-trapped display cut |
+| Display (headlines, big numbers, wordmark) | **Bricolage Grotesque** (variable, `opsz` + `wght`, OFL, Fontsource, self-hosted) | 700–800; tracking −0.035 em at display size, −0.03 em for section headings, −0.025 em for block titles, −0.012 em for card titles; optical size follows the size, so big headlines get its ink-trapped display cut |
 | Body and data | **Atkinson Hyperlegible Next** (variable, roman + italic) | 400/600, 1.55 line height, 65 ch measure |
 | Figures in data | **Atkinson Hyperlegible Mono** | tabular counts in cells and tables |
 | Fallbacks | Noto Sans Devanagari, Noto Sans Arabic | by `unicode-range`, only when such a name is on screen |
 
-Scale (rem): 0.8125 small · 1 body · 1.25 lead · 1.5 h3 · 2.25 h2 · `clamp(2.75, 6vw+1, 5.75)` display.
+Scale (rem): 0.8125 small · 1 body · 1.25 lead · 1.25 card title · 1.875 block title · `clamp(2.25, 3vw+1.25, 3.75)` section heading (3.5 max on app pages) · `clamp(2.75, 6vw+1, 5.75)` display.
 Why Bricolage: the brief recommends it; it is characterful (ink traps, a quirky optical-size axis)
 without being a novelty face, it is not on impeccable's list of over-used display faces, and it
 pairs with Atkinson's open forms.
 
 ## 5. Shape and depth
 
-- Radii: `sm` 8 px (chips, tiles' outer), `md` 14 px (buttons, inputs), `lg` 22 px (cards), `xl` 32 px
-  (hero bubble), `pill`. Grid tiles 6 px.
+- Radii: `tile` 6 px (map tiles, headers), `sm` 8 px (labels), `md` 14 px (inputs, icon plates), `lg` 22 px
+  (cards, popovers), `xl` 32 px (speech bubbles), `pill` (buttons, chips, nav links, switches).
 - **Speech bubbles** (a rounded box with a tail) for Pip's lines and the hero input; **stickers** (ink
   outline, flat fill, slight rotation) for lead-type cards and illustrations.
 - Shadows are offset with a soft blur and tinted from ink (`shadow-sm`, `shadow-md`, `shadow-lift`);
@@ -158,8 +158,9 @@ where its pose is the only thing on screen, where it carries a label ("Pip is ex
   gradients, no photos. Small rotation (−4° to 4°) for stickers.
 - Illustrations live in empty states, the welcome story, onboarding, errors and the 404. Never in
   data views.
-- One annotation per view (a circle, underline or arrow in tangerine-deep / tangerine), drawn in
-  once, pointing at the one thing that matters.
+- Annotations point at the one thing that matters in a view: on the welcome hero, the circled
+  word and the dotted route from Pip to the brief (with its "start here" note); elsewhere at most
+  one. Tangerine / tangerine-deep, drawn in once.
 - Demo scenes (welcome page) carry **no numbers** and are labelled "Example".
 
 ## 9. Voice and microcopy

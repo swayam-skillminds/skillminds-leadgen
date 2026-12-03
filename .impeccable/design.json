@@ -1,0 +1,1330 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-18T02:23:39+00:00",
+  "title": "Design System: Fieldbook",
+  "extensions": {
+    "themes": {
+      "mechanism": "Tokens hang off [data-theme=light|dark] (and :root for light) in web/src/styles/index.css; the frontmatter's night- keys are the [data-theme=dark] values of the same --fb-* variables. A subtree can show the other theme.",
+      "source": "web/src/styles/index.css"
+    },
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1a2238",
+        "cssVar": "--fb-ink",
+        "theme": "light",
+        "tonalRamp": [
+          "#05091d",
+          "#1c243a",
+          "#384159",
+          "#57617a",
+          "#77829d",
+          "#99a5c1",
+          "#bdc9e6",
+          "#e8eefe"
+        ],
+        "nightCounterpart": "night-ink"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#4d5670",
+        "cssVar": "--fb-ink-2",
+        "theme": "light",
+        "tonalRamp": [
+          "#05091d",
+          "#1d243b",
+          "#39415a",
+          "#57607b",
+          "#78829e",
+          "#9aa4c2",
+          "#bec9e7",
+          "#e8eefe"
+        ],
+        "nightCounterpart": "night-ink-2"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Notebook Paper",
+        "canonical": "#fbf6ec",
+        "cssVar": "--fb-paper",
+        "theme": "light",
+        "tonalRamp": [
+          "#0e0b05",
+          "#28251d",
+          "#45423a",
+          "#656158",
+          "#868279",
+          "#a9a49b",
+          "#cdc9bf",
+          "#f3eee4"
+        ],
+        "nightCounterpart": "night-paper"
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Sunken Paper",
+        "canonical": "#f3eadb",
+        "cssVar": "--fb-paper-2",
+        "theme": "light",
+        "tonalRamp": [
+          "#100a02",
+          "#2b2419",
+          "#484135",
+          "#686053",
+          "#898174",
+          "#aca496",
+          "#d1c8b9",
+          "#f6edde"
+        ],
+        "nightCounterpart": "night-paper-2"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Card Stock",
+        "canonical": "#fffdf8",
+        "cssVar": "--fb-surface",
+        "theme": "light",
+        "tonalRamp": [
+          "#0c0b08",
+          "#262521",
+          "#43423e",
+          "#63615d",
+          "#84827e",
+          "#a7a5a0",
+          "#cbc9c4",
+          "#f0eee9"
+        ],
+        "nightCounterpart": "night-surface"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4d9c6",
+        "cssVar": "--fb-rule",
+        "theme": "light",
+        "tonalRamp": [
+          "#110a01",
+          "#2c2415",
+          "#4a4131",
+          "#69604f",
+          "#8b8170",
+          "#aea492",
+          "#d3c8b5",
+          "#f8edda"
+        ],
+        "nightCounterpart": "night-rule"
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#857a68",
+        "cssVar": "--fb-rule-strong",
+        "theme": "light",
+        "tonalRamp": [
+          "#120900",
+          "#2d2414",
+          "#4a4030",
+          "#6a604e",
+          "#8c816f",
+          "#afa391",
+          "#d3c7b4",
+          "#f9edd9"
+        ],
+        "nightCounterpart": "night-rule-strong"
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Outline",
+        "canonical": "#1a2238",
+        "cssVar": "--fb-outline",
+        "theme": "light",
+        "tonalRamp": [
+          "#05091d",
+          "#1c243a",
+          "#384159",
+          "#57617a",
+          "#77829d",
+          "#99a5c1",
+          "#bdc9e6",
+          "#e8eefe"
+        ],
+        "nightCounterpart": "night-outline"
+      },
+      "navy": {
+        "role": "primary",
+        "displayName": "Workbook Navy",
+        "canonical": "#1f3864",
+        "cssVar": "--fb-navy",
+        "theme": "light",
+        "tonalRamp": [
+          "#000826",
+          "#0b234d",
+          "#27416e",
+          "#466191",
+          "#6683b5",
+          "#87a6da",
+          "#adcafc",
+          "#e6effe"
+        ],
+        "nightCounterpart": "night-navy"
+      },
+      "on-navy": {
+        "role": "primary",
+        "displayName": "On Navy",
+        "canonical": "#ffffff",
+        "cssVar": "--fb-on-navy",
+        "theme": "light",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ],
+        "nightCounterpart": "night-on-navy"
+      },
+      "tangerine": {
+        "role": "secondary",
+        "displayName": "Tangerine",
+        "canonical": "#ff7a3d",
+        "cssVar": "--fb-tangerine",
+        "theme": "light",
+        "tonalRamp": [
+          "#190500",
+          "#421500",
+          "#6f2904",
+          "#9f400c",
+          "#d55403",
+          "#fd793b",
+          "#fdb699",
+          "#ffe9e1"
+        ],
+        "nightCounterpart": "night-tangerine"
+      },
+      "tangerine-soft": {
+        "role": "secondary",
+        "displayName": "Tangerine Soft",
+        "canonical": "#ffe1d0",
+        "cssVar": "--fb-tangerine-soft",
+        "theme": "light",
+        "tonalRamp": [
+          "#180600",
+          "#351f12",
+          "#543c2e",
+          "#745b4c",
+          "#977c6d",
+          "#bb9e8e",
+          "#e0c2b2",
+          "#feeadf"
+        ],
+        "nightCounterpart": "night-tangerine-soft"
+      },
+      "tangerine-deep": {
+        "role": "secondary",
+        "displayName": "Tangerine Deep",
+        "canonical": "#a83c08",
+        "cssVar": "--fb-tangerine-deep",
+        "theme": "light",
+        "tonalRamp": [
+          "#1b0400",
+          "#431402",
+          "#702809",
+          "#a43902",
+          "#cb5c32",
+          "#f38056",
+          "#feb59b",
+          "#feeae2"
+        ],
+        "nightCounterpart": "night-tangerine-deep"
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Mint",
+        "canonical": "#4fd1a1",
+        "cssVar": "--fb-mint",
+        "theme": "light",
+        "tonalRamp": [
+          "#010f08",
+          "#022d1e",
+          "#0a4e38",
+          "#167254",
+          "#129970",
+          "#38bf90",
+          "#65e5b4",
+          "#c4fee3"
+        ],
+        "nightCounterpart": "night-mint"
+      },
+      "mint-soft": {
+        "role": "secondary",
+        "displayName": "Mint Soft",
+        "canonical": "#d2f4e6",
+        "cssVar": "--fb-mint-soft",
+        "theme": "light",
+        "tonalRamp": [
+          "#010f09",
+          "#0e2b22",
+          "#2c493e",
+          "#4b695d",
+          "#6b8a7e",
+          "#8daea1",
+          "#b1d2c4",
+          "#d6f8ea"
+        ],
+        "nightCounterpart": "night-mint-soft"
+      },
+      "mint-deep": {
+        "role": "secondary",
+        "displayName": "Mint Deep",
+        "canonical": "#0d7552",
+        "cssVar": "--fb-mint-deep",
+        "theme": "light",
+        "tonalRamp": [
+          "#000f07",
+          "#042d1e",
+          "#014f36",
+          "#087350",
+          "#3b9671",
+          "#61ba93",
+          "#86dfb6",
+          "#c1ffe1"
+        ],
+        "nightCounterpart": "night-mint-deep"
+      },
+      "sky": {
+        "role": "secondary",
+        "displayName": "Sky",
+        "canonical": "#6cb8ff",
+        "cssVar": "--fb-sky",
+        "theme": "light",
+        "tonalRamp": [
+          "#000c1b",
+          "#002646",
+          "#054474",
+          "#0e64a5",
+          "#3a87cb",
+          "#5fabf1",
+          "#9ecefe",
+          "#e2f0fe"
+        ],
+        "nightCounterpart": "night-sky"
+      },
+      "sky-soft": {
+        "role": "secondary",
+        "displayName": "Sky Soft",
+        "canonical": "#dbedff",
+        "cssVar": "--fb-sky-soft",
+        "theme": "light",
+        "tonalRamp": [
+          "#020c18",
+          "#192634",
+          "#354452",
+          "#546372",
+          "#748495",
+          "#96a7b8",
+          "#bacbdd",
+          "#e2f0fe"
+        ],
+        "nightCounterpart": "night-sky-soft"
+      },
+      "sky-deep": {
+        "role": "secondary",
+        "displayName": "Sky Deep",
+        "canonical": "#1d5ea6",
+        "cssVar": "--fb-sky-deep",
+        "theme": "light",
+        "tonalRamp": [
+          "#000b1f",
+          "#02254b",
+          "#0a427b",
+          "#2162aa",
+          "#4584cf",
+          "#68a8f6",
+          "#a5ccfd",
+          "#e4f0fe"
+        ],
+        "nightCounterpart": "night-sky-deep"
+      },
+      "sunflower": {
+        "role": "secondary",
+        "displayName": "Sunflower",
+        "canonical": "#ffc93c",
+        "cssVar": "--fb-sunflower",
+        "theme": "light",
+        "tonalRamp": [
+          "#110a00",
+          "#302300",
+          "#533f04",
+          "#795d0c",
+          "#a37c01",
+          "#cd9d07",
+          "#f6c130",
+          "#feedc6"
+        ],
+        "nightCounterpart": "night-sunflower"
+      },
+      "sunflower-soft": {
+        "role": "secondary",
+        "displayName": "Sunflower Soft",
+        "canonical": "#fff0c2",
+        "cssVar": "--fb-sunflower-soft",
+        "theme": "light",
+        "tonalRamp": [
+          "#100a00",
+          "#2e2402",
+          "#4e4117",
+          "#6e6037",
+          "#8f8257",
+          "#b3a479",
+          "#d7c99c",
+          "#fdeec0"
+        ],
+        "nightCounterpart": "night-sunflower-soft"
+      },
+      "sunflower-deep": {
+        "role": "secondary",
+        "displayName": "Sunflower Deep",
+        "canonical": "#855600",
+        "cssVar": "--fb-sunflower-deep",
+        "theme": "light",
+        "tonalRamp": [
+          "#130900",
+          "#352002",
+          "#5a3b09",
+          "#855600",
+          "#a87732",
+          "#cd9a56",
+          "#f3be7a",
+          "#feebd5"
+        ],
+        "nightCounterpart": "night-sunflower-deep"
+      },
+      "on-accent": {
+        "role": "secondary",
+        "displayName": "On Accent",
+        "canonical": "#1a2238",
+        "cssVar": "--fb-on-accent",
+        "theme": "light",
+        "tonalRamp": [
+          "#05091d",
+          "#1c243a",
+          "#384159",
+          "#57617a",
+          "#77829d",
+          "#99a5c1",
+          "#bdc9e6",
+          "#e8eefe"
+        ],
+        "nightCounterpart": "night-on-accent"
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "Cream",
+        "canonical": "#fff6dc",
+        "cssVar": "--fb-cream",
+        "theme": "light",
+        "tonalRamp": [
+          "#100a00",
+          "#2b2410",
+          "#49412c",
+          "#69614a",
+          "#8a826b",
+          "#ada58c",
+          "#d2c9b0",
+          "#f7eed4"
+        ],
+        "nightCounterpart": "night-cream"
+      },
+      "score-low": {
+        "role": "tertiary",
+        "displayName": "Score Low",
+        "canonical": "#ffc6bb",
+        "cssVar": "--fb-score-low",
+        "theme": "light",
+        "tonalRamp": [
+          "#1e0100",
+          "#40160f",
+          "#61332b",
+          "#83534a",
+          "#a7736a",
+          "#cc968b",
+          "#f2baaf",
+          "#ffe9e5"
+        ],
+        "note": "Same value in both themes."
+      },
+      "score-mid": {
+        "role": "tertiary",
+        "displayName": "Score Mid",
+        "canonical": "#ffe596",
+        "cssVar": "--fb-score-mid",
+        "theme": "light",
+        "tonalRamp": [
+          "#100a00",
+          "#2e2401",
+          "#504007",
+          "#745f12",
+          "#988030",
+          "#bca355",
+          "#e1c779",
+          "#ffeebb"
+        ],
+        "note": "Same value in both themes."
+      },
+      "score-high": {
+        "role": "tertiary",
+        "displayName": "Score High",
+        "canonical": "#bdeccd",
+        "cssVar": "--fb-score-high",
+        "theme": "light",
+        "tonalRamp": [
+          "#000f05",
+          "#002e17",
+          "#224c33",
+          "#416c52",
+          "#628e72",
+          "#84b294",
+          "#a8d6b8",
+          "#cdfcdd"
+        ],
+        "note": "Same value in both themes."
+      },
+      "on-score": {
+        "role": "tertiary",
+        "displayName": "On Score",
+        "canonical": "#1a2238",
+        "cssVar": "--fb-on-score",
+        "theme": "light",
+        "tonalRamp": [
+          "#05091d",
+          "#1c243a",
+          "#384159",
+          "#57617a",
+          "#77829d",
+          "#99a5c1",
+          "#bdc9e6",
+          "#e8eefe"
+        ],
+        "note": "Same value in both themes."
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#f5efe3",
+        "cssVar": "--fb-ink",
+        "theme": "dark",
+        "tonalRamp": [
+          "#0f0b04",
+          "#29241c",
+          "#464138",
+          "#666156",
+          "#878277",
+          "#aaa499",
+          "#cec8bd",
+          "#f4eee2"
+        ]
+      },
+      "night-ink-2": {
+        "role": "neutral",
+        "displayName": "Night Slate Ink",
+        "canonical": "#b9bdcc",
+        "cssVar": "--fb-ink-2",
+        "theme": "dark",
+        "tonalRamp": [
+          "#080a14",
+          "#222430",
+          "#3e414e",
+          "#5d616e",
+          "#7e8290",
+          "#a0a4b3",
+          "#c4c8d8",
+          "#eaeefd"
+        ]
+      },
+      "night-paper": {
+        "role": "neutral",
+        "displayName": "Night Notebook Paper",
+        "canonical": "#0f1526",
+        "cssVar": "--fb-paper",
+        "theme": "dark",
+        "tonalRamp": [
+          "#060a1a",
+          "#1e2437",
+          "#3a4155",
+          "#596176",
+          "#798298",
+          "#9ba5bc",
+          "#bfc9e1",
+          "#e8eeff"
+        ]
+      },
+      "night-paper-2": {
+        "role": "neutral",
+        "displayName": "Night Sunken Paper",
+        "canonical": "#161e34",
+        "cssVar": "--fb-paper-2",
+        "theme": "dark",
+        "tonalRamp": [
+          "#04091d",
+          "#1c243b",
+          "#38415a",
+          "#56617b",
+          "#77829d",
+          "#99a5c1",
+          "#bdc9e7",
+          "#e8eefe"
+        ]
+      },
+      "night-surface": {
+        "role": "neutral",
+        "displayName": "Night Card Stock",
+        "canonical": "#1b2440",
+        "cssVar": "--fb-surface",
+        "theme": "dark",
+        "tonalRamp": [
+          "#040821",
+          "#1a233f",
+          "#36415f",
+          "#556080",
+          "#7581a3",
+          "#97a4c8",
+          "#bbc8ed",
+          "#e8eeff"
+        ]
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#2b3657",
+        "cssVar": "--fb-rule",
+        "theme": "dark",
+        "tonalRamp": [
+          "#030724",
+          "#192342",
+          "#354062",
+          "#536084",
+          "#7381a7",
+          "#95a4cc",
+          "#b9c8f1",
+          "#e8eefe"
+        ]
+      },
+      "night-rule-strong": {
+        "role": "neutral",
+        "displayName": "Night Pencil",
+        "canonical": "#77819f",
+        "cssVar": "--fb-rule-strong",
+        "theme": "dark",
+        "tonalRamp": [
+          "#05091f",
+          "#1c243c",
+          "#38415b",
+          "#57607d",
+          "#77819f",
+          "#9aa4c3",
+          "#bdc8e9",
+          "#e9eefe"
+        ]
+      },
+      "night-outline": {
+        "role": "neutral",
+        "displayName": "Night Outline",
+        "canonical": "#0a0f1c",
+        "cssVar": "--fb-outline",
+        "theme": "dark",
+        "tonalRamp": [
+          "#060b17",
+          "#1f2533",
+          "#3b4252",
+          "#5a6172",
+          "#7b8294",
+          "#9da5b8",
+          "#c1c9dc",
+          "#e8eefe"
+        ]
+      },
+      "night-navy": {
+        "role": "primary",
+        "displayName": "Glowing Periwinkle",
+        "canonical": "#a9c1ff",
+        "cssVar": "--fb-navy",
+        "theme": "dark",
+        "tonalRamp": [
+          "#020231",
+          "#122051",
+          "#2d3e73",
+          "#4b5e96",
+          "#6b80ba",
+          "#8ca3df",
+          "#b3c8fd",
+          "#e8eefe"
+        ]
+      },
+      "night-on-navy": {
+        "role": "primary",
+        "displayName": "Night On Navy",
+        "canonical": "#0f1526",
+        "cssVar": "--fb-on-navy",
+        "theme": "dark",
+        "tonalRamp": [
+          "#060a1a",
+          "#1e2437",
+          "#3a4155",
+          "#596176",
+          "#798298",
+          "#9ba5bc",
+          "#bfc9e1",
+          "#e8eeff"
+        ]
+      },
+      "night-tangerine": {
+        "role": "secondary",
+        "displayName": "Night Tangerine",
+        "canonical": "#ff8a52",
+        "cssVar": "--fb-tangerine",
+        "theme": "dark",
+        "tonalRamp": [
+          "#190500",
+          "#411600",
+          "#6d2b04",
+          "#9c420d",
+          "#cc5c1f",
+          "#f48048",
+          "#feb695",
+          "#feeae1"
+        ]
+      },
+      "night-tangerine-soft": {
+        "role": "secondary",
+        "displayName": "Night Tangerine Soft",
+        "canonical": "#3b2419",
+        "cssVar": "--fb-tangerine-soft",
+        "theme": "dark",
+        "tonalRamp": [
+          "#180500",
+          "#351f14",
+          "#543b30",
+          "#755a4e",
+          "#987b6e",
+          "#bb9e90",
+          "#e0c2b4",
+          "#ffeae0"
+        ]
+      },
+      "night-tangerine-deep": {
+        "role": "secondary",
+        "displayName": "Night Tangerine Deep",
+        "canonical": "#ff9b6a",
+        "cssVar": "--fb-tangerine-deep",
+        "theme": "dark",
+        "tonalRamp": [
+          "#190500",
+          "#3f1802",
+          "#6d2b00",
+          "#9d4204",
+          "#c36433",
+          "#ea8857",
+          "#ffb693",
+          "#feeae0"
+        ]
+      },
+      "night-mint": {
+        "role": "secondary",
+        "displayName": "Night Mint",
+        "canonical": "#5ee0b0",
+        "cssVar": "--fb-mint",
+        "theme": "dark",
+        "tonalRamp": [
+          "#000f08",
+          "#012d1f",
+          "#084e38",
+          "#137254",
+          "#0d9971",
+          "#36bf91",
+          "#63e5b5",
+          "#c3fee4"
+        ]
+      },
+      "night-mint-soft": {
+        "role": "secondary",
+        "displayName": "Night Mint Soft",
+        "canonical": "#12362c",
+        "cssVar": "--fb-mint-soft",
+        "theme": "dark",
+        "tonalRamp": [
+          "#000f0a",
+          "#072c23",
+          "#274a3f",
+          "#466a5e",
+          "#678c7f",
+          "#89afa2",
+          "#acd3c6",
+          "#d1f9eb"
+        ]
+      },
+      "night-mint-deep": {
+        "role": "secondary",
+        "displayName": "Night Mint Deep",
+        "canonical": "#6ee8bb",
+        "cssVar": "--fb-mint-deep",
+        "theme": "dark",
+        "tonalRamp": [
+          "#000f08",
+          "#032d1f",
+          "#004f39",
+          "#067355",
+          "#1c9873",
+          "#3ebe93",
+          "#69e4b7",
+          "#c1ffe4"
+        ]
+      },
+      "night-sky": {
+        "role": "secondary",
+        "displayName": "Night Sky",
+        "canonical": "#7cc4ff",
+        "cssVar": "--fb-sky",
+        "theme": "dark",
+        "tonalRamp": [
+          "#000c1a",
+          "#032741",
+          "#014670",
+          "#19669b",
+          "#4188c0",
+          "#65ace6",
+          "#99d0fe",
+          "#e1f1fe"
+        ]
+      },
+      "night-sky-soft": {
+        "role": "secondary",
+        "displayName": "Night Sky Soft",
+        "canonical": "#142b48",
+        "cssVar": "--fb-sky-soft",
+        "theme": "dark",
+        "tonalRamp": [
+          "#000a20",
+          "#0e2542",
+          "#2b4362",
+          "#4a6384",
+          "#6a84a7",
+          "#8ca7cb",
+          "#afccf1",
+          "#e5f0fe"
+        ]
+      },
+      "night-sky-deep": {
+        "role": "secondary",
+        "displayName": "Night Sky Deep",
+        "canonical": "#8ccbff",
+        "cssVar": "--fb-sky-deep",
+        "theme": "dark",
+        "tonalRamp": [
+          "#000c19",
+          "#012742",
+          "#06466e",
+          "#276695",
+          "#4b88b9",
+          "#6eacde",
+          "#9bd0fc",
+          "#e2f1fe"
+        ]
+      },
+      "night-sunflower": {
+        "role": "secondary",
+        "displayName": "Night Sunflower",
+        "canonical": "#ffd45c",
+        "cssVar": "--fb-sunflower",
+        "theme": "dark",
+        "tonalRamp": [
+          "#100a00",
+          "#2f2301",
+          "#523f06",
+          "#775e0f",
+          "#9f7e09",
+          "#c99f12",
+          "#eec44a",
+          "#feedc3"
+        ]
+      },
+      "night-sunflower-soft": {
+        "role": "secondary",
+        "displayName": "Night Sunflower Soft",
+        "canonical": "#3a3015",
+        "cssVar": "--fb-sunflower-soft",
+        "theme": "dark",
+        "tonalRamp": [
+          "#100a00",
+          "#2e2408",
+          "#4b4126",
+          "#6b6044",
+          "#8d8164",
+          "#b0a486",
+          "#d4c8a9",
+          "#faeece"
+        ]
+      },
+      "night-sunflower-deep": {
+        "role": "secondary",
+        "displayName": "Night Sunflower Deep",
+        "canonical": "#ffd45c",
+        "cssVar": "--fb-sunflower-deep",
+        "theme": "dark",
+        "tonalRamp": [
+          "#100a00",
+          "#2f2301",
+          "#523f06",
+          "#775e0f",
+          "#9f7e09",
+          "#c99f12",
+          "#eec44a",
+          "#feedc3"
+        ]
+      },
+      "night-on-accent": {
+        "role": "secondary",
+        "displayName": "Night On Accent",
+        "canonical": "#0f1526",
+        "cssVar": "--fb-on-accent",
+        "theme": "dark",
+        "tonalRamp": [
+          "#060a1a",
+          "#1e2437",
+          "#3a4155",
+          "#596176",
+          "#798298",
+          "#9ba5bc",
+          "#bfc9e1",
+          "#e8eeff"
+        ]
+      },
+      "night-cream": {
+        "role": "neutral",
+        "displayName": "Night Cream",
+        "canonical": "#fff3d1",
+        "cssVar": "--fb-cream",
+        "theme": "dark",
+        "tonalRamp": [
+          "#100a00",
+          "#2d2407",
+          "#4b4124",
+          "#6b6143",
+          "#8d8263",
+          "#b0a485",
+          "#d4c9a8",
+          "#faeecc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The welcome hero and the style guide title; one per page. Bricolage optical sizing on."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Welcome-page section headings and the style guide's section sample."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Operate-page section headings and big odometer counts (text-3xl)."
+      },
+      "title-sm": {
+        "displayName": "Title small",
+        "purpose": "Grid block titles, card names, the speech bubble label."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The paragraph under a hero or page title, about 46 to 60ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, 65ch measure."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and navigation."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Tile counts, part counts and summaries in Atkinson Mono with tabular figures."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "The 'Search complete' stamp only: the system's one uppercase setting."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 0 rgb(var(--fb-shadow) / 0.06), 0 2px 6px -2px rgb(var(--fb-shadow) / 0.14)",
+        "purpose": "Resting cards: grid blocks, recent-search cards."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 2px 0 rgb(var(--fb-shadow) / 0.06), 0 10px 24px -10px rgb(var(--fb-shadow) / 0.28)",
+        "purpose": "Raised: primary button at rest, the plan panel."
+      },
+      {
+        "name": "shadow-lift",
+        "value": "0 3px 0 rgb(var(--fb-shadow) / 0.08), 0 18px 36px -14px rgb(var(--fb-shadow) / 0.36)",
+        "purpose": "Lifted: the hero speech bubble, popovers, hover on primary buttons and sticker cards."
+      },
+      {
+        "name": "sticker",
+        "value": "border: 2.5px solid var(--fb-outline); box-shadow: 0 3px 0 rgb(var(--fb-shadow) / 0.12), 0 14px 28px -14px rgb(var(--fb-shadow) / 0.4), 0 calc(var(--fb-glow) * 12px) calc(var(--fb-glow) * 28px) calc(var(--fb-glow) * -12px) color-mix(in oklab, var(--fb-accent, transparent) 55%, transparent)",
+        "purpose": "Every sticker; the third layer is the night-only accent glow (--fb-glow is 0 by day, 1 at night)."
+      },
+      {
+        "name": "shadow-tint",
+        "value": "--fb-shadow: 26 34 56 (day) / 2 4 12 (night)",
+        "purpose": "Shadow colour channels, tinted from ink."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dur-instant",
+        "value": "80ms",
+        "purpose": "Focus, tooltips, badge digits."
+      },
+      {
+        "name": "dur-fast",
+        "value": "160ms",
+        "purpose": "Press, hover, chips, exits, page out."
+      },
+      {
+        "name": "dur-normal",
+        "value": "280ms",
+        "purpose": "Panels, page enter, tile pop, odometer roll, popover in, press spring-back."
+      },
+      {
+        "name": "dur-slow",
+        "value": "400ms",
+        "purpose": "The view's one hero move, the failed-tile shake, progress bars."
+      },
+      {
+        "name": "dur-story",
+        "value": "700ms",
+        "purpose": "Welcome scroll beats, annotation draw-in, Pip's celebration hop."
+      },
+      {
+        "name": "ease-enter",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Arrivals."
+      },
+      {
+        "name": "ease-move",
+        "value": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "Slides, indicators, shakes, progress."
+      },
+      {
+        "name": "ease-exit",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Leaving, faster than entering."
+      },
+      {
+        "name": "ease-spring",
+        "value": "linear(0, 0.18 7%, 0.62 18%, 0.95 30%, 1.06 42%, 1.04 52%, 1 64%, 0.995 78%, 1)",
+        "purpose": "CSS spring with one 6% overshoot: press release, tile pop."
+      },
+      {
+        "name": "spring-press",
+        "value": "stiffness 500, damping 30",
+        "purpose": "Buttons and toggles (Motion)."
+      },
+      {
+        "name": "spring-snappy",
+        "value": "stiffness 380, damping 30",
+        "purpose": "Moving indicators: the nav pill, the day/night knob."
+      },
+      {
+        "name": "spring-gentle",
+        "value": "stiffness 170, damping 22",
+        "purpose": "Cards and panels landing; Pip returning to rest."
+      },
+      {
+        "name": "spring-bouncy",
+        "value": "stiffness 420, damping 14",
+        "purpose": "Playful moments only: Pip, the stamp, sparkles, empty states."
+      },
+      {
+        "name": "stagger",
+        "value": "40ms per item, total at most 300ms",
+        "purpose": "Lists that appear as lists."
+      },
+      {
+        "name": "distance",
+        "value": "xs 4px, sm 8px, md 16px, lg 24px",
+        "purpose": "Travel distances (page enter rises 8px)."
+      },
+      {
+        "name": "pulse",
+        "value": "fb-pulse 1.6s ease-enter infinite, delay --wave * 90ms",
+        "purpose": "Running tiles' wave; paused off-screen."
+      },
+      {
+        "name": "pip-bob",
+        "value": "translateY(-2.5px), 1.4s ease-in-out infinite",
+        "purpose": "Exploring Pip; in view only."
+      },
+      {
+        "name": "glow",
+        "value": "sunflower 3px ring, scale 1 to 1.5, 1.1s ease-enter x3",
+        "purpose": "The workbook action when a search finishes; a still ring under reduced motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all animations and transitions 120ms, one iteration; pop and roll become a fade; no shake, pulse, press scale, view transitions or confetti; annotations shown drawn",
+        "purpose": "prefers-reduced-motion: reduce, plus MotionConfig reducedMotion=user."
+      },
+      {
+        "name": "pops-per-frame",
+        "value": "6",
+        "purpose": "At most six tiles pop or shake per frame; tiles never animate on load and never transition colour."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Header links appear; below it they live in the Menu popover."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Hero splits 7/5 with full-size Pip; sound and theme switches move into the header; bubble tail shows."
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "purpose": "Three-column card lists."
+      }
+    ],
+    "patterns": {
+      "graphPaper": "background-color var(--fb-paper); 1px lines of var(--fb-rule) at 70% every 28px both ways; heroes and Persuade bands only.",
+      "hatch": "repeating-linear-gradient(135deg, var(--fb-rule-strong) 0 1px, transparent 1px 6px): skipped (budget) tiles.",
+      "focus": "outline 3px solid var(--fb-navy), offset 2px, on every focusable element.",
+      "selection": "sunflower background, on-accent text.",
+      "leadTypeAccents": {
+        "local_business": "tangerine",
+        "hiring": "mint",
+        "funding_news": "sky",
+        "decision_makers": "sunflower",
+        "digital_audit": "sky",
+        "tenders": "mint",
+        "registrations": "tangerine",
+        "tech_stack": "sunflower",
+        "app_store": "mint"
+      }
+    },
+    "pip": {
+      "palette": {
+        "body": "sunflower",
+        "belly": "cream",
+        "beak_legs": "tangerine",
+        "hat": "mint",
+        "lenses_feather": "sky",
+        "outline": "outline, 3px"
+      },
+      "states": {
+        "idle": "binoculars on chest; blinks on mount, head tilt on hover",
+        "thinking": "head tilted, eyes up, thought bubble of cycling dots",
+        "exploring": "binoculars raised; pip-bob loop",
+        "celebrating": "wings up, hop over 700ms, sparkles on the bouncy spring; once",
+        "oops": "worried brows, sweat drop, one 400ms shake"
+      },
+      "a11y": "aria-hidden unless its pose is the only content (then role=img with a label)"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action per view: navy pill that lifts on hover and presses with a spring.",
+      "html": "<button class=\"ds-btn-primary\">Start exploring <svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"M4 10h11M11 5l5 5-5 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:none;border-radius:999px;background:var(--fb-navy, #1f3864);color:var(--fb-on-navy, #ffffff);font:600 0.9375rem/1.4 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;box-shadow:0 2px 0 rgb(26 34 56/.06),0 10px 24px -10px rgb(26 34 56/.28);cursor:pointer;transition:transform 280ms linear(0,.18 7%,.62 18%,.95 30%,1.06 42%,1.04 52%,1 64%,.995 78%,1),box-shadow 160ms ease}.ds-btn-primary:hover{transform:translateY(-1px);box-shadow:0 3px 0 rgb(26 34 56/.08),0 18px 36px -14px rgb(26 34 56/.36)}.ds-btn-primary:active{transform:scale(.96);transition-duration:0ms}.ds-btn-primary:focus-visible{outline:3px solid var(--fb-navy, #1f3864);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The outlined partner of a primary: card stock, 2 px ink border, pill.",
+      "html": "<button class=\"ds-btn-secondary\">Try a ready-made search</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid var(--fb-ink, #1a2238);border-radius:999px;background:var(--fb-surface, #fffdf8);color:var(--fb-ink, #1a2238);font:600 0.9375rem/1.4 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;cursor:pointer;transition:background-color 160ms ease,transform 280ms linear(0,.18 7%,.62 18%,.95 30%,1.06 42%,1.04 52%,1 64%,.995 78%,1)}.ds-btn-secondary:hover{background:var(--fb-paper-2, #f3eadb)}.ds-btn-secondary:active{transform:scale(.96);transition-duration:0ms}.ds-btn-secondary:focus-visible{outline:3px solid var(--fb-navy, #1f3864);outline-offset:2px}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "A tertiary action: ink text with a thick pencil underline that darkens on hover.",
+      "html": "<button class=\"ds-btn-quiet\">Skip to Home</button>",
+      "css": ".ds-btn-quiet{min-height:44px;padding:0 4px;border:none;background:none;color:var(--fb-ink, #1a2238);font:600 0.9375rem/1.4 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;text-decoration:underline;text-decoration-color:var(--fb-rule-strong, #857a68);text-decoration-thickness:2px;text-underline-offset:4px;cursor:pointer}.ds-btn-quiet:hover{text-decoration-color:var(--fb-ink, #1a2238)}.ds-btn-quiet:focus-visible{outline:3px solid var(--fb-navy, #1f3864);outline-offset:2px}"
+    },
+    {
+      "name": "Brief Input (speech bubble)",
+      "kind": "input",
+      "refersTo": "speech-bubble",
+      "description": "The hero call to action set in Pip's speech bubble: 3 px ink border, 32 px corners, a tail pointing at Pip.",
+      "html": "<form class=\"ds-bubble\"><svg class=\"ds-bubble-tail\" viewBox=\"0 0 40 32\" aria-hidden=\"true\"><path d=\"M4 31 L28 3 L26 31\" fill=\"var(--fb-surface, #fffdf8)\" stroke=\"var(--fb-ink, #1a2238)\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M5 31.5 H25\" stroke=\"var(--fb-surface, #fffdf8)\" stroke-width=\"4\"/></svg><label class=\"ds-bubble-label\" for=\"ds-brief\">Describe who you’re looking for</label><input id=\"ds-brief\" class=\"ds-brief-input\" placeholder=\"Wedding caterers in Pune…\"><p class=\"ds-bubble-hint\">A sentence is enough: who, and where.</p></form>",
+      "css": ".ds-bubble{position:relative;max-width:36rem;padding:16px;border:3px solid var(--fb-ink, #1a2238);border-radius:32px;background:var(--fb-surface, #fffdf8);color:var(--fb-ink, #1a2238);box-shadow:0 3px 0 rgb(26 34 56/.08),0 18px 36px -14px rgb(26 34 56/.36)}.ds-bubble-tail{position:absolute;top:-26px;right:64px;width:40px;height:32px}.ds-bubble-label{display:block;padding:0 4px 8px;font:700 1.125rem/1.4 'Bricolage Grotesque Variable',system-ui,sans-serif}.ds-brief-input{box-sizing:border-box;width:100%;min-height:56px;padding:0 16px;border:2px solid var(--fb-rule-strong, #857a68);border-radius:14px;background:var(--fb-paper, #fbf6ec);color:inherit;font:400 1.125rem/1.4 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif}.ds-brief-input::placeholder{color:var(--fb-ink-2, #4d5670)}.ds-brief-input:focus-visible{border-color:var(--fb-navy, #1f3864);outline:3px solid var(--fb-navy, #1f3864);outline-offset:2px}.ds-bubble-hint{margin:0;padding:12px 4px 0;font-size:.875rem;color:var(--fb-ink-2, #4d5670)}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Pill links in ink-2; a navy pill sits behind the active link and springs between links.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><a href=\"#\" aria-current=\"page\">Home</a><a href=\"#\">Projects</a><a href=\"#\">New search</a><a href=\"#\">Settings</a></nav>",
+      "css": ".ds-nav{display:flex;gap:2px;padding:10px 16px;border-bottom:2px solid var(--fb-rule, #e4d9c6);background:var(--fb-paper, #fbf6ec)}.ds-nav a{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;color:var(--fb-ink-2, #4d5670);font:600 .9375rem/1.4 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;text-decoration:none;transition:background-color 160ms ease,color 160ms ease}.ds-nav a:hover{background:var(--fb-paper-2, #f3eadb);color:var(--fb-ink, #1a2238)}.ds-nav a[aria-current=page]{background:var(--fb-navy, #1f3864);color:var(--fb-on-navy, #ffffff)}.ds-nav a:focus-visible{outline:3px solid var(--fb-navy, #1f3864);outline-offset:2px}"
+    },
+    {
+      "name": "Source Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Single-select toggle chips: pencil-bordered pills that fill navy when selected.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Google Maps</button><button class=\"ds-chip\" aria-pressed=\"false\">Justdial</button></div>",
+      "css": ".ds-chips{display:flex;flex-wrap:wrap;gap:6px}.ds-chip{min-height:32px;padding:0 12px;border:2px solid var(--fb-rule-strong, #857a68);border-radius:999px;background:var(--fb-surface, #fffdf8);color:var(--fb-ink, #1a2238);font:600 .8125rem/1.4 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:var(--fb-ink, #1a2238)}.ds-chip[aria-pressed=true]{border-color:var(--fb-navy, #1f3864);background:var(--fb-navy, #1f3864);color:var(--fb-on-navy, #ffffff)}.ds-chip:active{transform:scale(.96)}.ds-chip:focus-visible{outline:3px solid var(--fb-navy, #1f3864);outline-offset:2px}"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Operate-surface card: card stock, 2 px hairline border, 22 px corners, resting shadow.",
+      "html": "<article class=\"ds-card\"><h3>Wedding caterers in Pune</h3><p>Finished. Opened in the workbook.</p></article>",
+      "css": ".ds-card{max-width:22rem;padding:20px;border:2px solid var(--fb-rule, #e4d9c6);border-radius:22px;background:var(--fb-surface, #fffdf8);color:var(--fb-ink, #1a2238);box-shadow:0 1px 0 rgb(26 34 56/.06),0 2px 6px -2px rgb(26 34 56/.14)}.ds-card h3{margin:0 0 8px;font:700 1.125rem/1.35 'Bricolage Grotesque Variable',system-ui,sans-serif}.ds-card p{margin:0;font-size:.875rem;color:var(--fb-ink-2, #4d5670)}"
+    },
+    {
+      "name": "Sticker Card",
+      "kind": "card",
+      "refersTo": "sticker-card",
+      "description": "Persuade and choice cards: 2.5 px ink outline, sticker shadow, a slight tilt, lifting on hover.",
+      "html": "<button class=\"ds-sticker\"><span class=\"ds-sticker-well\" aria-hidden=\"true\"></span><strong>Local businesses</strong><span>Shops, clinics, caterers and venues in the places you choose.</span></button>",
+      "css": ".ds-sticker{display:flex;flex-direction:column;gap:12px;max-width:18rem;padding:20px;text-align:left;border:2.5px solid var(--fb-outline, #1a2238);border-radius:22px;background:var(--fb-surface, #fffdf8);color:var(--fb-ink, #1a2238);font:400 .9375rem/1.5 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;box-shadow:0 3px 0 rgb(26 34 56/.12),0 14px 28px -14px rgb(26 34 56/.4);transform:rotate(-1.5deg);cursor:pointer;transition:transform 280ms cubic-bezier(.22,1,.36,1),box-shadow 160ms ease}.ds-sticker strong{font:700 1.125rem/1.3 'Bricolage Grotesque Variable',system-ui,sans-serif}.ds-sticker span:last-child{color:var(--fb-ink-2, #4d5670)}.ds-sticker-well{width:40px;height:40px;border-radius:14px;background:var(--fb-tangerine-soft, #ffe1d0)}.ds-sticker:hover{transform:rotate(-1.5deg) translateY(-4px);box-shadow:0 3px 0 rgb(26 34 56/.08),0 18px 36px -14px rgb(26 34 56/.36)}.ds-sticker:focus-visible{outline:3px solid var(--fb-navy, #1f3864);outline-offset:2px}"
+    },
+    {
+      "name": "Territory Tiles",
+      "kind": "custom",
+      "refersTo": "tile-done",
+      "description": "Map tile states: glyph shape plus label, the fill only adds to them. Running tiles pulse; skipped is hatched.",
+      "html": "<div class=\"ds-tiles\"><span class=\"ds-tile ds-done\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" fill=\"currentColor\" stroke=\"currentColor\"/></svg>done</span><span class=\"ds-tile ds-running\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" fill=\"none\" stroke=\"currentColor\"/><rect x=\"4\" y=\"4\" width=\"4\" height=\"4\" fill=\"currentColor\"/></svg>exploring</span><span class=\"ds-tile ds-queued\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" fill=\"none\" stroke=\"currentColor\"/></svg>waiting</span><span class=\"ds-tile ds-skipped\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><rect x=\"1.5\" y=\"1.5\" width=\"9\" height=\"9\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M1.5 5.5l4-4M1.5 9.5l8-8M5.5 10.5l5-5\" stroke=\"currentColor\" stroke-width=\".9\"/></svg>skipped</span><span class=\"ds-tile ds-notrun\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 12 12\"><circle cx=\"4\" cy=\"6\" r=\"2.5\" fill=\"none\" stroke=\"currentColor\"/><path d=\"M6.5 6h4.5M9 6v2.5M10.5 6v1.75\" stroke=\"currentColor\" stroke-width=\"1.1\"/></svg>not run</span></div>",
+      "css": ".ds-tiles{display:flex;flex-wrap:wrap;gap:6px}.ds-tile{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;min-width:4.5rem;padding:0 8px;box-sizing:border-box;border-radius:6px;font:600 .8125rem/1 'Atkinson Hyperlegible Mono Variable',ui-monospace,monospace;color:var(--fb-ink, #1a2238)}.ds-done{border:2px solid transparent;background:var(--fb-tangerine, #ff7a3d);color:var(--fb-on-accent, #1a2238)}.ds-running{border:2px solid var(--fb-tangerine, #ff7a3d);background:var(--fb-tangerine-soft, #ffe1d0)}.ds-running::after{content:'';position:absolute;inset:3px;border-radius:6px;border:2px solid var(--fb-tangerine, #ff7a3d);animation:ds-pulse 1.6s cubic-bezier(.22,1,.36,1) infinite;pointer-events:none}.ds-queued{border:1px solid var(--fb-rule, #e4d9c6);background:var(--fb-surface, #fffdf8)}.ds-skipped{border:1px solid var(--fb-rule, #e4d9c6);background-color:var(--fb-surface, #fffdf8);background-image:repeating-linear-gradient(135deg,var(--fb-rule-strong, #857a68) 0 1px,transparent 1px 6px)}.ds-notrun{border:2px dashed var(--fb-sunflower-deep, #855600);background:var(--fb-sunflower-soft, #fff0c2)}@keyframes ds-pulse{0%{transform:scale(.7);opacity:.75}70%,100%{transform:scale(1.35);opacity:0}}@media (prefers-reduced-motion:reduce){.ds-running::after{animation:none;opacity:.6}}"
+    },
+    {
+      "name": "Example Tag and Stamp",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "Tilted sunflower 'Example' sticker for invented demo content; the mint 'Search complete' stamp, the only uppercase text.",
+      "html": "<div class=\"ds-labels\"><span class=\"ds-example\">Example</span><span class=\"ds-stamp\">Search complete</span></div>",
+      "css": ".ds-labels{display:flex;gap:24px;align-items:center;padding:12px}.ds-example{display:inline-block;padding:2px 8px;border:2.5px solid var(--fb-outline, #1a2238);border-radius:8px;background:var(--fb-sunflower, #ffc93c);color:var(--fb-on-accent, #1a2238);font:700 .75rem/1.4 'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;transform:rotate(6deg);box-shadow:0 3px 0 rgb(26 34 56/.12),0 14px 28px -14px rgb(26 34 56/.4)}.ds-stamp{display:inline-block;padding:6px 12px;border:2.5px solid var(--fb-outline, #1a2238);border-radius:14px;background:var(--fb-mint, #4fd1a1);color:var(--fb-on-accent, #1a2238);font:800 1rem/1.5 'Bricolage Grotesque Variable',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-6deg);box-shadow:0 3px 0 rgb(26 34 56/.12),0 14px 28px -14px rgb(26 34 56/.4)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Surveyor's Notebook",
+    "overview": "Every search is an expedition, and the page is the notebook it is recorded in. The ground is warm graph paper (a 28 px survey grid ruled in the hairline colour) by day and a deep ink-blue sky by night. Ink-navy text and thick ink outlines draw everything; four bright fills (tangerine, mint, sky, sunflower) colour stickers, illustrations and the map's tiles. Pip, a round plover in a bucket hat with binoculars, is the expedition guide. The territory grid is the map being explored: tiles pop in their lead type's colour as each part finishes, running tiles pulse in a wave, counts roll like an odometer, and a finished search lands a stamp.\n\nTwo densities share one world. Persuade surfaces (the welcome page) let the notebook carry the page: oversized Bricolage headlines, a hand-drawn tangerine circle around one word, Pip at full size, tilted stickers. Operate surfaces (Home, the shell, the grid, New search) borrow the type, palette, outlines and one signature move (the map filling) and stay calm: flat cards on paper, navy for every action, colour reserved for data.\n\nThe world rejects the grey dashboard with one accent and the generic SaaS split hero with a row of feature cards. Night is composed, not inverted: the sky deepens, text warms, accents brighten, and stickers gain a soft glow in their own hue.",
+    "keyCharacteristics": [
+      "Graph-paper ground, ink outlines (2 to 3 px), flat bright fills, soft ink-tinted shadows.",
+      "Navy is the one interaction colour; the four accents are fills with ink text on them.",
+      "Bricolage Grotesque 800 for headlines and big numbers; Atkinson Hyperlegible Next and Mono for reading and figures.",
+      "Rounded everything: pill buttons and chips, 22 px cards, 32 px speech bubbles, 6 px tiles.",
+      "Springy, short motion from one token set; loops only for \"working\" indicators; every animation has a reduced-motion path.",
+      "Pip and hand-drawn annotations are decoration, never data."
+    ],
+    "rules": [
+      {
+        "name": "The One Interaction Colour Rule",
+        "body": "Navy marks what can be pressed, focused or selected; nothing else is navy, and no accent ever marks something clickable on its own.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fills Not Text Rule",
+        "body": "Bright accents are fills with ink (on-accent) on them. Text in an accent hue always uses that accent's `-deep` shade.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tokens Only Rule",
+        "body": "Components name tokens, never hex values; a test fails on any hex colour in a component, and every day token must have a night counterpart.",
+        "section": "colors"
+      },
+      {
+        "name": "The Colour Is Never Alone Rule",
+        "body": "Lead-type accents repeat (nine lead types, four accents), so a block always names its lead type; tile states are always a glyph shape plus a label, with the fill only adding to them.",
+        "section": "colors"
+      },
+      {
+        "name": "The Big Voice Rule",
+        "body": "Headlines are Bricolage at 700 to 800, set large and tight; never a system or body face for display.",
+        "section": "typography"
+      },
+      {
+        "name": "The Real Italic Rule",
+        "body": "Italic text uses Atkinson's true italic, never a slanted roman.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Any number that updates live (counts, odometers, cells) is tabular so it never shifts the layout.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ruled Ground Rule",
+        "body": "The graph-paper pattern belongs to heroes and Persuade bands; data views sit on plain paper.",
+        "section": "layout"
+      },
+      {
+        "name": "The Lip Plus Blur Rule",
+        "body": "A zero-blur offset only ever appears as a small lip under a soft blur; a hard offset block shadow on its own is not part of this world.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Nesting Rule",
+        "body": "Cards sit on paper or on bands; cards never sit inside cards.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Tilt Is Decoration Rule",
+        "body": "Rotation belongs to stickers and labels around data, never to data itself, controls or text blocks.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Working Loops Rule",
+        "body": "Nothing loops except indicators of work in progress (running tiles, thinking and exploring Pip, the typed placeholder, skeletons), and those pause off-screen.",
+        "section": "components"
+      },
+      {
+        "name": "The Reduced Motion Rule",
+        "body": "Under reduced motion there is no travel, no loops and no shakes; opacity and colour feedback stay, shortened to 120 ms.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do use navy for every primary action, selection and focus ring, and nothing else.",
+      "Do put ink text on bright accent fills, and use the `-deep` shade whenever an accent colours text.",
+      "Do name colours, radii, shadows, durations and easings through the tokens (`--fb-*`, the Tailwind theme, `motion/tokens.ts`); keep the CSS and TS motion values equal.",
+      "Do pair a filled navy primary with an outlined secondary when a view offers two paths.",
+      "Do show tile and status meaning as glyph shape plus label, with colour only adding to it.",
+      "Do label invented demo content with a sunflower \"Example\" sticker and keep it free of numbers.",
+      "Do give every animation a reduced-motion path and pause working loops off-screen.",
+      "Do compose night deliberately: every day colour token has a night value."
+    ],
+    "donts": [
+      "Don't use an accent to mark something clickable, or set body text in a bright accent.",
+      "Don't use hex values, Tailwind palette colours or ad hoc shadows and radii in components.",
+      "Don't use em-dashes in UI copy.",
+      "Don't use a hard offset block shadow on its own; the zero-blur lip always sits under a soft blur.",
+      "Don't set uppercase, letter-spaced labels above headings; the stamp is the only uppercase text.",
+      "Don't put Pip, illustrations or tilted stickers on top of data, or let Pip stand in for a number.",
+      "Don't nest cards inside cards.",
+      "Don't loop decorative motion, animate tiles on load, or transition tile colours.",
+      "Don't use smooth colour gradients or photographs in illustrations; hard-stop pattern fills (the partly-done half fill, hatching, graph ruling) are the only gradients."
+    ]
+  }
+}

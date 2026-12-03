@@ -2,6 +2,7 @@ import { Fragment, memo, useCallback, useEffect, useId, useLayoutEffect, useMemo
 import { ToggleButton, ToggleButtonGroup, type Key } from "react-aria-components";
 import { MIDPOINT } from "../lib/format";
 import { Odometer } from "../motion/Odometer";
+import { duration, ease } from "../motion/tokens";
 import { accentOf, accentStyle } from "./accents";
 import { layoutBlock, cellId, summarize, type AxisValue, type CellSummary } from "./model";
 import { PostBand } from "./PostBand";
@@ -110,11 +111,11 @@ const Cell = memo(function Cell({ pos, wave, focused, summary, label, excluded, 
     if ((summary.state === "failed" || summary.state === "done" || summary.state === "partial") && !takePop()) return;
     const reduce = reducedMotion();
     if (summary.state === "failed" && !reduce) {
-      el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(-2px)" }, { transform: "translateX(0)" }], { duration: 400, easing: "cubic-bezier(0.25, 1, 0.5, 1)" });
+      el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(-2px)" }, { transform: "translateX(0)" }], { duration: duration.slow * 1000, easing: `cubic-bezier(${ease.move.join(", ")})` });
     } else if (summary.state === "done" || summary.state === "partial") {
       el.animate(
         reduce ? [{ opacity: 0.4 }, { opacity: 1 }] : [{ transform: "scale(0.55)", opacity: 0.5 }, { transform: "scale(1.08)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }],
-        { duration: reduce ? 120 : 280, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        { duration: reduce ? 120 : duration.normal * 1000, easing: `cubic-bezier(${ease.enter.join(", ")})` },
       );
     }
   }, [summary.state]);

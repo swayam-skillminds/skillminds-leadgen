@@ -42,3 +42,6 @@ htmlcov/
 # The built web UI (UI-1). `npm run build` in web/ writes it here; CI and the Dockerfile
 # build it before packaging, so it ships inside the wheel and the image, never in git.
 leadscraper/webui/
+
+# impeccable review captures (regenerated per review; the report keeps its own screenshots)
+.impeccable/review/

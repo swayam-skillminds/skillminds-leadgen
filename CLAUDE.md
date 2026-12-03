@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A failure-tolerant Python lead generator. It discovers businesses from free public sources (Playwright + `requests`, no paid APIs), merges them into one deduplicated **organisation** per business inside a **project**, scores and ranks them, and exports to XLSX / CSV / JSON / Google Sheets. It is a backend application with an HTTP API, a CLI and a worker over one services layer (`APP-BUILD-PROMPT.md`; Phases 0–8 are done (Phase 6: `digital_audit`, `hiring` in `docs/phase-6a-report.md`; `funding_news`, `decision_makers` in `docs/phase-6b-report.md`; Phase 7: `tenders`, `registrations` in `docs/phase-7-report.md`; Phase 8: `tech_stack`, `app_store` in `docs/phase-8-report.md`), see `docs/phase-*-report.md`; the API is documented in `docs/api.md`, deployment in `docs/deploy.md`, the AI layer in `docs/ai.md`). The web UI ("Fieldbook") is being built from `UI-BUILD-PROMPT.md`, one phase per session; UI-0 (the backend prerequisites) is done (`docs/ui-0-report.md`); UI-1 (foundation: `web/`, tokens, the territory grid, the shell, `/specimen`) is built and waits for the user's specimen sign-off (`docs/ui-1-report.md`). Despite the directory name it does **not** use LangGraph; orchestration is plain Python (`engine/runner.py` drives each lead type's session unit by unit; `docs/engine.md`).
+A failure-tolerant Python lead generator. It discovers businesses from free public sources (Playwright + `requests`, no paid APIs), merges them into one deduplicated **organisation** per business inside a **project**, scores and ranks them, and exports to XLSX / CSV / JSON / Google Sheets. It is a backend application with an HTTP API, a CLI and a worker over one services layer (`APP-BUILD-PROMPT.md`; Phases 0–8 are done (Phase 6: `digital_audit`, `hiring` in `docs/phase-6a-report.md`; `funding_news`, `decision_makers` in `docs/phase-6b-report.md`; Phase 7: `tenders`, `registrations` in `docs/phase-7-report.md`; Phase 8: `tech_stack`, `app_store` in `docs/phase-8-report.md`), see `docs/phase-*-report.md`; the API is documented in `docs/api.md`, deployment in `docs/deploy.md`, the AI layer in `docs/ai.md`). The web UI ("Fieldbook") is being built from `UI-BUILD-PROMPT.md`, one phase per session; UI-0 (the backend prerequisites) is done (`docs/ui-0-report.md`); UI-1 (foundation: `web/`, tokens, the territory grid, the shell, `/specimen`) is built (`docs/ui-1-report.md`), and R-1 of `UI-REDESIGN-PROMPT.md` (which wins over `UI-BUILD-PROMPT.md` where they conflict) re-skinned it as a playful, animated site: the expedition concept, Pip the mascot, a vivid palette, the welcome page, Home, the 404 and a living style guide (`docs/ui-1b-report.md`, direction in `docs/ui-design-direction.md`). Despite the directory name it does **not** use LangGraph; orchestration is plain Python (`engine/runner.py` drives each lead type's session unit by unit; `docs/engine.md`).
 
 Runs are described by **run configs** (`config/schema.py`, `schema_version: 1`). Two presets reproduce the original runs:
 - `leadscraper/presets/mumbai-event-vendors.yaml` (Mumbai event vendors), imported from `config.yaml`.
@@ -102,7 +102,9 @@ npm run gen:api                                               # regenerate src/a
 npm run lint && npm run typecheck && npm test                 # ESLint, tsc, Vitest (grid, shell, axe in jsdom, conventions)
 npx playwright test                                           # e2e + axe vs the real API + worker on a scratch data dir (build first)
 E2E_BASE_URL=http://localhost:8000 npx playwright test        # the same suite against a running server (docker compose up)
-# Open /specimen for the visual system (dev route, outside the navigation).
+# Open /specimen for the living style guide (outside the navigation; linked from the footer).
+node scripts/screenshots.mjs http://127.0.0.1:8765 OUT_DIR [routes]  # desktop + phone, day + night
+node scripts/measure-grid.mjs http://127.0.0.1:8765                  # 648-tile frame times, 1x and 4x CPU
 
 # Phase 8 lead types (docs/lead-types.md). Tests: fictional apps/sites (tests/fixtures/apps, sites)
 python -m pytest -m live tests/test_tech_stack.py tests/test_app_store.py -q   # one iTunes search, one Play listing, one WordPress site
@@ -170,22 +172,33 @@ presets/     (inside the package) the shipped presets, package data
 cli/         python -m leadscraper …; run.py is a shim over cli/run_cmd.py; app_cmds.py = Phase 3 commands
 ```
 
-**Web UI** (`web/`, UI-1; `UI-BUILD-PROMPT.md` is the plan, one phase per session):
+**Web UI** (`web/`, UI-1 + R-1; `UI-BUILD-PROMPT.md` is the plan, `UI-REDESIGN-PROMPT.md` the look, one phase per session):
 
 ```
 web/src/     api/ (client.ts: openapi-fetch over the generated schema.d.ts; queries.ts; events.ts: SSE event
-             types mirroring engine/events.py), styles/index.css (the A.4 tokens as the Tailwind v4 theme,
-             light + dark on [data-theme]; Tailwind's palette is off), brand/ (name.ts: the ONE product-name
-             constant; Mark.tsx), theme/ (system/light/dark), grid/ (the territory grid: model.ts pure layout,
-             mixed-cell rule, event reducer; GridBlock, PostBand, Legend, TerritoryGrid; useLiveGrid: SSE batched
-             per frame), shell/ (AppShell, InboxBell, StatusIndicator), routes/ (TanStack Router, code-based),
-             specimen/ (/specimen, lazy), test/ (fakes, fixtures from the real API: plans, no leads)
+             types mirroring engine/events.py), styles/index.css (tokens as the Tailwind v4 theme, day + night
+             on [data-theme]; Tailwind's palette is off; motion CSS: tile pop/pulse/shake, odometer roll,
+             view transitions, the reduced-motion block), motion/ (tokens.ts: durations, easings, springs,
+             mirrored by the CSS and tested; MotionProvider: MotionConfig reducedMotion="user"; Celebration
+             + shouldCelebrate: once per run; Odometer), brand/ (name.ts: the ONE product-name constant;
+             Mark, Wordmark; Pip: the mascot, 5 states; PipFace: the status mood; Annotate, ScribbleArrow;
+             Illustrations: lead-type icons, WorkbookArt), theme/ (Auto/Day/Night), grid/ (the territory grid
+             as the map: model.ts pure layout, mixed-cell rule, event reducer; accents.ts: lead type → accent;
+             GridBlock, PostBand, Legend, TerritoryGrid + activity bar; useLiveGrid: SSE batched per frame),
+             shell/ (AppShell, InboxBell, StatusIndicator, SoundSwitch), ui/ (buttons.ts, Page, BriefInput),
+             welcome/ (the tour: hero, three-beat story with an Example map, lead-type stickers), home/
+             (greeting + recent searches from GET /runs), routes/ (TanStack Router, code-based, view
+             transitions, error boundary), specimen/ (/specimen: the living style guide, lazy), lib/sound.ts
+             (optional Web Audio sounds, off by default), test/ (fakes, fixtures from the real API: plans, no leads)
 web/e2e/     Playwright specs; serve.sh starts the API (serving the build) + a worker on a scratch data dir
+web/scripts/ screenshots.mjs, measure-grid.mjs (report material)
 ```
 
-- The UI is a pure API client (A.2.1): no estimating, scoring or dedup in the browser. A number the UI needs and the API lacks is a backend change.
-- Grid layout comes only from `/catalog/lead-types` `grid` (typed `GridDescriptor`); never hard-code a lead type's layout. Cell states are glyph shape + label (`grid/states.ts`), never colour alone.
-- Colour = data only: navy for interaction, score fills for scores, nothing else (no hex in components; `src/conventions.test.ts`). No em-dashes in UI copy (same test).
+- The UI is a pure API client (A.2.1): no estimating, scoring or dedup in the browser. A number the UI needs and the API lacks is a backend change. Demo scenes (the welcome page's map and workbook) carry no numbers and say "Example".
+- Grid layout comes only from `/catalog/lead-types` `grid` (typed `GridDescriptor`); never hard-code a lead type's layout. Cell states are glyph shape + label (`grid/states.ts`; plain labels like "waiting" / "exploring", the precise term in `term` for tooltips), never colour alone; the tile fill only adds.
+- Colour (R-1, `docs/ui-design-direction.md`): navy is the one interaction colour (action, focus, selection); tangerine, mint, sky and sunflower are fills with ink on them (text in an accent hue uses `-deep`), for lead types, illustration and celebration; score fills keep low/mid/high. Tokens only (no hex in components) and AA for every pair in both themes (`src/conventions.test.ts`). No em-dashes in UI copy (same test).
+- Motion: `motion/react` 13.5 for components (durations/springs only from `motion/tokens.ts`), CSS or Web Animations for anything per grid tile (648 of them), View Transitions for routes. Transform/opacity only; one hero animation per view; loops only for "working" indicators, paused off-screen. Every animation has a reduced-motion path (`MotionConfig` + the CSS block; `e2e/welcome.spec.ts` asserts no infinite animations under reduce). A shared Motion `layoutId` must be unique per mounted instance (`useId`).
+- `/` is the welcome tour until the visitor moves on (`localStorage` `fieldbook.welcomed`), then Home; `/welcome` always shows the tour.
 - Packaging: Vite builds into `leadscraper/webui/`; CI (`wheel`, `docker`, `web` jobs) and the Dockerfile's `node:24-slim` stage build it, so pip and Docker users need no Node. `@playwright/test` is pinned to the backend's Playwright version (1.63.0, plus an override for `playwright-core`) so both share one Chromium: a different version's `playwright install` removes the other's browsers.
 
 **Flow:** `cli/run_cmd.py` (or `engine/worker.py`) → `engine/runner.execute` → each lead type's session (`LOCAL_BUSINESS.open()` → `LocalBusinessSession` over `Pipeline`):

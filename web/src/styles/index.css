@@ -280,45 +280,8 @@
 
 /* ---- The map's motion: CSS, so 648 tiles stay on the compositor ------------------------ */
 
-/* A tile pops when its part of the map finishes (state changes only, never on load). */
-@keyframes fb-pop {
-  0% {
-    transform: scale(0.55);
-    opacity: 0.4;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-.fb-pop {
-  animation: fb-pop var(--fb-dur-normal) var(--fb-ease-spring) both;
-}
-
-/* A failed tile shakes once. */
-@keyframes fb-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-3px);
-  }
-  40% {
-    transform: translateX(3px);
-  }
-  60% {
-    transform: translateX(-2px);
-  }
-  80% {
-    transform: translateX(1px);
-  }
-}
-
-.fb-shake {
-  animation: fb-shake var(--fb-dur-slow) var(--fb-ease-move) both;
-}
+/* Tiles pop and shake through Web Animations in GridBlock (with the motion tokens), so 648
+   tiles stay on the compositor and a per-frame budget bounds them. */
 
 /* Running tiles pulse in a wave (--wave staggers by position). A working indicator: the
    only kind of loop allowed, and paused off-screen ([data-offscreen]). */
@@ -407,13 +370,8 @@ html[data-ready]::view-transition-new(root) {
     scroll-behavior: auto !important;
   }
 
-  .fb-pop,
   .fb-roll {
     animation-name: fb-fade !important;
-  }
-
-  .fb-shake {
-    animation: none !important;
   }
 
   .fb-pulse::after {
