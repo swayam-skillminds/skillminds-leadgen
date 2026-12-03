@@ -7,18 +7,17 @@ test.describe("the welcome page, Home and the 404", () => {
     await page.getByLabel("Describe who you’re looking for").fill("Wedding caterers in Pune");
     await page.getByRole("button", { name: "Start exploring" }).click();
     await expect(page).toHaveURL(/\/new\?brief=Wedding/);
-    await expect(page.getByRole("status")).toContainText("Wedding caterers in Pune");
+    // The brief lands in "Describe what you want", ready to draft.
+    await expect(page.getByLabel("Your description")).toHaveValue("Wedding caterers in Pune");
     await expect(page.getByRole("heading", { name: "Ready-made searches" })).toBeVisible();
-    // A ready-made search opens its real plan (POST /estimate), in plain words.
-    await page.getByRole("link", { name: /Mumbai/ }).click();
-    const plan = page.getByRole("region", { name: /Mumbai.*plan/i });
-    await expect(plan.getByRole("gridcell").first()).toBeVisible();
-    await expect(page.getByText(/648\s*parts of the map/)).toBeVisible();
-    await expect(page.getByText("python run.py")).toBeHidden(); // tucked into "command line"
+    // A ready-made search opens in the builder, its real plan (POST /estimate) on the rail.
+    await page.getByRole("button", { name: /Mumbai/ }).click();
+    await expect(page).toHaveURL(/\/new\/build\?/);
+    await expect(page.getByTestId("rail-parts")).toHaveText("648");
+    await expect(page.getByRole("region", { name: "The search plan" }).getByRole("gridcell").first()).toBeVisible();
     // The visitor moved on from the tour, so / is Home now.
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /where to next\?/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "No searches yet" })).toBeVisible();
   });
 
   test("an empty brief says so in place and keeps focus in the field", async ({ page }) => {

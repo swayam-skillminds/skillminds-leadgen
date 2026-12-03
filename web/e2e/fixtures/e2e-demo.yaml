@@ -1,0 +1,17 @@
+# The e2e suite's ready-made search: the demo lead type (tests/e2e_plugin.py), fictional
+# units that finish in under a second each and touch no network.
+
+schema_version: 1
+name: Demo finds in Testville
+project: Demo finds
+geography: {country: IN, places: [Testville], center: [19.0, 72.8], admin_area: Testshire}
+lead_types:
+  demo_finds:
+    real_seconds: 0.4
+    units:
+      - {source: maps_demo, area: North, category: Bakers, new: 2, seconds: 30}
+      - {source: maps_demo, area: North, category: Florists, new: 1, seconds: 30}
+      - {source: maps_demo, area: South, category: Bakers, new: 2, seconds: 30}
+      - {source: maps_demo, area: South, category: Florists, new: 1, seconds: 30}
+      - {source: web_demo, area: North, category: Bakers, new: 1, seconds: 20}
+      - {source: web_demo, area: South, category: Florists, new: 1, seconds: 20}

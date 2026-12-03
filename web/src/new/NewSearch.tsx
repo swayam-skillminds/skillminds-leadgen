@@ -5,7 +5,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, unwrap, type Schemas } from "../api/client";
-import { presetsQuery, recentRunsQuery } from "../api/queries";
+import { leadTypesQuery, presetsQuery, recentRunsQuery } from "../api/queries";
 import { Annotate } from "../brand/Annotate";
 import { LeadTypeIcon } from "../brand/Illustrations";
 import { Pip } from "../brand/Pip";
@@ -196,6 +196,8 @@ function Describe({ brief: initialBrief }: { brief?: string }) {
 
 function PresetCard({ preset, index }: { preset: Preset; index: number }) {
   const open = useOpenDraft();
+  const catalog = useQuery(leadTypesQuery);
+  const titleOf = (key: string) => FRIENDLY[key]?.title ?? catalog.data?.find((lt) => lt.key === key)?.title ?? key;
   const doc = preset.document as Doc;
   const kinds = leadTypesOf(doc);
   const categories = ((doc.lead_types as { local_business?: { categories?: unknown[] } } | undefined)?.local_business?.categories ?? []).length;
@@ -213,7 +215,7 @@ function PresetCard({ preset, index }: { preset: Preset; index: number }) {
         <span className="font-display text-xl font-bold">{preset.name ?? preset.file}</span>
         <span className="text-ink-2">{where}</span>
         <span className="text-sm text-ink-2">
-          {[kinds.map((k) => FRIENDLY[k]?.title ?? k).join(", "), categories ? `${categories} kinds of business` : null].filter(Boolean).join(MIDPOINT)}
+          {[kinds.map(titleOf).join(", "), categories ? `${categories} kinds of business` : null].filter(Boolean).join(MIDPOINT)}
         </span>
         <span className="mt-auto inline-flex items-center gap-1.5 font-semibold">
           Start from this

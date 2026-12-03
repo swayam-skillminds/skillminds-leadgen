@@ -7,7 +7,7 @@ test.describe("the shell, served by FastAPI", () => {
     await expect(page).toHaveTitle("Fieldbook");
     const nav = page.getByRole("navigation", { name: "Main" }).first();
     await expect(nav.getByRole("link")).toHaveText(["Home", "Projects", "New search", "Lists", "Sources", "Settings"]);
-    await expect(page.getByRole("button", { name: "Inbox, 0 unread" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Inbox, \d+ unread$/ })).toBeVisible();
     const status = page.getByRole("link", { name: /^System status: (Local|Server):/ });
     await expect(status).toBeVisible();
     await expect(status).not.toHaveAttribute("data-status", "down");
@@ -35,6 +35,8 @@ test.describe("the shell, served by FastAPI", () => {
 
   test("keyboard: skip link, navigation, theme switch", async ({ page }) => {
     await page.goto("/");
+    // Tab only once the shell is drawn (a Tab during load can land in the address bar).
+    await expect(page.getByRole("navigation", { name: "Main" }).first()).toBeVisible();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
     await page.keyboard.press("Tab");

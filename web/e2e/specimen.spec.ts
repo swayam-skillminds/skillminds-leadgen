@@ -28,13 +28,15 @@ test.describe("the specimen", () => {
     await expect(plan.getByRole("gridcell", { name: /^Powai, Venues: waiting, excluded$/ })).toBeFocused();
   });
 
-  test("every lead type's block comes from the catalog", async ({ page }) => {
+  test("every lead type's block comes from the catalog", async ({ page, request }) => {
     await page.goto("/specimen");
     const region = page.getByRole("region", { name: "Every lead type" });
     for (const title of ["Local businesses", "Tenders", "Hiring"]) {
       await expect(region.getByRole("heading", { name: new RegExp(title, "i") }).first()).toBeVisible();
     }
-    await expect(region.locator("section[data-lead-type]")).toHaveCount(9);
+    // One block per catalog entry (the nine lead types, plus the suite's demo one).
+    const catalog = (await (await request.get("/api/v1/catalog/lead-types")).json()) as unknown[];
+    await expect(region.locator("section[data-lead-type]")).toHaveCount(catalog.length);
   });
 
   for (const theme of ["light", "dark"] as const) {

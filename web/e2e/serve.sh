@@ -13,6 +13,22 @@ export LEADSCRAPER_DATA_DIR="$DATA"
 export LEADSCRAPER_WEB_DIR="$REPO/leadscraper/webui"
 export LEADSCRAPER_KEEP_AWAKE=0
 export LEADSCRAPER_NO_KEYRING=1
+# The demo lead type (fictional units, no network) and its offline guard: nothing this suite
+# starts can reach the internet (tests/e2e_plugin.py).
+export PYTHONPATH="$REPO/tests${PYTHONPATH:+:$PYTHONPATH}"
+export LEADSCRAPER_PLUGINS=e2e_plugin
+# No AI provider: the `claude` CLI is the zero-config one, so take it off PATH. Describe-a-search
+# then drafts from the chosen offering, as it does for anyone without AI.
+CLEAN_PATH=""
+IFS=: read -ra DIRS <<< "$PATH"
+for dir in "${DIRS[@]}"; do
+  [ -x "$dir/claude" ] && continue
+  CLEAN_PATH="${CLEAN_PATH:+$CLEAN_PATH:}$dir"
+done
+export PATH="$CLEAN_PATH"
+# A ready-made search over the demo lead type (user presets live in <data dir>/presets).
+mkdir -p "$DATA/presets"
+cp "$HERE/fixtures/e2e-demo.yaml" "$DATA/presets/e2e-demo.yaml"
 "$PY" -m leadscraper worker &
 WORKER=$!
 cleanup() { kill "$WORKER" 2>/dev/null || true; rm -rf "$DATA"; }

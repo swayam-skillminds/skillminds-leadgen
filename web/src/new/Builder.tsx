@@ -60,7 +60,7 @@ function StepPath({ step, visited, problems }: { step: Step; visited: Set<Step>;
               <Link
                 to="/new/build"
                 search={{ step: s, mode: "form" }}
-                aria-current={here ? "step" : undefined}
+                // The router marks the active step aria-current="page" (each step is its own URL).
                 className={[
                   "press inline-flex min-h-10 items-center gap-2 rounded-pill border-2 px-3 text-sm font-semibold",
                   here ? "border-ink bg-navy text-on-navy shadow-md" : "border-rule-strong bg-surface hover:bg-paper-2",
