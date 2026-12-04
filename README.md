@@ -207,6 +207,22 @@ runs with live progress (Server-Sent Events), organisations with provenance,
 exports, suppression lists, schedules, notifications, settings, bundles -- is
 listed in `docs/api.md`. The CLI covers the same flows.
 
+### The web UI (Fieldbook)
+
+The API also serves a web UI at http://127.0.0.1:8000/. Searches run only while a worker is up
+(`python -m leadscraper worker`; Docker starts both). With it you can:
+- describe or build a search, and see its estimate and a two-minute preview;
+- watch it on a live map, and pause, resume or cancel it;
+- read the report and download the workbook;
+- browse projects and every find;
+- manage schedules, lists, sources, keys (write-only), AI and notifications.
+
+A first visit offers a short setup: a system check, keys, a sample search, and where to be
+notified. On a phone, a search's status and controls, downloads, the inbox, "run now" and
+"run it again" all work. A pip or Docker install already contains the built UI. From a checkout,
+build it once with `cd web && npm ci && npm run build`. Running, building, testing and packaging
+the UI are covered in `docs/ui.md`.
+
 ### Projects, presets and run configs
 
 A **run config** (`leadscraper/config/schema.py`, JSON Schema via
