@@ -137,7 +137,7 @@ export function RecordsTable({
         className="w-full min-w-[84rem] border-separate border-spacing-0 text-[0.9375rem]"
       >
         <TableHeader>
-          <Header id="score" title="Overall score, as the workbook's Score column">Score</Header>
+          <Header id="score" title="Overall score, as the workbook’s Score column">Score</Header>
           <Header id="name">Name</Header>
           {showChange ? <Header id="change">Change</Header> : null}
           <Header id="category" title="Precise term: category">Kind of business</Header>
@@ -145,8 +145,8 @@ export function RecordsTable({
           <Header id="phone">Phone</Header>
           <Header id="email">Email</Header>
           <Header id="website">Website</Header>
-          <Header id="fit" title="How well it matches who you're looking for (0 to 100)">Fit</Header>
-          <Header id="intent" title="Signs it's ready to buy now (0 to 100)">Intent</Header>
+          <Header id="fit" title="How well it matches who you’re looking for (0 to 100)">Fit</Header>
+          <Header id="intent" title="Signs it’s ready to buy now (0 to 100)">Intent</Header>
           <Header id="reach" title="How easy it is to contact (0 to 100)">Reach</Header>
           <Header id="signal" title="Its strongest current signal; sorts by deadline">Top signal</Header>
           <Header id="lead_types" title="Precise term: lead types">Found by</Header>

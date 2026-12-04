@@ -120,7 +120,7 @@ export function InboxList({ items, compact = false, onNavigate }: { items: Inbox
                         </ItemLink>
                       </p>
                       {!compact && item.body ? <p className="mt-0.5 text-sm text-ink-2 [overflow-wrap:anywhere]">{item.body}</p> : null}
-                      <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-2">
+                      <p className="mt-1 flex flex-wrap items-center gap-2 text-[0.8125rem] text-ink-2">
                         <Pill tone={kind.tone}>{kind.label}</Pill>
                         <time dateTime={item.created_at}>{formatDateTime(item.created_at)}</time>
                       </p>
