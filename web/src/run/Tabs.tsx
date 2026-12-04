@@ -49,7 +49,7 @@ function Chips({ label, options, value, onChange, render = (v) => v }: { label: 
       </button>
       {options.map(([option, count]) => (
         <button key={option} type="button" className={chip(value === option)} aria-pressed={value === option} onClick={() => onChange(value === option ? undefined : option)}>
-          {render(option)} <span className="tabular opacity-80">{count}</span>
+          {render(option)} <span className="tabular font-normal">{count}</span>
         </button>
       ))}
     </div>
@@ -380,7 +380,7 @@ export function RunTabs({
           >
             {TAB_LABELS[key]}
             {key === "failures" && failureCount ? <span className="rounded-pill bg-tangerine px-2 text-[0.8125rem] text-on-accent tabular">{failureCount}</span> : null}
-            {key === "units" && unitCount ? <span className="tabular opacity-80">{unitCount}</span> : null}
+            {key === "units" && unitCount ? <span className="tabular font-normal">{unitCount}</span> : null}
           </Tab>
         ))}
       </TabList>

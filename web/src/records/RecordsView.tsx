@@ -172,18 +172,18 @@ function Compare({
       </div>
       <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
         <button type="button" className={chip(change === undefined)} aria-pressed={change === undefined} onClick={() => onChange(undefined)}>
-          Everything <span className="tabular opacity-80">{count(all)}</span>
+          Everything <span className="tabular font-normal">{count(all)}</span>
         </button>
         {(["new", "updated", "unchanged"] as const).map((key) => (
           <button key={key} type="button" className={chip(change === key)} aria-pressed={change === key} onClick={() => onChange(change === key ? undefined : key)} title={`Precise term: ${CHANGE_WORDS[key].term}`}>
             <span className={`size-2.5 rounded-pill border border-ink ${CHANGE_FILL[key]}`} aria-hidden="true" />
-            {CHANGE_WORDS[key].label} <span className="tabular opacity-80">{count(counts?.[key])}</span>
+            {CHANGE_WORDS[key].label} <span className="tabular font-normal">{count(counts?.[key])}</span>
           </button>
         ))}
         {current ? (
           <button type="button" className={chip(change === "gone")} aria-pressed={change === "gone"} onClick={() => onChange(change === "gone" ? undefined : "gone")} title="In the search you compare with, not found by this one">
             <span className={`size-2.5 rounded-pill border border-ink ${CHANGE_FILL.gone}`} aria-hidden="true" />
-            Gone <span className="tabular opacity-80">{count(gone)}</span>
+            Gone <span className="tabular font-normal">{count(gone)}</span>
           </button>
         ) : null}
       </div>
