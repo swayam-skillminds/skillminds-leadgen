@@ -64,7 +64,7 @@ export function SettingsFrame({ section, title, lead, children }: { section: Sec
                   to={item.to}
                   activeOptions={{ exact: true }}
                   aria-current={item.to === section ? "page" : undefined}
-                  className="inline-flex min-h-10 w-full items-center rounded-md px-3 font-semibold text-ink-2 outline-none hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy aria-[current=page]:bg-navy aria-[current=page]:text-on-navy"
+                  className="inline-flex min-h-10 w-full items-center rounded-md px-3 font-semibold text-ink-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy aria-[current=page]:bg-navy aria-[current=page]:text-on-navy"
                 >
                   {item.label}
                 </Link>

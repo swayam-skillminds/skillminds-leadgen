@@ -52,7 +52,7 @@ function Header({ id, children, title }: { id: string; children: string; title?:
       id={id}
       isRowHeader={id === "name"}
       allowsSorting={Boolean(SORT_FIELD[id])}
-      className="sticky top-0 z-10 border-b-2 border-ink bg-paper-2 px-2.5 py-2.5 text-left text-[0.8125rem] font-bold whitespace-nowrap outline-none data-[allows-sorting]:cursor-pointer data-[hovered]:underline"
+      className="sticky top-0 z-10 border-b-2 border-ink bg-paper-2 px-2.5 py-2.5 text-left text-[0.8125rem] font-bold whitespace-nowrap data-[focus-visible]:-outline-offset-3 data-[allows-sorting]:cursor-pointer data-[hovered]:underline"
     >
       {({ allowsSorting, sortDirection }) => (
         <span className="inline-flex items-center gap-1.5" title={title}>
@@ -158,7 +158,7 @@ export function RecordsTable({
               <Row
                 id={record.id}
                 data-org={record.id}
-                className={`cursor-pointer outline-none data-[hovered]:bg-paper-2 data-[focus-visible]:bg-paper-2 ${selected === record.id ? "bg-sky-soft" : ""}`}
+                className={`cursor-pointer data-[hovered]:bg-paper-2 data-[focus-visible]:bg-paper-2 data-[focus-visible]:-outline-offset-3 ${selected === record.id ? "bg-sky-soft" : ""}`}
               >
                 <Cell className={cell}>
                   <ScoreChip score={record.score} />

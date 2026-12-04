@@ -315,25 +315,25 @@ export function ProjectPage({ projectId, search, onSearch }: { projectId: number
             <Tab
               key={key}
               id={key}
-              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md border-b-4 border-transparent px-4 font-semibold text-ink-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:border-navy data-[selected]:text-ink"
+              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md border-b-4 border-transparent px-4 font-semibold text-ink-2 data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:border-navy data-[selected]:text-ink"
             >
               {TAB_LABELS[key]}
             </Tab>
           ))}
         </TabList>
-        <TabPanel id="overview" className="pt-6 outline-none">
+        <TabPanel id="overview" className="pt-6">
           <Overview project={data} />
         </TabPanel>
-        <TabPanel id="finds" className="pt-6 outline-none">
+        <TabPanel id="finds" className="pt-6">
           <RecordsView source={{ kind: "project", id: data.id }} search={search} onSearch={patch} projectId={data.id} label={`Every find in ${data.name}`} />
         </TabPanel>
-        <TabPanel id="history" className="pt-6 outline-none">
+        <TabPanel id="history" className="pt-6">
           <History project={data} />
         </TabPanel>
-        <TabPanel id="searches" className="pt-6 outline-none">
+        <TabPanel id="searches" className="pt-6">
           <Searches project={data} />
         </TabPanel>
-        <TabPanel id="schedules" className="pt-6 outline-none">
+        <TabPanel id="schedules" className="pt-6">
           <ProjectSchedules projectName={data.name} />
         </TabPanel>
       </Tabs>

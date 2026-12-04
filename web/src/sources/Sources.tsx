@@ -433,16 +433,16 @@ export function SourcesPage({ tab, onTab }: { tab: SourceTab; onTab: (tab: Sourc
             <Tab
               key={key}
               id={key}
-              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md border-b-4 border-transparent px-4 font-semibold text-ink-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:border-navy data-[selected]:text-ink"
+              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md border-b-4 border-transparent px-4 font-semibold text-ink-2 data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:border-navy data-[selected]:text-ink"
             >
               {key === "sources" ? "Every source" : "Candidates"}
             </Tab>
           ))}
         </TabList>
-        <TabPanel id="sources" className="pt-6 outline-none">
+        <TabPanel id="sources" className="pt-6">
           <SourcesTab />
         </TabPanel>
-        <TabPanel id="candidates" className="pt-6 outline-none">
+        <TabPanel id="candidates" className="pt-6">
           <CandidatesTab />
         </TabPanel>
       </Tabs>

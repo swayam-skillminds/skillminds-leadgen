@@ -110,7 +110,7 @@ export function InboxBell() {
               ) : null}
               {inbox.data && inbox.data.items.length > 0 ? (
                 // A scroll box takes focus, so keyboard users can scroll a long inbox (axe: scrollable-region-focusable).
-                <div className="max-h-96 overflow-y-auto overscroll-contain outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy" tabIndex={0} role="region" aria-label="Latest">
+                <div className="max-h-96 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy" tabIndex={0} role="region" aria-label="Latest">
                   <InboxList items={inbox.data.items} compact onNavigate={close} />
                 </div>
               ) : null}

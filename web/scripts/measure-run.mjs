@@ -28,7 +28,25 @@ const results = [];
 for (const throttle of (process.env.THROTTLES ?? "1,4").split(",").map(Number)) {
   for (let round = 0; round < Number(process.env.ROUNDS ?? 2); round += 1) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });
-    await page.addInitScript(() => localStorage.setItem("fieldbook.welcomed", "yes"));
+    await page.addInitScript(() => {
+      localStorage.setItem("fieldbook.welcomed", "yes");
+      // UI-6: count the SSE events the page receives (every listener sees the same event, so
+      // each MessageEvent is counted once), to report the update rate it keeps up with.
+      const w = window;
+      w.__sse = [];
+      const seen = new WeakSet();
+      const add = EventSource.prototype.addEventListener;
+      EventSource.prototype.addEventListener = function (type, listener, options) {
+        const wrapped = (event) => {
+          if (!seen.has(event)) {
+            seen.add(event);
+            w.__sse.push([performance.now(), type]);
+          }
+          return typeof listener === "function" ? listener.call(this, event) : listener.handleEvent(event);
+        };
+        return add.call(this, type, wrapped, options);
+      };
+    });
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
     const response = await page.request.post(`${base}/api/v1/runs`, { data: { config: config(`Measure ${throttle}x ${round + 1}`) } });
@@ -60,10 +78,18 @@ for (const throttle of (process.env.THROTTLES ?? "1,4").split(",").map(Number)) 
     const started = Date.now();
     await page.getByTestId("run-workbook").waitFor({ timeout: 600_000 });
     await page.waitForTimeout(1500); // the celebration and the last tile pops
-    const { all, endAt } = await page.evaluate(() => {
+    const { all, endAt, sse } = await page.evaluate(() => {
       window.__stop = true;
-      return { all: window.__frames.slice(1), endAt: window.__endAt };
+      return { all: window.__frames.slice(1), endAt: window.__endAt, sse: window.__sse };
     });
+    // Events per second while live: the mean over the stream, and the busiest one-second window.
+    const live = sse.filter(([at]) => at < endAt);
+    const span = live.length > 1 ? (live.at(-1)[0] - live[0][0]) / 1000 : 0;
+    let peak = 0;
+    for (let i = 0, j = 0; i < live.length; i += 1) {
+      while (live[i][0] - live[j][0] > 1000) j += 1;
+      peak = Math.max(peak, i - j + 1);
+    }
     // The live phase (stream into the map), and the switch to the report (+ celebration) after it.
     const frames = all.filter(([at]) => at < endAt - 50).map(([, d]) => d);
     const after = all.filter(([at]) => at >= endAt - 50).map(([, d]) => d);
@@ -85,6 +111,9 @@ for (const throttle of (process.env.THROTTLES ?? "1,4").split(",").map(Number)) 
       longest: sorted.at(-1).toFixed(1),
       over25ms: frames.filter((f) => f > 25).length,
       over33ms: frames.filter((f) => f > 33.4).length,
+      sse_events: live.length,
+      sse_mean_per_s: span ? (live.length / span).toFixed(1) : "",
+      sse_peak_per_s: peak,
       report_longest: Math.max(...after).toFixed(1),
       report_over33: after.filter((f) => f > 33.4).length,
     });

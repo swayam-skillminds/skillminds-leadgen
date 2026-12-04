@@ -266,7 +266,7 @@ function Billing({ ai }: { ai: Record<string, unknown> }) {
           <Radio
             key={option.id}
             value={option.id}
-            className="group flex cursor-pointer items-start gap-3 rounded-md p-2 outline-none data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:bg-paper-2"
+            className="group flex cursor-pointer items-start gap-3 rounded-md p-2 data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:bg-paper-2"
           >
             <span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-pill border-2 border-ink bg-surface">
               <span className="size-2.5 scale-0 rounded-pill bg-navy transition-transform group-data-[selected]:scale-100" />

@@ -376,7 +376,7 @@ export function RunTabs({
           <Tab
             key={key}
             id={key}
-            className="press flex min-h-10 cursor-pointer items-center gap-2 rounded-pill px-4 font-semibold text-ink-2 outline-none data-[focus-visible]:outline-3 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
+            className="press flex min-h-10 cursor-pointer items-center gap-2 rounded-pill px-4 font-semibold text-ink-2 data-[focus-visible]:outline-3 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
           >
             {TAB_LABELS[key]}
             {key === "failures" && failureCount ? <span className="rounded-pill bg-tangerine px-2 text-[0.8125rem] text-on-accent tabular">{failureCount}</span> : null}
@@ -384,13 +384,13 @@ export function RunTabs({
           </Tab>
         ))}
       </TabList>
-      <TabPanel id="failures" className="outline-none">
+      <TabPanel id="failures">
         <FailuresTab run={run} live={liveFailures} />
       </TabPanel>
-      <TabPanel id="units" className="outline-none">
+      <TabPanel id="units">
         <UnitsTab run={run} version={unitsVersion} leadTypeTitle={leadTypeTitle} />
       </TabPanel>
-      <TabPanel id="estimate" className="outline-none">
+      <TabPanel id="estimate">
         <EstimateTab run={run} ended={ended} leadTypeTitle={leadTypeTitle} />
       </TabPanel>
     </Tabs>

@@ -31,6 +31,21 @@ describe("conventions", () => {
     expect(offenders.map((path) => relative(ROOT, path))).toEqual([]);
   });
 
+  it("never cancels its own focus ring (outline-none beside a focus-visible outline)", () => {
+    // UI-6: in Tailwind v4, outline-none sets --tw-outline-style: none, which a later
+    // focus-visible:outline-2 on the same element inherits, so the ring is never drawn.
+    const ring = /(?:^|\s)(?:focus-visible|data-\[focus-visible\]):outline-\d/;
+    const offenders = sources.flatMap((path) =>
+      /\.tsx$/.test(path)
+        ? [...readFileSync(path, "utf8").matchAll(/className=\{?[`"]([^`"]*)[`"]/g)]
+            .map((m) => m[1])
+            .filter((cls) => /(?:^|\s)outline-none(?:\s|$)/.test(cls) && ring.test(cls))
+            .map((cls) => `${path}: ${cls.slice(0, 80)}`)
+        : [],
+    );
+    expect(offenders).toEqual([]);
+  });
+
   it("uses no colour outside the tokens (no hex colours in components)", () => {
     const offenders = sources.filter((path) => /\.tsx$/.test(path) && /#[0-9a-fA-F]{3,8}\b/.test(readFileSync(path, "utf8")));
     expect(offenders.map((path) => relative(ROOT, path))).toEqual([]);
