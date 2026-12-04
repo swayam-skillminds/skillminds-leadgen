@@ -8,8 +8,11 @@ import { accentStyle, type Accent } from "../grid/accents";
 import { StateGlyph } from "../grid/StateGlyph";
 import type { CellState } from "../grid/states";
 import { formatDateTime } from "../lib/format";
-import { springs, stagger } from "../motion/tokens";
+import { useFirstLoadStagger } from "../motion/stagger";
+import { springs } from "../motion/tokens";
+import { TypedText } from "../motion/Typed";
 import { buttonClass } from "../ui/buttons";
+import { EmptyState } from "../ui/kit";
 import { Container } from "../ui/Page";
 import { settingsQuery, useSettingsPatch } from "../settings/Frame";
 import { setupPending } from "../setup/steps";
@@ -62,17 +65,14 @@ function MiniMap({ run }: { run: RunSummary }) {
   );
 }
 
-function RunCard({ run, index }: { run: RunSummary; index: number }) {
-  const reduce = useReducedMotion();
+function RunCard({ run }: { run: RunSummary }) {
   const state = RUN_STATE[run.status];
   const name = run.config_name || run.project || `Search ${run.id}`;
   return (
-    <motion.li
-      className="relative flex flex-col gap-3 rounded-lg border-2 border-rule bg-surface p-5 shadow-sm transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+    // Lifts and tilts toward a fine pointer (`lift`); the list staggers in on first load only.
+    <li
+      className="lift relative flex flex-col gap-3 rounded-lg border-2 border-rule bg-surface p-5 shadow-sm"
       style={accentStyle(ACCENTS[run.id % ACCENTS.length])}
-      initial={reduce ? false : { opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...springs.gentle, delay: index * stagger(6) }}
       data-run={run.id}
     >
       <div className="flex items-start justify-between gap-3">
@@ -103,12 +103,13 @@ function RunCard({ run, index }: { run: RunSummary; index: number }) {
         </span>
         <time dateTime={run.created_at}>{formatDateTime(run.created_at)}</time>
       </p>
-    </motion.li>
+    </li>
   );
 }
 
 function Recent() {
   const runs = useQuery(recentRunsQuery);
+  const staggerClass = useFirstLoadStagger("home:recent", Boolean(runs.data?.items.length));
   if (runs.isPending) {
     // Skeletons shaped like the cards, not a spinner.
     return (
@@ -140,25 +141,27 @@ function Recent() {
   }
   if (runs.data.items.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-rule-strong bg-surface px-6 py-12 text-center">
-        <Pip state="idle" size={120} />
-        <h3 className="font-display text-2xl font-bold">No searches yet</h3>
-        <p className="max-w-[44ch] text-ink-2">Your first expedition starts with one sentence about who you’re looking for.</p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link to="/new" className={buttonClass("primary")}>
-            Start your first search
-          </Link>
-          <Link to="/new" hash="ready-made" className={buttonClass("secondary")}>
-            Try a ready-made search
-          </Link>
-        </div>
-      </div>
+      <EmptyState
+        title="No searches yet"
+        action={
+          <>
+            <Link to="/new" className={buttonClass("primary")}>
+              Start your first search
+            </Link>
+            <Link to="/new" hash="ready-made" className={buttonClass("secondary")}>
+              Try a ready-made search
+            </Link>
+          </>
+        }
+      >
+        Your first expedition starts with one sentence about who you’re looking for.
+      </EmptyState>
     );
   }
   return (
-    <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-      {runs.data.items.map((run, i) => (
-        <RunCard key={run.id} run={run} index={i} />
+    <ul className={`grid gap-5 md:grid-cols-2 xl:grid-cols-3 ${staggerClass}`}>
+      {runs.data.items.map((run) => (
+        <RunCard key={run.id} run={run} />
       ))}
     </ul>
   );
@@ -221,7 +224,10 @@ export function Home() {
           <div>
             {/* The greeting is the heading itself, never a label above it. */}
             <h1 className="font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] leading-[1] font-extrabold tracking-[-0.015em]">
-              {greeting()}, <span className="text-tangerine-deep">where to next?</span>
+              {greeting()}, {/* Types itself in once per session. */}
+              <span className="text-tangerine-deep">
+                <TypedText text="where to next?" once="home:greeting" delay={0.25} />
+              </span>
             </h1>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/new" className={buttonClass("primary", "lg")}>

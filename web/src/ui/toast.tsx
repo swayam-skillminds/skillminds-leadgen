@@ -10,7 +10,10 @@ import {
   UNSTABLE_ToastQueue as ToastQueue,
   UNSTABLE_ToastRegion as ToastRegion,
 } from "react-aria-components";
+import { useEffect, useRef } from "react";
 import { Pip, type PipState } from "../brand/Pip";
+import { burst } from "../motion/burst";
+import { DrawnTick } from "../motion/Tick";
 
 export interface ToastNote {
   title: string;
@@ -30,6 +33,17 @@ export function showToast(note: ToastNote, timeout?: number): string {
 
 export function closeToast(key: string | null | undefined) {
   if (key) toasts.close(key);
+}
+
+/** A success says so with a tick that draws itself, and a small burst from it (once). */
+function SuccessTick() {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => burst(ref.current), []);
+  return (
+    <span ref={ref} className="mr-1.5 inline-flex align-[-0.2em] text-mint-deep">
+      <DrawnTick size={18} />
+    </span>
+  );
 }
 
 const POSE: Record<NonNullable<ToastNote["tone"]>, PipState> = { info: "idle", success: "celebrating", error: "oops" };
@@ -56,6 +70,7 @@ export function Toasts() {
             <Pip state={POSE[tone]} size={40} />
             <ToastContent className="min-w-0 flex-1">
               <Text slot="title" className="block font-semibold leading-snug">
+                {tone === "success" ? <SuccessTick /> : null}
                 {note.title}
               </Text>
               {note.description ? (

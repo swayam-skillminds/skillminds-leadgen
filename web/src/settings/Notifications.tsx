@@ -49,8 +49,8 @@ function EventBox({ checked, onChange, children, isDisabled }: { checked: boolea
         aria-hidden="true"
         className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-[4px] border-2 border-ink bg-surface group-data-[focus-visible]:outline-2 group-data-[focus-visible]:outline-offset-2 group-data-[focus-visible]:outline-navy group-data-[selected]:bg-navy"
       >
-        <svg viewBox="0 0 12 12" className="size-3 opacity-0 group-data-[selected]:opacity-100" aria-hidden="true">
-          <path d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="var(--fb-on-navy)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
+          <path className="fb-check-path" pathLength={1} d="M2.5 6.2 5 8.5l4.5-5" fill="none" stroke="var(--fb-on-navy)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
       <span>{children}</span>

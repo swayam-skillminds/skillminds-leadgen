@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Button, Form } from "react-aria-components";
 import { api, unwrap, type Schemas } from "../api/client";
+import { DrawnTick } from "../motion/Tick";
 import { buttonClass } from "../ui/buttons";
 import { Panel, Pill, Problem, Skeleton, TextInput } from "../ui/kit";
 import { showToast } from "../ui/toast";
@@ -82,6 +83,13 @@ export function KeyCard({ secret, writable, highlighted, quiet = false }: { secr
     void queryClient.invalidateQueries({ queryKey: ["catalog"] });
     void queryClient.invalidateQueries({ queryKey: ["ai"] });
   };
+  // Confirmed in place, too: the card's "Set" pill draws a tick for a few seconds.
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = window.setTimeout(() => setJustSaved(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [justSaved]);
   const save = useMutation({
     mutationFn: () =>
       unwrap(
@@ -92,6 +100,7 @@ export function KeyCard({ secret, writable, highlighted, quiet = false }: { secr
       ),
     onSuccess: () => {
       done();
+      setJustSaved(true);
       showToast({
         title: `${secret.label} saved`,
         description: "Kept in this computer’s keychain. It is never shown again.",
@@ -133,7 +142,12 @@ export function KeyCard({ secret, writable, highlighted, quiet = false }: { secr
           <h3 className="font-display text-lg font-bold">{secret.label}</h3>
           <p className="font-mono text-sm text-ink-2 [overflow-wrap:anywhere]">{secret.name}</p>
         </div>
-        {secret.configured ? <Pill tone="good">Set</Pill> : <Pill tone={secret.required ? "warn" : "neutral"}>{secret.required ? "Needed" : "Optional"}</Pill>}
+        {secret.configured ? (
+          <Pill tone="good">
+            {justSaved ? <DrawnTick size={14} className="-my-1 text-mint-deep" /> : null}
+            Set
+          </Pill>
+        ) : <Pill tone={secret.required ? "warn" : "neutral"}>{secret.required ? "Needed" : "Optional"}</Pill>}
       </div>
       <p className="text-ink-2">
         {secret.configured ? `Set ${where(secret.source)}. ` : "Not set. "}

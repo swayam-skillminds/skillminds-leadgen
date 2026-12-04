@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
+import { burst } from "../motion/burst";
+import { typing } from "../motion/tokens";
 import { buttonClass } from "./buttons";
 
 // "Describe who you're looking for": the primary call to action, set in Pip's speech bubble.
@@ -19,34 +21,30 @@ export function useTypedPlaceholder(active: boolean) {
   const [text, setText] = useState(EXAMPLES[0]);
   useEffect(() => {
     if (!active || reduce) return;
-    // Hold the example (~2.5 s), delete it, type the next one, and so on.
+    // Hold the example, erase it character by character, type the next one, and so on
+    // (the typing tokens: erasing is quicker than typing).
     let example = 0;
     let length = EXAMPLES[0].length;
-    let phase: "hold" | "delete" | "type" = "hold";
-    let hold = 28;
-    const id = setInterval(() => {
+    let timer = 0;
+    const step = (phase: "hold" | "erase" | "type") => {
       if (phase === "hold") {
-        hold -= 1;
-        if (hold <= 0) phase = "delete";
+        timer = window.setTimeout(() => step("erase"), typing.hold * 1000);
         return;
       }
-      if (phase === "delete") {
-        length = Math.max(0, length - 2);
-        if (length === 0) {
-          example = (example + 1) % EXAMPLES.length;
-          phase = "type";
-        }
-      } else {
-        length += 1;
-        if (length >= EXAMPLES[example].length) {
-          phase = "hold";
-          hold = 28;
-        }
+      if (phase === "erase") {
+        length = Math.max(0, length - 1);
+        setText(EXAMPLES[example].slice(0, length));
+        if (length === 0) example = (example + 1) % EXAMPLES.length;
+        timer = window.setTimeout(() => step(length === 0 ? "type" : "erase"), typing.erase * 1000);
+        return;
       }
+      length += 1;
       setText(EXAMPLES[example].slice(0, length));
-    }, 90);
+      timer = window.setTimeout(() => step(length >= EXAMPLES[example].length ? "hold" : "type"), typing.char * 1000);
+    };
+    step("hold");
     return () => {
-      clearInterval(id);
+      window.clearTimeout(timer);
       setText(EXAMPLES[0]);
     };
   }, [active, reduce]);
@@ -93,6 +91,8 @@ export function BriefInput({
           input.current?.focus();
           return;
         }
+        // A small burst from the button as Pip sets off (it outlives the page change).
+        burst(event.currentTarget.querySelector("button[type=submit]"));
         onSubmitted?.();
         void navigate({ to: "/new", search: { brief: value.trim() } });
       }}
@@ -133,7 +133,7 @@ export function BriefInput({
               onActivity?.(false);
             }}
             placeholder={placeholder}
-            className="min-h-14 min-w-0 flex-1 rounded-md border-2 border-rule-strong bg-paper px-4 text-lg placeholder:text-ink-2 focus-visible:border-navy"
+            className="shake-invalid min-h-14 min-w-0 flex-1 rounded-md border-2 border-rule-strong bg-paper px-4 text-lg placeholder:text-ink-2 focus-visible:border-navy"
           />
           <button type="submit" className={buttonClass("primary", "lg")}>
             Start exploring

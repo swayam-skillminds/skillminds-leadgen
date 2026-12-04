@@ -7,7 +7,6 @@ import type { RunEvent } from "../api/events";
 import { leadTypesQuery, presetsQuery } from "../api/queries";
 import { Annotate, ScribbleArrow } from "../brand/Annotate";
 import { LeadTypeIcon } from "../brand/Illustrations";
-import { Mark, Wordmark } from "../brand/Mark";
 import { PRODUCT_NAME } from "../brand/name";
 import { Pip, type PipState } from "../brand/Pip";
 import { PipFace, type Mood } from "../brand/PipFace";
@@ -26,6 +25,7 @@ import { SoundSwitch } from "../shell/SoundSwitch";
 import { ThemeSwitch } from "../theme/ThemeSwitch";
 import { buttonClass } from "../ui/buttons";
 import { Container } from "../ui/Page";
+import { FeedbackDemos, LogoStudies } from "./Feedback";
 import { everyStateUnits, simulatedEvents, unitsFor } from "./samples";
 
 // /specimen: the living style guide (R-1). Built from the real tokens, the real components
@@ -445,7 +445,7 @@ export default function Specimen() {
         </nav>
       </header>
 
-      <Section id="palette" title="Palette" intro="Navy is the only interaction colour. The four accents are fills with ink on them; text in an accent hue uses its deep shade. Contrast is computed from the live tokens.">
+      <Section id="palette" title="Palette" intro="Amber Walnut Morning. Amber (the navy token, burnt amber by day, glowing amber at night) is the only interaction colour. The four morning accents are fills with ink on them; text in an accent hue uses its deep shade. Contrast is computed from the live tokens.">
         <div className="grid gap-5 lg:grid-cols-2">
           <ThemePanel theme="light" label="Day">
             <TokenTable />
@@ -456,9 +456,9 @@ export default function Specimen() {
         </div>
       </Section>
 
-      <Section id="type" title="Type" intro="Playfair Display for headlines and big numbers; Atkinson Hyperlegible Next for reading; Atkinson Hyperlegible Mono for figures.">
+      <Section id="type" title="Type" intro="Josefin Sans for everything: headlines, big numbers, reading, forms and tables (its small x-height is evened out with font-size-adjust). Atkinson Hyperlegible Mono for figures.">
         <div className="flex flex-col gap-4">
-          <p className="font-display text-display font-extrabold tracking-[-0.02em]">Display, 800</p>
+          <p className="font-display text-display font-bold tracking-[-0.02em]">Display, 700</p>
           <p className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">Section heading</p>
           <p className="font-display text-3xl tracking-[-0.01em] font-extrabold">Block heading</p>
           <p className="font-display text-xl font-bold">Card heading</p>
@@ -496,7 +496,7 @@ export default function Specimen() {
         </div>
       </Section>
 
-      <Section id="motion" title="Motion" intro="One system: durations and easings (CSS and Motion share them), springs for Motion components. Reduced motion turns travel into fades.">
+      <Section id="motion" title="Motion" intro="One system: durations, easings, typing and tilt (CSS and Motion share them), springs for Motion components. Reduced motion turns travel into fades and shows typed text at once.">
         <ul>
           {Object.entries(duration).map(([name, seconds]) => (
             <MotionRow key={name} name={name} detail={`${Math.round(seconds * 1000)} ms, enter`} transition={{ duration: seconds, ease: ease.enter }} />
@@ -515,6 +515,9 @@ export default function Specimen() {
           <span className="rounded-pill fb-glow" key={`glow-${stamp}`}>
             <span className={buttonClass("primary")}>Workbook glow</span>
           </span>
+        </div>
+        <div className="mt-8">
+          <FeedbackDemos />
         </div>
       </Section>
 
@@ -542,19 +545,8 @@ export default function Specimen() {
         </ul>
       </Section>
 
-      <Section id="mark" title="Mark and annotations" intro="The 3×3 survey grid as a sticker: the expedition’s route in the four accents. One hand-drawn annotation per view.">
-        <div className="grid gap-5 md:grid-cols-2">
-          {(["light", "dark"] as const).map((theme) => (
-            <ThemePanel key={theme} theme={theme} label={theme === "light" ? "Day" : "Night"}>
-              <div className="flex flex-wrap items-end gap-5">
-                <Mark size={16} />
-                <Mark size={24} />
-                <Mark size={48} />
-                <Wordmark size={36} />
-              </div>
-            </ThemePanel>
-          ))}
-        </div>
+      <Section id="mark" title="Mark and annotations" intro="A compass on one tile of the survey grid, pointing at the one explored square; the name in Josefin with its oo drawn as Pip’s binoculars. It draws itself in once a session, nudges under the pointer and hunts while a search runs. One hand-drawn annotation per view.">
+        <LogoStudies />
         <div className="mt-6 flex flex-wrap items-center gap-8" key={annotRound}>
           <p className="font-display text-4xl tracking-[-0.01em] font-extrabold">
             Find your next <Annotate delay={0.1}>customers</Annotate>

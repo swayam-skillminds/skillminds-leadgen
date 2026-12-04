@@ -12,7 +12,8 @@ const variants: Record<ButtonVariant, string> = {
     "bg-navy text-on-navy shadow-md hover:shadow-lift data-[hovered]:shadow-lift hover:-translate-y-px data-[hovered]:-translate-y-px",
   secondary:
     "border-2 border-ink bg-surface text-ink hover:bg-paper-2 data-[hovered]:bg-paper-2",
-  quiet: "text-ink underline decoration-rule-strong decoration-2 underline-offset-4 hover:decoration-ink data-[hovered]:decoration-ink",
+  // The underline draws in on hover and focus (link-draw), over a resting rule.
+  quiet: "link-draw text-ink",
 };
 
 const sizes: Record<ButtonSize, string> = {

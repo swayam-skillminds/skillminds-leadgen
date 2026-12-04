@@ -5,6 +5,7 @@ import { Pip, type PipState } from "../brand/Pip";
 import { accentStyle } from "../grid/accents";
 import { BriefInput } from "../ui/BriefInput";
 import { buttonClass } from "../ui/buttons";
+import { TypedText } from "../motion/Typed";
 import { Container } from "../ui/Page";
 
 // The welcome page (UI-REDESIGN-PROMPT A.7): the front door for a first-time visitor and
@@ -49,7 +50,11 @@ function Hero({ onLeave }: { onLeave: () => void }) {
         <div className="relative lg:col-span-7">
           <Pip state={pose} size={92} className="absolute -top-6 right-0 lg:hidden" />
           <h1 id="hero-title" className="font-display text-display font-extrabold tracking-[-0.02em] max-lg:pr-24">
-            Find your next <Annotate>customers</Annotate>
+            {/* "customers" types itself in once per session, then Pip's pen circles it. */}
+            Find your next{" "}
+            <Annotate delay={0.75}>
+              <TypedText text="customers" once="welcome:hero" delay={0.2} />
+            </Annotate>
           </h1>
           <p className="mt-6 max-w-[46ch] text-xl text-ink-2">
             Tell {PRODUCT_NAME} who you’re looking for. It explores free public maps, directories and registers, then hands you

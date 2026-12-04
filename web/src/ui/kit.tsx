@@ -1,9 +1,12 @@
 // Shared pieces for the operations screens (UI-5): an error panel, skeletons, empty states,
 // section panels, a modal, a switch, text and select fields, and status pills. Styled from
 // the tokens only; every state is said in words, never by colour alone.
-import type { ReactNode } from "react";
+import { motion } from "motion/react";
+import { useId, type ReactNode } from "react";
 import { Button, Dialog, FieldError, Heading, Input, Label, Modal, ModalOverlay, Switch, Text, TextField, type Key } from "react-aria-components";
 import { Pip, type PipState } from "../brand/Pip";
+import { PipSays } from "../motion/Typed";
+import { springs } from "../motion/tokens";
 import { buttonClass } from "./buttons";
 
 export function plural(n: number, one: string, many: string) {
@@ -33,13 +36,14 @@ export function Skeleton({ className = "h-24", label }: { className?: string; la
   return <div className={`animate-pulse rounded-lg bg-paper-2 ${className}`} aria-busy="true" aria-label={label} role="status" />;
 }
 
+/** An empty state: Pip says the title in a speech bubble (typed in once per session), with
+ * what to do next beneath it. Left-aligned on a ruled page, not a centred card. */
 export function EmptyState({ pose = "idle", title, children, action }: { pose?: PipState; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-rule-strong bg-surface px-6 py-10 text-center">
-      <Pip state={pose} size={96} />
-      <h3 className="font-display text-xl font-bold">{title}</h3>
-      {children ? <div className="max-w-[52ch] text-ink-2">{children}</div> : null}
-      {action ? <div className="mt-1 flex flex-wrap justify-center gap-3">{action}</div> : null}
+    <div className="ruled grid gap-4 rounded-lg border-2 border-dashed border-rule-strong px-5 py-7 sm:px-8">
+      <PipSays text={title} once={`empty:${title}`} pose={pose} size={88} heading="h3" />
+      {children ? <div className="max-w-[56ch] text-ink-2 sm:pl-[6.25rem]">{children}</div> : null}
+      {action ? <div className="flex flex-wrap gap-3 sm:pl-[6.25rem]">{action}</div> : null}
     </div>
   );
 }
@@ -148,7 +152,7 @@ export function Toggle({
         aria-hidden="true"
         className="mt-0.5 flex h-7 w-12 shrink-0 items-center rounded-pill border-2 border-ink bg-paper-2 px-0.5 transition-colors duration-200 group-data-[selected]:bg-navy group-data-[focus-visible]:outline-2 group-data-[focus-visible]:outline-offset-2 group-data-[focus-visible]:outline-navy"
       >
-        <span className="size-5 rounded-pill border-2 border-ink bg-surface shadow-sm transition-transform duration-200 ease-out group-data-[selected]:translate-x-5" />
+        <span className="knob-spring size-5 rounded-pill border-2 border-ink bg-surface shadow-sm group-data-[selected]:translate-x-5" />
       </span>
       <span className="grid gap-0.5">
         <span className="font-semibold">{children}</span>
@@ -159,7 +163,7 @@ export function Toggle({
 }
 
 export const fieldInput =
-  "min-h-11 w-full rounded-md border-2 border-rule-strong bg-paper px-3 text-[0.9375rem] text-ink placeholder:text-ink-2 outline-none data-[focused]:border-navy focus-visible:border-navy data-[invalid]:border-tangerine-deep";
+  "shake-invalid min-h-11 w-full rounded-md border-2 border-rule-strong bg-paper px-3 text-[0.9375rem] text-ink placeholder:text-ink-2 outline-none data-[focused]:border-navy focus-visible:border-navy data-[invalid]:border-tangerine-deep";
 
 export function TextInput({
   label,
@@ -291,6 +295,8 @@ export function SegmentButtons<T extends Key>({
   onSelect: (id: T) => void;
   label: string;
 }) {
+  // One indicator per group slides to the chosen button (a shared layout id per mount).
+  const indicator = useId();
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {items.map((item) => (
@@ -298,10 +304,13 @@ export function SegmentButtons<T extends Key>({
           key={String(item.id)}
           aria-pressed={item.id === selected}
           onPress={() => onSelect(item.id)}
-          className="press inline-flex min-h-10 items-center gap-2 rounded-pill border-2 border-ink bg-surface px-3.5 text-[0.9375rem] font-semibold not-aria-pressed:data-[hovered]:bg-paper-2 aria-pressed:bg-navy aria-pressed:text-on-navy"
+          className="press relative inline-flex min-h-10 items-center gap-2 rounded-pill border-2 border-ink bg-surface px-3.5 text-[0.9375rem] font-semibold not-aria-pressed:data-[hovered]:bg-paper-2 aria-pressed:text-on-navy"
         >
-          {item.label}
-          {item.count !== undefined ? <span className="rounded-pill bg-paper-2 px-1.5 font-mono text-[0.75rem] text-ink tabular">{item.count}</span> : null}
+          {item.id === selected ? (
+            <motion.span layoutId={indicator} className="absolute -inset-[2px] rounded-pill bg-navy" transition={springs.snappy} aria-hidden="true" />
+          ) : null}
+          <span className="relative">{item.label}</span>
+          {item.count !== undefined ? <span className="relative rounded-pill bg-paper-2 px-1.5 font-mono text-[0.75rem] text-ink tabular">{item.count}</span> : null}
         </Button>
       ))}
     </div>
