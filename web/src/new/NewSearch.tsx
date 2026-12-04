@@ -114,9 +114,9 @@ function Describe({ brief: initialBrief }: { brief?: string }) {
               setBrief(event.target.value);
               setEmpty(false);
             }}
-            className="min-h-20 w-full resize-y rounded-md border-2 border-rule-strong bg-paper px-4 py-3 text-lg placeholder:text-ink-2 focus-visible:border-navy aria-[invalid=true]:border-tangerine-deep"
+            className="shake-invalid min-h-20 w-full resize-y rounded-md border-2 border-rule-strong bg-paper px-4 py-3 text-lg placeholder:text-ink-2 focus-visible:border-navy aria-[invalid=true]:border-tangerine-deep"
           />
-          <p id={`${id}-brief-hint`} aria-live="polite" className={["text-sm", empty ? "font-semibold text-tangerine-deep" : "text-ink-2"].join(" ")}>
+          <p id={`${id}-brief-hint`} aria-live="polite" className={empty ? "font-semibold text-tangerine-deep" : "text-sm text-ink-2"}>
             {empty ? "Type a few words first, like “We build websites for dental clinics in Pune”." : "A sentence or two is enough."}
           </p>
         </div>
@@ -147,7 +147,7 @@ function Describe({ brief: initialBrief }: { brief?: string }) {
           </div>
           <div className="grid gap-1.5">
             <label htmlFor={`${id}-country`} className="font-semibold">
-              Country code <span className="font-normal text-ink-2">(optional)</span>
+              Country <span className="font-normal text-ink-2">(optional)</span>
             </label>
             <input
               id={`${id}-country`}
@@ -162,7 +162,7 @@ function Describe({ brief: initialBrief }: { brief?: string }) {
               className={`${inputClass} uppercase`}
             />
             <p id={`${id}-country-hint`} className="text-sm text-ink-2">
-              {country.length === 2 ? countryName(country) : "Two letters, like IN or GB."}
+              {country.length === 2 ? countryName(country) : "Its two-letter code: IN for India, GB for the UK."}
             </p>
           </div>
         </div>

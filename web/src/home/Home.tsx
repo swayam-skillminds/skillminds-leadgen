@@ -174,24 +174,25 @@ function SetupInvite() {
   const reduce = useReducedMotion();
   if (!setupPending(settings.data?.setup as { finished_at?: string | null; skipped_at?: string | null } | undefined)) return null;
   return (
-    <Container className="pt-10">
+    <Container className="pt-8">
+      {/* A slim note under the greeting, not a second hero: New search stays the one primary action. */}
       <motion.section
         aria-labelledby="setup-invite-title"
-        className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-xl border-2 border-ink bg-sunflower-soft p-5 shadow-md sm:p-6"
+        className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border-2 border-rule bg-sunflower-soft px-4 py-3"
         initial={reduce ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={springs.gentle}
         data-testid="setup-invite"
       >
-        <Pip state="idle" size={84} className="shrink-0" />
+        <Pip state="idle" size={48} className="shrink-0" />
         <div className="min-w-[min(18rem,100%)] flex-1">
-          <h2 id="setup-invite-title" className="font-display text-2xl font-extrabold tracking-[-0.01em]">
+          <h2 id="setup-invite-title" className="font-display text-lg font-bold">
             New here? Let’s get {PRODUCT_NAME} ready
           </h2>
-          <p className="mt-1 text-ink-2">A quick system check, your keys, a two-minute sample search and where to tell you. Every step can be skipped.</p>
+          <p className="text-sm text-ink-2">A quick system check, your keys, a two-minute sample search, and how you’d like to hear when a search ends. Skip any step.</p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <Link to="/setup" className={buttonClass("primary")}>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/setup" className={buttonClass("secondary")}>
             Start setup
           </Link>
           <button
@@ -220,7 +221,7 @@ export function Home() {
   return (
     <>
       <section className="graph-paper border-b-2 border-rule">
-        <Container className="flex flex-wrap items-end justify-between gap-6 py-12 lg:py-16">
+        <Container className="flex flex-wrap items-end justify-between gap-6 py-10 lg:py-12">
           <div>
             {/* The greeting is the heading itself, never a label above it. */}
             <h1 className="font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] leading-[1] font-extrabold tracking-[-0.015em]">
@@ -229,7 +230,7 @@ export function Home() {
                 <TypedText text="where to next?" once="home:greeting" delay={0.25} />
               </span>
             </h1>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3">
               <Link to="/new" className={buttonClass("primary", "lg")}>
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                   <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -246,8 +247,8 @@ export function Home() {
       </section>
       <SetupInvite />
       {/* min-height: loading, empty and loaded states take about the same room (no shift). */}
-      <Container className="pt-12">
-        <h2 className="mb-6 font-display text-3xl font-extrabold tracking-[-0.01em]">How things stand</h2>
+      <Container className="pt-10">
+        <h2 className="mb-5 font-display text-3xl font-extrabold tracking-[-0.01em]">How things stand</h2>
         <StatusBoard />
       </Container>
       <Container className="min-h-[30rem] py-12">
