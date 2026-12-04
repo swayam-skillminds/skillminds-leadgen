@@ -1,4 +1,4 @@
-"""Workspace settings (Phase 3.1): retention, keep-awake, robots.txt.
+"""Workspace settings (Phase 3.1): retention, keep-awake, robots.txt (UI-6: first-run setup).
 
 Stored as JSON on the workspace row, merged over :data:`DEFAULTS`, validated
 by :class:`WorkspaceSettings`. They are defaults for runs: a run config that
@@ -77,6 +77,32 @@ class WorkspaceAI(BaseModel):
         return value
 
 
+class Setup(BaseModel):
+    """UI-6: the first-run setup, once per installation (not per browser): when it was
+    finished or skipped. Both null on a fresh data directory; the UI offers the setup
+    until one is set, and Settings can open it again at any time."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    finished_at: str | None = Field(
+        None, description="When the first-run setup was finished (ISO 8601), or null.")
+    skipped_at: str | None = Field(
+        None, description="When the first-run setup was skipped (ISO 8601), or null.")
+
+    @field_validator("finished_at", "skipped_at")
+    @classmethod
+    def _iso(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        from datetime import datetime
+
+        try:
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            raise ValueError("an ISO 8601 date and time, or null") from None
+        return value
+
+
 class WorkspaceSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -86,6 +112,7 @@ class WorkspaceSettings(BaseModel):
                                                "(local mode).")
     robots_txt: bool = Field(True, description="Honour robots.txt when crawling businesses' own "
                                                "websites.")
+    setup: Setup = Field(default_factory=Setup)
 
 
 DEFAULTS: dict[str, Any] = WorkspaceSettings().model_dump()

@@ -15963,6 +15963,12 @@
       "title": "Ai",
       "default": {}
      },
+     "setup": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Setup",
+      "default": {}
+     },
      "data_dir": {
       "type": "string",
       "title": "Data Dir"
@@ -16016,7 +16022,10 @@
        "logs_days": 30,
        "seen_urls_days": 90
       },
-      "robots_txt": true
+      "robots_txt": true,
+      "setup": {
+       "finished_at": "2026-12-04T09:30:00+00:00"
+      }
      }
     ]
    },
@@ -16076,6 +16085,27 @@
        }
       ],
       "title": "Ai"
+     },
+     "setup": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Setup"
      }
     },
     "additionalProperties": false,
@@ -16094,6 +16124,11 @@
         "anthropic",
         "claude_code_cli"
        ]
+      }
+     },
+     {
+      "setup": {
+       "finished_at": "2026-12-04T09:30:00+00:00"
       }
      }
     ]

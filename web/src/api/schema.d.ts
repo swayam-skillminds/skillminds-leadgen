@@ -5610,7 +5610,10 @@ export interface components {
          *         "logs_days": 30,
          *         "seen_urls_days": 90
          *       },
-         *       "robots_txt": true
+         *       "robots_txt": true,
+         *       "setup": {
+         *         "finished_at": "2026-12-04T09:30:00+00:00"
+         *       }
          *     }
          */
         SettingsOut: {
@@ -5627,6 +5630,13 @@ export interface components {
              * @default {}
              */
             ai: {
+                [key: string]: unknown;
+            };
+            /**
+             * Setup
+             * @default {}
+             */
+            setup: {
                 [key: string]: unknown;
             };
             /** Data Dir */
@@ -5652,6 +5662,11 @@ export interface components {
          *         ]
          *       }
          *     }
+         * @example {
+         *       "setup": {
+         *         "finished_at": "2026-12-04T09:30:00+00:00"
+         *       }
+         *     }
          */
         SettingsUpdate: {
             /** Retention */
@@ -5665,6 +5680,10 @@ export interface components {
             /** Ai */
             ai?: {
                 [key: string]: unknown;
+            } | null;
+            /** Setup */
+            setup?: {
+                [key: string]: string | null;
             } | null;
         };
         /**

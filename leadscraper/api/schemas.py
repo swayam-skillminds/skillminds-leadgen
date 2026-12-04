@@ -1021,6 +1021,7 @@ class SettingsOut(BaseModel):
                                            "key_secret_name": "ai-groq-key"}],
                "prices": {}, "assist_budget_usd": 0.5,
                "assist_features": ["icp_builder", "planner", "source_discovery"]},
+        "setup": {"finished_at": "2026-12-04T09:30:00+00:00", "skipped_at": None},
         "data_dir": "/data",
         "database": "postgresql+psycopg://leads:***@db:5432/leads", "mode": "server"})
 
@@ -1029,6 +1030,8 @@ class SettingsOut(BaseModel):
     robots_txt: bool
     #: AI providers (fallback chain), price overrides, config-assist budget (Phase 5).
     ai: dict[str, Any] = {}
+    #: UI-6: the first-run setup's {finished_at, skipped_at}; both null until one happens.
+    setup: dict[str, Any] = {}
     data_dir: str
     database: str
     mode: str
@@ -1037,12 +1040,16 @@ class SettingsOut(BaseModel):
 class SettingsUpdate(BaseModel):
     model_config = examples({"retention": {"logs_days": 14}, "robots_txt": True},
                             {"ai": {"providers": ["anthropic", "claude_code_cli"]}},
+                            {"setup": {"finished_at": "2026-12-04T09:30:00+00:00"}},
                             extra="forbid")
 
     retention: dict[str, int | None] | None = None
     keep_awake: bool | None = None
     robots_txt: bool | None = None
     ai: dict[str, Any] | None = None
+    #: UI-6: record the first-run setup as finished or skipped ({finished_at, skipped_at};
+    #: null clears one, so Settings can offer it again).
+    setup: dict[str, str | None] | None = None
 
 
 class PurgeResult(BaseModel):
