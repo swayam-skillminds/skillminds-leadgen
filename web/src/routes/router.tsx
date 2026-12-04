@@ -6,6 +6,7 @@ import { hasBeenWelcomed, Welcome } from "../welcome/Welcome";
 import { validateRecordsSearch, type RecordsSearch } from "../records/search";
 import { validateListSearch, type ListSearch } from "../lists/search";
 import { SOURCE_TABS, type SourceTab } from "../sources/tabs";
+import { isSetupStep, type SetupStep } from "../setup/steps";
 import { NotFound, RouteError } from "./pages";
 
 // Only the shell and the welcome page's first viewport are in the main chunk; every other
@@ -28,6 +29,7 @@ const DataSettings = lazy(() => import("../settings/Data").then((m) => ({ defaul
 const BundlesSettings = lazy(() => import("../settings/Bundles").then((m) => ({ default: m.BundlesSettings })));
 const InboxPage = lazy(() => import("../inbox/Inbox").then((m) => ({ default: m.InboxPage })));
 const ProjectPage = lazy(() => import("../projects/Projects").then((m) => ({ default: m.ProjectPage })));
+const Setup = lazy(() => import("../setup/Setup").then((m) => ({ default: m.Setup })));
 
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFound, errorComponent: RouteError });
 
@@ -96,6 +98,23 @@ const keysRoute = createRoute({
     return (
       <Suspense fallback={null}>
         <KeysSettings highlight={secret} />
+      </Suspense>
+    );
+  },
+});
+
+// UI-6: the first-run setup, one step per URL (/setup?step=check|keys|preview|notify|done).
+const setupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/setup",
+  validateSearch: (search: Record<string, unknown>): { step?: SetupStep } => ({
+    step: isSetupStep(search.step) && search.step !== "check" ? search.step : undefined,
+  }),
+  component: function SetupRoute() {
+    const { step } = setupRoute.useSearch();
+    return (
+      <Suspense fallback={null}>
+        <Setup step={step ?? "check"} />
       </Suspense>
     );
   },
@@ -239,6 +258,7 @@ const routeTree = rootRoute.addChildren([
   listRoute,
   sourcesRoute,
   lazyPage("/inbox", InboxPage),
+  setupRoute,
   lazyPage("/settings", GeneralSettings),
   keysRoute,
   lazyPage("/settings/ai", AISettings),

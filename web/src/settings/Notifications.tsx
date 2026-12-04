@@ -17,7 +17,7 @@ type Target = Schemas["NotificationOut"];
 type Kind = "desktop" | "webhook" | "email";
 type EventId = (typeof EVENTS)[number]["id"];
 
-const EVENTS = [
+export const EVENTS = [
   { id: "run_completed", label: "A search finished" },
   { id: "run_failed", label: "A search failed" },
   {
@@ -32,7 +32,7 @@ const KIND_WORDS: Record<string, string> = {
   email: "Email",
 };
 
-const targetsQuery = {
+export const targetsQuery = {
   queryKey: ["notifications"],
   queryFn: () => unwrap(api.GET("/api/v1/notifications", { params: { query: { limit: 200 } } })),
 };
@@ -224,7 +224,7 @@ function TargetCard({ target, local }: { target: Target; local: boolean }) {
   );
 }
 
-function NewTargetDialog({ isOpen, onOpenChange, local }: { isOpen: boolean; onOpenChange: (open: boolean) => void; local: boolean }) {
+export function NewTargetDialog({ isOpen, onOpenChange, local }: { isOpen: boolean; onOpenChange: (open: boolean) => void; local: boolean }) {
   const queryClient = useQueryClient();
   const [kind, setKind] = useState<Kind>("webhook");
   const [name, setName] = useState("");

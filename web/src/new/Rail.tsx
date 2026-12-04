@@ -2,22 +2,22 @@
 // long (p50 to p90), what fits the time limit and what's left out and why, the parts that
 // can't run (a missing key, linked to it), and the in-page preview, whose sample and corrected
 // estimate replace the estimate when it's done. Every number is the API's.
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { api, unwrap, type Schemas } from "../api/client";
+import type { Schemas } from "../api/client";
 import { Pip } from "../brand/Pip";
 import { fromEstimateUnit } from "../grid/model";
 import { TerritoryGrid } from "../grid/TerritoryGrid";
 import type { GridBlockData, GridSelection } from "../grid/types";
-import { formatDuration, MIDPOINT, sourceLabel } from "../lib/format";
+import { formatDuration, sourceLabel } from "../lib/format";
 import { buttonClass } from "../ui/buttons";
 import { useDraft } from "./DraftContext";
+import { PreviewOutcome, PreviewProgress, usePreviewRun } from "./preview";
 import { canonical, errorText, getPath, type ConfigError, type Step } from "./draft";
 import type { Hints } from "./fields";
 import { activeRunsQuery, leadTypesForCountryQuery, sourcesQuery, type Live } from "./live";
 
-type Run = Schemas["Run"];
 type EstimateUnit = Schemas["EstimateUnit"];
 
 interface Budget {
@@ -26,23 +26,6 @@ interface Budget {
   units_skipped: number;
   skipped_by_source?: Record<string, number>;
 }
-
-interface SampleRow {
-  id: number;
-  name: string;
-  area?: string | null;
-  place?: string | null;
-  category?: string | null;
-  phone?: string | null;
-  website?: string | null;
-}
-
-interface PreviewData {
-  sample?: SampleRow[];
-  estimate?: { p50_seconds?: number; p90_seconds?: number; calibrated?: { p50_seconds: number; p90_seconds: number } | null };
-}
-
-const FINISHED = new Set(["completed", "failed", "cancelled"]);
 
 function stepOf(error: ConfigError, hints: Hints): Step {
   const step = hints[String(error.loc[0] ?? "")]?.step;
@@ -75,47 +58,13 @@ function Problems({ errors, hints }: { errors: ConfigError[]; hints: Hints }) {
   );
 }
 
-function sampleLine(row: SampleRow) {
-  return [row.category, row.area ?? row.place].filter(Boolean).join(MIDPOINT);
-}
-
-/** A preview is over once it ended and, if it completed, its sample is on the run: the worker
- * stores the sample just after the run reaches "completed" (given up after 30 s). */
-function settled(run: Run) {
-  if (!FINISHED.has(run.status)) return false;
-  if (run.status !== "completed" || run.preview) return true;
-  return Boolean(run.finished_at) && Date.now() - Date.parse(run.finished_at!) > 30_000;
-}
-
-/** The sample's length: the API's own default (about two minutes). */
-const PREVIEW_SECONDS = 120;
-
 function Preview({ firstGuess, valid }: { firstGuess: number | null; valid: boolean }) {
   const { draft } = useDraft();
   const active = useQuery(activeRunsQuery);
-  const [runId, setRunId] = useState<number | null>(null);
   const [previewedDoc, setPreviewedDoc] = useState<string | null>(null);
-  const start = useMutation({
-    mutationFn: () => unwrap(api.POST("/api/v1/preview", { body: { config: draft.document, seconds: PREVIEW_SECONDS } })),
-    onSuccess: (run) => {
-      setRunId(run.id);
-      setPreviewedDoc(canonical(draft.document));
-    },
-  });
-  const run = useQuery({
-    queryKey: ["runs", runId, "preview"],
-    queryFn: () => unwrap(api.GET("/api/v1/runs/{run_id}", { params: { path: { run_id: runId! } } })),
-    enabled: runId !== null,
-    refetchInterval: (query) => (query.state.data && settled(query.state.data as Run) ? false : 1500),
-  });
-  const data = run.data as Run | undefined;
-  const preview = (data?.preview ?? null) as PreviewData | null;
-  const finished = data ? settled(data) : false;
+  const { start, run, runId, data, finished, canStart } = usePreviewRun();
   const stale = previewedDoc !== null && previewedDoc !== canonical(draft.document);
   const someoneRunning = (active.data?.items.length ?? 0) > 0;
-  const est = preview?.estimate;
-  const corrected = est?.calibrated ?? (est?.p50_seconds != null ? { p50_seconds: est.p50_seconds, p90_seconds: est.p90_seconds ?? est.p50_seconds } : null);
-  const canStart = !runId || finished;
 
   return (
     <section aria-labelledby="preview-title" className="grid gap-3 rounded-lg border-2 border-ink bg-surface p-4">
@@ -129,7 +78,12 @@ function Preview({ firstGuess, valid }: { firstGuess: number | null; valid: bool
             <p className="rounded-md bg-sky-soft px-3 py-2 text-sm">A search is running right now. The preview pauses it for a couple of minutes, then it carries on by itself.</p>
           ) : null}
           <div>
-            <button type="button" className={buttonClass("secondary")} disabled={start.isPending || !valid} onClick={() => start.mutate()}>
+            <button
+              type="button"
+              className={buttonClass("secondary")}
+              disabled={start.isPending || !valid}
+              onClick={() => start.mutate(draft.document, { onSuccess: () => setPreviewedDoc(canonical(draft.document)) })}
+            >
               {start.isPending ? "Sending…" : runId ? "Preview again" : "Preview this search"}
             </button>
             {!valid ? <p className="mt-1 text-sm text-ink-2">Fix the search first: the list above says what.</p> : null}
@@ -141,53 +95,13 @@ function Preview({ firstGuess, valid }: { firstGuess: number | null; valid: bool
           ) : null}
         </>
       ) : null}
-      {runId && !finished ? (
-        <div role="status" className="flex items-center gap-3">
-          <Pip state={data?.status === "running" ? "exploring" : "thinking"} size={56} />
-          <p>
-            {data?.status === "running" ? "Pip is out sampling…" : data?.status === "queued" ? "Waiting for the worker to pick it up…" : "Starting the preview…"}
-            {data?.units_total ? ` ${data.units_done} of ${data.units_total} parts done.` : ""}
-          </p>
-        </div>
-      ) : null}
+      {runId && !finished ? <PreviewProgress data={data} /> : null}
       {run.isError ? (
         <p role="alert" className="text-sm font-semibold text-tangerine-deep">
           Lost track of the preview: {run.error.message}
         </p>
       ) : null}
-      {finished && data ? (
-        <div className="grid gap-3" data-testid="preview-result">
-          {stale ? <p className="text-sm font-semibold">You changed the search since this preview.</p> : null}
-          {data.status !== "completed" ? (
-            <p role="alert" className="font-semibold text-tangerine-deep">
-              The preview {data.status === "failed" ? `failed: ${data.error ?? "no reason given"}` : "was cancelled"}.
-            </p>
-          ) : null}
-          {corrected ? (
-            <p>
-              After the preview, the whole search takes about <span className="font-display text-xl font-extrabold">{formatDuration(corrected.p50_seconds)}</span>
-              {corrected.p90_seconds > corrected.p50_seconds ? <span className="text-ink-2"> (up to {formatDuration(corrected.p90_seconds)})</span> : null}
-              {firstGuess != null ? <span className="text-ink-2">; the first guess was {formatDuration(firstGuess)}.</span> : "."}
-            </p>
-          ) : null}
-          {preview?.sample?.length ? (
-            <>
-              <p className="font-semibold">{preview.sample.length === 1 ? "1 find in the sample:" : `${preview.sample.length} finds in the sample, the best first:`}</p>
-              <ol className="grid gap-1.5 text-sm" data-testid="preview-sample">
-                {preview.sample.slice(0, 8).map((row) => (
-                  <li key={row.id} className="rounded-md border border-rule bg-paper px-3 py-2">
-                    <span className="font-semibold">{row.name}</span>
-                    {sampleLine(row) ? <span className="text-ink-2">{`${MIDPOINT}${sampleLine(row)}`}</span> : null}
-                    {row.phone || row.website ? <span className="block text-ink-2 [overflow-wrap:anywhere]">{[row.phone, row.website].filter(Boolean).join(MIDPOINT)}</span> : null}
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : data.status === "completed" ? (
-            <p>The sample found nothing. That happens on a small slice; the full search covers far more.</p>
-          ) : null}
-        </div>
-      ) : null}
+      {finished && data ? <PreviewOutcome data={data} firstGuess={firstGuess} stale={stale} /> : null}
     </section>
   );
 }

@@ -11,6 +11,10 @@ import { formatDateTime } from "../lib/format";
 import { springs, stagger } from "../motion/tokens";
 import { buttonClass } from "../ui/buttons";
 import { Container } from "../ui/Page";
+import { settingsQuery, useSettingsPatch } from "../settings/Frame";
+import { setupPending } from "../setup/steps";
+import { PRODUCT_NAME } from "../brand/name";
+import { showToast } from "../ui/toast";
 import { StatusBoard } from "./StatusBoard";
 
 type RunSummary = Schemas["RunSummary"];
@@ -160,6 +164,52 @@ function Recent() {
   );
 }
 
+/** UI-6: until this installation's first-run setup is finished or skipped, Home offers it. */
+function SetupInvite() {
+  const settings = useQuery(settingsQuery);
+  const skip = useSettingsPatch();
+  const reduce = useReducedMotion();
+  if (!setupPending(settings.data?.setup as { finished_at?: string | null; skipped_at?: string | null } | undefined)) return null;
+  return (
+    <Container className="pt-10">
+      <motion.section
+        aria-labelledby="setup-invite-title"
+        className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-xl border-2 border-ink bg-sunflower-soft p-5 shadow-md sm:p-6"
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={springs.gentle}
+        data-testid="setup-invite"
+      >
+        <Pip state="idle" size={84} className="shrink-0" />
+        <div className="min-w-[min(18rem,100%)] flex-1">
+          <h2 id="setup-invite-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+            New here? Let’s get {PRODUCT_NAME} ready
+          </h2>
+          <p className="mt-1 text-ink-2">A quick system check, your keys, a two-minute sample search and where to tell you. Every step can be skipped.</p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/setup" className={buttonClass("primary")}>
+            Start setup
+          </Link>
+          <button
+            type="button"
+            className={buttonClass("quiet")}
+            disabled={skip.isPending}
+            onClick={() =>
+              skip.mutate(
+                { setup: { skipped_at: new Date().toISOString() } },
+                { onSuccess: () => showToast({ title: "Setup skipped", description: "Open it again any time from Settings.", tone: "info" }) },
+              )
+            }
+          >
+            Not now
+          </button>
+        </div>
+      </motion.section>
+    </Container>
+  );
+}
+
 export function Home() {
   // Pip greets from the header only when the empty state below isn't already showing Pip.
   const runs = useQuery(recentRunsQuery);
@@ -188,6 +238,7 @@ export function Home() {
           {showPip ? <Pip state="idle" size={150} className="max-sm:hidden" /> : null}
         </Container>
       </section>
+      <SetupInvite />
       {/* min-height: loading, empty and loaded states take about the same room (no shift). */}
       <Container className="pt-12">
         <h2 className="mb-6 font-display text-3xl font-extrabold tracking-[-0.025em]">How things stand</h2>

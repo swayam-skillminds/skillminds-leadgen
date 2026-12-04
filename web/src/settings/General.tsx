@@ -1,6 +1,9 @@
 // Settings → General (UI-5 §6): where the data lives, keep-awake (local only) and robots.txt.
 // Both switches are workspace defaults that a run config can still set for itself.
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { formatDateTime } from "../lib/format";
+import { buttonClass } from "../ui/buttons";
 import { Panel, Problem, Skeleton, Toggle } from "../ui/kit";
 import { SettingsFrame, settingsQuery, useSettingsPatch } from "./Frame";
 
@@ -47,6 +50,24 @@ export function GeneralSettings() {
             >
               Respect robots.txt
             </Toggle>
+          </Panel>
+          <Panel
+            title="First-run setup"
+            lead="The short tour from the first day: a system check, keys, a sample search and notifications."
+            actions={
+              <Link to="/setup" className={buttonClass("secondary")}>
+                Run setup again
+              </Link>
+            }
+            testId="setup-status"
+          >
+            <p>
+              {settings.data.setup?.finished_at
+                ? `Finished ${formatDateTime(settings.data.setup.finished_at as string)}.`
+                : settings.data.setup?.skipped_at
+                  ? `Skipped ${formatDateTime(settings.data.setup.skipped_at as string)}.`
+                  : "Not done yet. Home offers it until it is finished or skipped."}
+            </p>
           </Panel>
         </>
       ) : null}

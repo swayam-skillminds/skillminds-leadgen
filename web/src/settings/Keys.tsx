@@ -64,7 +64,7 @@ function ServerInstructions({ secret }: { secret: Secret }) {
   );
 }
 
-function KeyCard({ secret, writable, highlighted }: { secret: Secret; writable: boolean; highlighted: boolean }) {
+export function KeyCard({ secret, writable, highlighted }: { secret: Secret; writable: boolean; highlighted: boolean }) {
   const queryClient = useQueryClient();
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(highlighted && !secret.configured);

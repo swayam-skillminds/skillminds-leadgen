@@ -10,14 +10,14 @@ const STATUS_POSE: Record<string, PipState> = {
   degraded: "thinking",
   down: "oops",
 };
-const CHECK_TONE: Record<string, Tone> = {
+export const CHECK_TONE: Record<string, Tone> = {
   ok: "good",
   warn: "warn",
   fail: "bad",
 };
 
 // What to do about a check that isn't ok, in plain words (the detail column keeps the API's text).
-const FIX: Record<string, string> = {
+export const FIX: Record<string, string> = {
   worker: "Searches wait in the queue until a worker runs. Start one with: python -m leadscraper worker",
   browser: "Some sources need Chromium. Install it with: playwright install chromium",
   disk: "Free some disk space, or set a shorter retention in Settings.",
@@ -25,7 +25,7 @@ const FIX: Record<string, string> = {
   keys: "Some sources need a key. Add it in Settings, Keys.",
 };
 
-type Check = {
+export type Check = {
   status: string;
   detail: string;
   workers?: {
