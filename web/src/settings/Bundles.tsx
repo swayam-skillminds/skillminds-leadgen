@@ -30,7 +30,13 @@ function ExportPanel() {
         params: { query: { include_leads: leads, include_history: history } },
         parseAs: "blob",
       });
-      if (error || !data) throw new Error(`The API answered ${response.status}`);
+      if (error || !data) {
+        // The API's own reason when it gave one (a JSON `detail`), else its status.
+        const detail = await (error instanceof Blob ? error.text() : Promise.resolve(typeof error === "string" ? error : ""))
+          .then((text) => (JSON.parse(text || "{}") as { detail?: unknown }).detail)
+          .catch(() => undefined);
+        throw new Error(typeof detail === "string" ? detail : `The API answered ${response.status} ${response.statusText}`.trim());
+      }
       return data as Blob;
     },
     onSuccess: (blob) => {
@@ -60,6 +66,11 @@ function ExportPanel() {
         <Button className={buttonClass("primary")} isDisabled={make.isPending} onPress={() => make.mutate()}>
           {make.isPending ? "Making the bundle…" : "Make and save the bundle"}
         </Button>
+        {make.isError ? (
+          <p role="alert" className="basis-full font-semibold text-tangerine-deep">
+            Couldn’t make the bundle: {make.error.message}
+          </p>
+        ) : null}
         <span role="status" data-testid="bundle-size">
           {made ? `Saved: ${formatBytes(made.size)}${made.leads ? ", with the finds" : ""}${made.history ? ", with history" : ""}.` : ""}
         </span>

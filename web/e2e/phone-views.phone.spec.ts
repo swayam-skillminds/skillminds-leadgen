@@ -4,7 +4,7 @@
 // never scrolls sideways.
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { expectAxeClean, expectNoHorizontalScroll } from "./helpers";
+import { expectAxeClean, expectNoHorizontalScroll, setTheme } from "./helpers";
 
 function demoConfig(name: string, categories: string[], realSeconds: number) {
   return {
@@ -169,6 +169,29 @@ test.describe("on a phone", () => {
       await page.goto(route);
       await expect(page.getByTestId("large-screen-note")).toBeVisible();
       await expectNoHorizontalScroll(page);
+    }
+  });
+
+  test("every route on a phone: axe clean in day and night, no sideways scroll", async ({ page, request }) => {
+    test.setTimeout(300_000);
+    const id = await queueRun(request, demoConfig(`Phone sweep ${Date.now()}`, ["Bakers"], 0.2));
+    await finished(request, id);
+    const project = (await (await request.get(`/api/v1/runs/${id}`)).json()).project_id as number;
+    await page.addInitScript(() => localStorage.setItem("fieldbook.welcomed", "yes"));
+    const routes = [
+      "/", "/welcome", "/new", `/runs/${id}`, `/runs/${id}?tab=units`, `/runs/${id}/records`, "/projects", `/projects/${project}`,
+      `/projects/${project}?tab=history`, "/lists", "/sources", "/sources?tab=candidates", "/inbox", "/setup", "/settings", "/settings/keys",
+      "/settings/ai", "/settings/notifications", "/settings/data", "/settings/bundles", "/settings/system", "/a-place-not-on-the-map",
+    ];
+    for (const theme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+      for (const route of routes) {
+        await page.goto(route);
+        await setTheme(page, theme);
+        await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 15_000 });
+        await expectNoHorizontalScroll(page);
+        await test.step(`${theme} ${route}`, () => expectAxeClean(page));
+      }
     }
   });
 });
