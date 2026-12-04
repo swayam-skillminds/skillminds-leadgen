@@ -204,7 +204,7 @@ function Top({ overview }: { overview: Overview }) {
               <p className="flex flex-wrap gap-x-3 text-sm">
                 {row.phone ? <span className="tabular">{row.phone}</span> : null}
                 {row.website && /^https?:/i.test(row.website) ? (
-                  <a href={row.website} target="_blank" rel="noreferrer noopener" className="font-semibold underline decoration-2 underline-offset-4 [overflow-wrap:anywhere]">
+                  <a href={row.website} target="_blank" rel="noreferrer noopener" className="inline-block min-h-6 py-0.5 font-semibold underline decoration-2 underline-offset-4 [overflow-wrap:anywhere]">
                     {row.website.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "")}
                   </a>
                 ) : null}

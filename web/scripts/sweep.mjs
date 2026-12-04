@@ -41,7 +41,7 @@ for (const route of routes) {
       }),
   );
   const slug = route === "/" ? "home" : route.replace(/^\//, "").replace(/\W+/g, "-");
-  await page.screenshot({ path: join(out, `${slug}-${size}-${theme === "dark" ? "night" : "light"}.png`), fullPage: true });
+  await page.screenshot({ path: join(out, `${slug}-${size}-${theme === "dark" ? "night" : "light"}.png`), fullPage: process.env.FULL !== "0" });
   if (overflow > 0 || small.length) problems += 1;
   console.log(`${route}: overflow ${overflow}px; small targets ${small.length ? small.slice(0, 10).join(" | ") : "none"}`);
 }
