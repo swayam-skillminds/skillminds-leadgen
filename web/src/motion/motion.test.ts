@@ -26,3 +26,23 @@ describe("motion tokens", () => {
     expect(stagger(30) * 30).toBeLessThanOrEqual(0.3 + 1e-9);
   });
 });
+
+describe("UI-8 motion tokens", () => {
+  it("mirrors typing, tilt and the CSS spring in the CSS", async () => {
+    const { cssSpring, tilt, typing } = await import("./tokens");
+    for (const [name, seconds] of Object.entries(typing)) expect(prop(`type-${name}`)).toBe(`${Math.round(seconds * 1000)}ms`);
+    expect(prop("tilt-lift")).toBe(`${tilt.lift}px`);
+    expect(prop("tilt-degrees")).toBe(`${tilt.degrees}deg`);
+    expect(prop("ease-spring")).toBe(cssSpring);
+  });
+
+  it("keeps the logo's entrance under 1.2 s, typing quick and loops for working indicators", async () => {
+    const { typing } = await import("./tokens");
+    expect(duration.intro).toBeLessThan(1.2);
+    expect(typing.char).toBeLessThanOrEqual(0.06);
+    expect(typing.erase).toBeLessThan(typing.char);
+    // Every infinite animation in the CSS is a working indicator, the caret or the mark's search.
+    const loops = [...css.matchAll(/animation:\s*([\w-]+)[^;]*infinite/g)].map((m) => m[1]);
+    expect(new Set(loops)).toEqual(new Set(["fb-pulse", "fb-blink", "fb-needle-search", "pip-bob"]));
+  });
+});
