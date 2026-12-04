@@ -1,21 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The Fieldbook mark (src/brand/Mark.tsx) at favicon size: a compass on a survey tile,
+       pointing at the one explored (honey) square. The grid lines drop out below 20 px. -->
   <style>
-    .s { fill: #fffdf8; stroke: #1a2238; }
-    .u { fill: #e4d9c6; }
-    .o { stroke: #1a2238; }
+    .t { fill: #fffaf2; stroke: #2e1f15; }
+    .f { fill: #efc76a; }
+    .n { fill: #8a4b12; stroke: #2e1f15; }
+    .s { fill: #fffaf2; stroke: #2e1f15; }
+    .p { fill: #2e1f15; }
     @media (prefers-color-scheme: dark) {
-      .s { fill: #1b2440; stroke: #f5efe3; }
-      .u { fill: #2b3657; }
+      .t { fill: #3e2b1f; stroke: #f6ead8; }
+      .f { fill: #e6cf8e; }
+      .n { fill: #f2b24c; stroke: #f6ead8; }
+      .s { fill: #3e2b1f; stroke: #f6ead8; }
+      .p { fill: #f6ead8; }
     }
   </style>
-  <rect class="s" x="1.5" y="1.5" width="29" height="29" rx="8" stroke-width="2.5"/>
-  <rect class="u" x="6" y="6" width="5.6" height="5.6" rx="1.6"/>
-  <rect class="u" x="13.2" y="6" width="5.6" height="5.6" rx="1.6"/>
-  <rect class="o" x="20.4" y="6" width="5.6" height="5.6" rx="1.6" fill="#ff7a3d" stroke-width="1.2"/>
-  <rect class="o" x="6" y="13.2" width="5.6" height="5.6" rx="1.6" fill="#6cb8ff" stroke-width="1.2"/>
-  <rect class="o" x="13.2" y="13.2" width="5.6" height="5.6" rx="1.6" fill="#ffc93c" stroke-width="1.2"/>
-  <rect class="u" x="20.4" y="13.2" width="5.6" height="5.6" rx="1.6"/>
-  <rect class="o" x="6" y="20.4" width="5.6" height="5.6" rx="1.6" fill="#4fd1a1" stroke-width="1.2"/>
-  <rect class="u" x="13.2" y="20.4" width="5.6" height="5.6" rx="1.6"/>
-  <rect class="u" x="20.4" y="20.4" width="5.6" height="5.6" rx="1.6"/>
+  <rect class="t" x="2" y="2" width="28" height="28" rx="7" stroke-width="2.5"/>
+  <rect class="f" x="19.67" y="4.2" width="8.1" height="8.13" rx="2"/>
+  <path class="s" d="M9.2 22.8 L12.9 12.9 L19.1 19.1 Z" stroke-width="1.5" stroke-linejoin="round"/>
+  <path class="n" d="M23.6 8.4 L19.1 19.1 L12.9 12.9 Z" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle class="p" cx="16" cy="16" r="1.5"/>
 </svg>

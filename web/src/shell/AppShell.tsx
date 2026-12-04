@@ -1,9 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Button, Dialog, DialogTrigger, Popover } from "react-aria-components";
 import { Wordmark } from "../brand/Mark";
 import { PRODUCT_NAME } from "../brand/name";
 import { springs } from "../motion/tokens";
+import { queueQuery } from "../run/queries";
 import { ThemeSwitch } from "../theme/ThemeSwitch";
 import { Toasts } from "../ui/toast";
 import { InboxBell } from "./InboxBell";
@@ -49,6 +51,22 @@ function NavLinks({ onNavigate, stacked = false, pill }: { onNavigate?: () => vo
   );
 }
 
+/** The header's mark: it draws itself in once per session, and hunts for the next tile while
+ * a search runs (GET /queue, polled gently; the run page and Home poll it faster). */
+function HeaderMark() {
+  const queue = useQuery({ ...queueQuery, refetchInterval: 10_000 });
+  const running = (queue.data?.active.length ?? 0) > 0;
+  return (
+    <Link
+      to="/"
+      className="fb-mark-link press mr-2 flex min-h-10 items-center rounded-md"
+      aria-label={running ? `${PRODUCT_NAME} home (a search is running)` : `${PRODUCT_NAME} home`}
+    >
+      <Wordmark size={30} compact motion={running ? "working" : "entrance"} />
+    </Link>
+  );
+}
+
 export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col text-ink">
@@ -58,11 +76,9 @@ export function AppShell() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-20 border-b-2 border-rule bg-paper/80 backdrop-blur-md">
+      <header data-shell className="sticky top-0 z-20 border-b-2 border-rule sunlit">
         <div className="mx-auto flex max-w-[76rem] items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
-          <Link to="/" className="press mr-2 flex min-h-10 items-center rounded-md" aria-label={`${PRODUCT_NAME} home`}>
-            <Wordmark size={30} compact />
-          </Link>
+          <HeaderMark />
           <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
             <NavLinks pill="nav-pill" />
           </nav>
@@ -114,13 +130,13 @@ export function AppShell() {
           <Wordmark size={22} />
           <p>Free public sources only. No logins scraped. Your keys never leave your machine.</p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto">
-            <Link to="/welcome" className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+            <Link to="/welcome" className="link-draw inline-flex min-h-6 items-center font-semibold text-ink">
               Take the tour
             </Link>
-            <Link to="/specimen" className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+            <Link to="/specimen" className="link-draw inline-flex min-h-6 items-center font-semibold text-ink">
               Style guide
             </Link>
-            <a href="/api/v1/docs" className="inline-flex min-h-6 items-center font-semibold text-ink underline decoration-rule-strong decoration-2 hover:decoration-ink">
+            <a href="/api/v1/docs" className="link-draw inline-flex min-h-6 items-center font-semibold text-ink">
               API docs
             </a>
           </nav>
