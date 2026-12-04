@@ -25,7 +25,7 @@
 [data-theme="light"] {
   color-scheme: light;
   --fb-ink: #2e1f15; /* walnut ink */
-  --fb-ink-2: #5e4a3a; /* secondary text: 7.3:1 on paper */
+  --fb-ink-2: #5e4a3a; /* secondary text: 7.6:1 on paper */
   --fb-paper: #fbf3e6; /* oat parchment in morning light, not white */
   --fb-paper-2: #f3e6d2; /* sunken bands, headers */
   --fb-surface: #fffaf2; /* raised cards and popovers */
