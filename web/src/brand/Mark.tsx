@@ -153,7 +153,7 @@ export function Wordmark({
   size?: number;
   compact?: boolean;
   motion?: MarkMotion;
-  /** What a screen reader hears for the name, e.g. "Fieldbook home" inside a link. */
+  /** What a screen reader hears for the name, e.g. the name plus " home" inside a link. */
   spoken?: string;
 }) {
   return (

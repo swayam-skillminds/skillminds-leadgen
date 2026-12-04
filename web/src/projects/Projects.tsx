@@ -1,6 +1,7 @@
 // Projects (UI-4 §1, §2): the list with counts and the last search, and one project's page:
 // its overview (the workbook's Overview for everything it holds, plus the project export),
 // then every find, the search history, saved searches and schedules, as tabs in the URL.
+import { EmptyState } from "../ui/kit";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
@@ -100,14 +101,17 @@ export function ProjectsList() {
     body = <Problem title="Couldn’t load your projects." error={projects.error} onRetry={() => void projects.refetch()} />;
   } else if (projects.data.items.length === 0) {
     body = (
-      <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-dashed border-rule-strong bg-surface px-6 py-12 text-center">
-        <Pip state="idle" size={120} />
-        <h2 className="font-display text-2xl font-bold">No projects yet</h2>
-        <p className="max-w-[48ch] text-ink-2">A project is where a search keeps its finds. Your first search makes one.</p>
-        <Link to="/new" className={buttonClass("primary")}>
-          Start a search
-        </Link>
-      </div>
+      <EmptyState
+        title="No projects yet"
+        heading="h2"
+        action={
+          <Link to="/new" className={buttonClass("primary")}>
+            Start a search
+          </Link>
+        }
+      >
+        A project is where a search keeps its finds. Your first search makes one.
+      </EmptyState>
     );
   } else {
     body = (
@@ -153,17 +157,13 @@ function Overview({ project }: { project: Project }) {
         format={format}
         summaryLabel="About this project, as its workbook’s Overview tab puts it"
         empty={(data) => (
-          <div className="flex flex-col gap-4 rounded-xl border-2 border-dashed border-rule-strong bg-surface p-6 sm:flex-row sm:items-center" data-testid="project-empty">
-            <Pip state="idle" size={110} />
-            <div className="grid gap-2">
-              <h3 className="font-display text-2xl font-extrabold">No finds in this project yet</h3>
-              <ul className="grid list-disc gap-1 pl-5 text-ink-2">
-                {data.empty_reasons.map((reason) => (
-                  <li key={reason}>{reason}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <EmptyState title="No finds in this project yet" testId="project-empty">
+            <ul className="grid list-disc gap-1 pl-5">
+              {data.empty_reasons.map((reason) => (
+                <li key={reason}>{reason}</li>
+              ))}
+            </ul>
+          </EmptyState>
         )}
       />
     </div>

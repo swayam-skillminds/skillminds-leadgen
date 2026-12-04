@@ -38,10 +38,25 @@ export function Skeleton({ className = "h-24", label }: { className?: string; la
 
 /** An empty state: Pip says the title in a speech bubble (typed in once per session), with
  * what to do next beneath it. Left-aligned on a ruled page, not a centred card. */
-export function EmptyState({ pose = "idle", title, children, action }: { pose?: PipState; title: string; children?: ReactNode; action?: ReactNode }) {
+export function EmptyState({
+  pose = "idle",
+  title,
+  children,
+  action,
+  heading = "h3",
+  testId,
+}: {
+  pose?: PipState;
+  title: string;
+  children?: ReactNode;
+  action?: ReactNode;
+  /** The title's level in the page outline (h2 straight under a page title). */
+  heading?: "h2" | "h3";
+  testId?: string;
+}) {
   return (
-    <div className="ruled grid gap-4 rounded-lg border-2 border-dashed border-rule-strong px-5 py-7 sm:px-8">
-      <PipSays text={title} once={`empty:${title}`} pose={pose} size={88} heading="h3" />
+    <div className="ruled grid gap-4 rounded-lg border-2 border-dashed border-rule-strong px-5 py-7 sm:px-8" data-testid={testId}>
+      <PipSays text={title} once={`empty:${title}`} pose={pose} size={88} heading={heading} />
       {children ? <div className="max-w-[56ch] text-ink-2 sm:pl-[6.25rem]">{children}</div> : null}
       {action ? <div className="flex flex-wrap gap-3 sm:pl-[6.25rem]">{action}</div> : null}
     </div>

@@ -118,7 +118,7 @@ function FailuresTab({ run, live }: { run: Run; live: number }) {
         <Skeleton />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface">
+          <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface" tabIndex={0} role="region" aria-label="Failures table">
             <table className="w-full min-w-[44rem] border-collapse text-sm" data-testid="failures-table">
               <caption className="sr-only">Failures, newest first</caption>
               <thead>
@@ -193,7 +193,7 @@ function UnitsTab({ run, version, leadTypeTitle }: { run: Run; version: number; 
         <Skeleton />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface">
+          <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface" tabIndex={0} role="region" aria-label="Parts table">
             <table className="w-full min-w-[44rem] border-collapse text-sm" data-testid="units-table">
               <caption className="sr-only">Parts of this search</caption>
               <thead>
@@ -302,7 +302,7 @@ function EstimateTab({ run, ended, leadTypeTitle }: { run: Run; ended: boolean; 
       </dl>
       {actual.deadline_reached ? <p className="font-semibold text-tangerine-deep">The time limit was reached: the parts that didn’t fit were skipped.</p> : null}
       {rows.length ? (
-        <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface">
+        <div className="overflow-x-auto rounded-lg border-2 border-rule bg-surface" tabIndex={0} role="region" aria-label="Estimate table">
           <table className="w-full min-w-[44rem] border-collapse text-sm" data-testid="estimate-table">
             <caption className="px-3 pt-3 text-left text-sm text-ink-2">
               Per source: the expected time <span className="inline-block size-2.5 rounded-pill bg-sky align-middle" aria-hidden="true" /> above the time taken{" "}

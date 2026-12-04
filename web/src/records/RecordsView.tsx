@@ -12,7 +12,7 @@ import { buttonClass } from "../ui/buttons";
 import { OrgDrawer, type Stepper } from "./OrgDrawer";
 import { diffQuery, organizationQuery, PAGE_SIZE, projectRunsQuery, recordsQuery, type RecordsFilter, type RecordsSource } from "./queries";
 import { RecordsTable } from "./RecordsTable";
-import { LargeScreenNote } from "../ui/kit";
+import { LargeScreenNote, EmptyState } from "../ui/kit";
 import type { ChangeFilter, HasFilter, RecordsSearch } from "./search";
 import { CHANGE_FILL, CHANGE_WORDS } from "./words";
 
@@ -87,13 +87,11 @@ function Skeleton() {
   );
 }
 
-function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
+function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-rule-strong bg-surface px-6 py-12 text-center" data-testid="records-empty">
-      <Pip state="idle" size={110} />
+    <EmptyState title={title} action={action} testId="records-empty">
       {children}
-      {action}
-    </div>
+    </EmptyState>
   );
 }
 
@@ -212,10 +210,7 @@ function GoneList({
 }) {
   if (!total) {
     return (
-      <Empty>
-        <h3 className="font-display text-2xl font-bold">Nothing went missing</h3>
-        <p className="max-w-[48ch] text-ink-2">Every find of search {against} turned up again in this one.</p>
-      </Empty>
+      <Empty title="Nothing went missing">Every find of search {against} turned up again in this one.</Empty>
     );
   }
   return (
@@ -400,19 +395,18 @@ export function RecordsView({
   } else if (page.total === 0) {
     body = filtered ? (
       <Empty
+        title="Nothing matches these filters"
         action={
           <Button className={buttonClass("primary")} onPress={() => onSearch({ q: undefined, has: undefined, type: undefined, change: undefined, page: undefined })}>
             Show everything
           </Button>
         }
       >
-        <h3 className="font-display text-2xl font-bold">Nothing matches these filters</h3>
-        <p className="max-w-[48ch] text-ink-2">Try fewer filters, or a shorter part of the name.</p>
+        Try fewer filters, or a shorter part of the name.
       </Empty>
     ) : (
-      <Empty>
-        <h3 className="font-display text-2xl font-bold">No finds here yet</h3>
-        <p className="max-w-[48ch] text-ink-2">
+      <Empty title="No finds here yet">
+        <p>
           {page.excluded
             ? `${format(page.excluded)} ${page.excluded === 1 ? "find is" : "finds are"} left out by your suppression lists.`
             : isRun
