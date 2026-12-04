@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { api, unwrap, type Schemas } from "../api/client";
 import { Container, PageTitle } from "../ui/Page";
+import { TabMark } from "../ui/TabMark";
 import { showToast } from "../ui/toast";
 
 type SettingsUpdate = Schemas["SettingsUpdate"];
@@ -64,9 +65,12 @@ export function SettingsFrame({ section, title, lead, children }: { section: Sec
                   to={item.to}
                   activeOptions={{ exact: true }}
                   aria-current={item.to === section ? "page" : undefined}
-                  className="inline-flex min-h-10 w-full items-center rounded-md px-3 font-semibold text-ink-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy aria-[current=page]:bg-navy aria-[current=page]:text-on-navy"
+                  className="relative inline-flex min-h-10 w-full items-center rounded-md px-3 font-semibold text-ink-2 hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy aria-[current=page]:text-on-navy aria-[current=page]:hover:bg-transparent"
                 >
-                  {item.label}
+                  {/* Each section is its own page, so the nav remounts; one constant layout id (only
+                      one settings nav is ever mounted) lets the highlight glide to the new item. */}
+                  {item.to === section ? <TabMark group="settings-nav" kind="block" /> : null}
+                  <span className="relative">{item.label}</span>
                 </Link>
               </li>
             ))}

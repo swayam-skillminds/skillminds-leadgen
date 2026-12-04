@@ -137,8 +137,8 @@ mirrored as a `--fb-…` custom property; `src/motion/motion.test.ts` asserts th
 | `fast` | 160 ms | press, hover, chips, exits |
 | `normal` | 280 ms | panels, page enter, tile pop |
 | `slow` | 400 ms | the view's one hero move |
-| `story` | 700 ms | welcome-page beats, the mark's needle settling |
-| `intro` | 1100 ms | the logo's whole entrance (under the 1.2 s cap) |
+| `story` | 700 ms | welcome-page beats |
+| `intro` | 1100 ms | the logo's whole entrance and the needle's swing (under the 1.2 s cap) |
 | `loop` | 1600 ms | one cycle of a working loop (tile pulse, the mark's search) |
 | `type-char` / `type-erase` | 45 ms / 22 ms | typing one character in / out |
 | `type-hold` / `type-blink` | 2400 ms / 1060 ms | a typed placeholder holds before it erases; the waiting caret's blink |
@@ -272,7 +272,7 @@ Directions studied (shown side by side at 16, 32 and 64 px on `/specimen`, "The 
 | C, the notebook | a notebook with a ribbon and a route | the most literal (it says book, not field), a plain rectangle at 16 px, and it competes with the workbook drawing on the tour |
 
 Motion: the entrance plays once per browser session and lasts 1.1 s (the grid lines draw in at
-80 ms steps, the explored square pops, the needle swings in through most of a turn and settles
+80 ms steps and the explored square pops, while the needle, there from the first frame, swings through most of a turn and settles
 with one overshoot); on hover the needle turns 16° and springs back, and the header link presses like every
 button; while any search runs (`GET /queue`, polled every 10 s by the header) the needle searches,
 a slow swing that pauses off-screen and in hidden tabs. Under reduced motion the mark is still.

@@ -3,6 +3,7 @@
 // items that ask for something) and Coming up (the next schedules, in their own timezone).
 // Every number comes from the API; "last looked" is this browser's own moment, kept in
 // localStorage and moved on only when the visitor says they've seen them.
+import { useFirstLoadStagger } from "../motion/stagger";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
@@ -289,10 +290,12 @@ function ComingUp() {
 }
 
 export function StatusBoard() {
+  // The four entries rise in turn the first time Home opens in a tab (never on a refetch).
+  const stagger = useFirstLoadStagger("home:board", true);
   return (
     // One ledger page, ruled into quarters (hairlines from the rule colour showing through a
     // 2 px gap), rather than four identical cards.
-    <div className="grid gap-[2px] overflow-hidden rounded-xl border-2 border-rule bg-rule shadow-sm md:grid-cols-2" data-testid="status-board">
+    <div className={`grid gap-[2px] overflow-hidden rounded-xl border-2 border-rule bg-rule shadow-sm md:grid-cols-2 ${stagger}`} data-testid="status-board">
       <RunningNow />
       <FinishedSince />
       <NeedsAttention />

@@ -707,8 +707,10 @@ html[data-ready]::view-transition-new(root) {
 [data-mark="intro"] .fb-mark-found {
   animation: fb-mark-pop var(--fb-dur-normal) var(--fb-ease-spring) var(--fb-dur-slow) both;
 }
+/* The needle is there from the first frame (a tile with a needle, never an empty stub) and
+   swings through the whole entrance while the grid draws and the explored square pops. */
 [data-mark="intro"] .fb-mark-needle {
-  animation: fb-needle-settle var(--fb-dur-story) var(--fb-ease-enter) calc(var(--fb-dur-intro) - var(--fb-dur-story)) both;
+  animation: fb-needle-settle var(--fb-dur-intro) var(--fb-ease-enter) both;
 }
 @keyframes fb-draw-line {
   to {
@@ -724,10 +726,6 @@ html[data-ready]::view-transition-new(root) {
 @keyframes fb-needle-settle {
   0% {
     transform: rotate(-200deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
   }
   58% {
     transform: rotate(18deg);
