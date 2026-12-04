@@ -518,14 +518,16 @@ html[data-ready]::view-transition-new(root) {
   animation: fb-popover-out var(--fb-dur-fast) var(--fb-ease-exit);
 }
 
-/* The workbook action glows a few times when a search finishes (a ring that fades out). */
+/* The workbook action glows a few times when a search finishes (a ring that fades out). It
+ * grows less in width than in height: a wide pill near a phone's edge would otherwise push
+ * the page sideways while it rings. */
 @keyframes fb-glow {
   0% {
     transform: scale(1);
     opacity: 0.85;
   }
   100% {
-    transform: scale(1.5);
+    transform: scale(1.12, 1.5);
     opacity: 0;
   }
 }
