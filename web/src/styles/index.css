@@ -334,6 +334,14 @@
   background-position: 0 0.9rem;
 }
 
+/* The expedition's route: a dotted line (round dots one rule apart) down the tour's story. */
+.fb-route {
+  background-image: radial-gradient(circle, var(--fb-tangerine-deep) 0 2px, transparent 2.5px);
+  background-size: 4px 14px;
+  background-repeat: repeat-y;
+  opacity: 0.7;
+}
+
 /* "Skipped (budget)" is hatched: texture, never colour (A.5). */
 @utility hatch {
   background-image: repeating-linear-gradient(135deg, var(--fb-rule-strong) 0 1px, transparent 1px 6px);

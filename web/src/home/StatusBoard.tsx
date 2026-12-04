@@ -39,8 +39,8 @@ function readLastLooked(): string {
 
 function BoardCard({ title, count, children, testId }: { title: string; count?: number; children: ReactNode; testId: string }) {
   return (
-    <section className="grid content-start gap-3 rounded-xl border-2 border-rule bg-surface p-5 shadow-sm" aria-labelledby={`${testId}-title`} data-testid={testId}>
-      <h3 id={`${testId}-title`} className="flex items-center gap-2 font-display text-xl font-extrabold">
+    <section className="grid content-start gap-3 bg-surface p-5 sm:p-6" aria-labelledby={`${testId}-title`} data-testid={testId}>
+      <h3 id={`${testId}-title`} className="flex items-center gap-2 font-display text-xl font-bold">
         {title}
         {count ? <span className="rounded-pill bg-paper-2 px-2 font-mono text-sm tabular">{count}</span> : null}
       </h3>
@@ -290,7 +290,9 @@ function ComingUp() {
 
 export function StatusBoard() {
   return (
-    <div className="grid gap-5 md:grid-cols-2" data-testid="status-board">
+    // One ledger page, ruled into quarters (hairlines from the rule colour showing through a
+    // 2 px gap), rather than four identical cards.
+    <div className="grid gap-[2px] overflow-hidden rounded-xl border-2 border-rule bg-rule shadow-sm md:grid-cols-2" data-testid="status-board">
       <RunningNow />
       <FinishedSince />
       <NeedsAttention />

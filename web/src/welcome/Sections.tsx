@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { leadTypesQuery } from "../api/queries";
 import { LeadTypeIcon, WorkbookArt } from "../brand/Illustrations";
@@ -8,7 +8,8 @@ import { Pip } from "../brand/Pip";
 import { accentOf, accentStyle } from "../grid/accents";
 import { GridBlock } from "../grid/GridBlock";
 import type { CellState } from "../grid/states";
-import { duration, ease, springs } from "../motion/tokens";
+import { DrawnTick } from "../motion/Tick";
+import { duration, ease } from "../motion/tokens";
 import { buttonClass } from "../ui/buttons";
 import { Container } from "../ui/Page";
 import { DEMO_DESCRIPTOR, demoSteps, demoUnits } from "./demo";
@@ -16,31 +17,38 @@ import { FRIENDLY } from "./friendly";
 
 // The welcome page below its first viewport (the story, what Pip finds, the promises, the
 // close): its own chunk, loaded after the first paint, so the hero shows sooner.
-function Beat({ step, title, children, art, flip = false }: { step: number; title: string; children: ReactNode; art: ReactNode; flip?: boolean }) {
+/** One stop on the expedition's route: a tile on the dotted line, then the words and the art
+ * side by side. The three stops share one layout down a single route (no zig-zag). */
+function Beat({ step, title, children, art }: { step: number; title: string; children: ReactNode; art: ReactNode }) {
   const reduce = useReducedMotion();
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-      <div className={`min-w-0 ${flip ? "lg:order-2" : ""}`}>
-        <p className="mb-3 inline-flex items-center gap-2 font-display text-lg font-bold text-tangerine-deep">
-          <span className="sticker flex size-9 items-center justify-center rounded-pill bg-tangerine text-on-accent" aria-hidden="true">
-            {step}
-          </span>
-          <span className="sr-only">Step {step}</span>
-        </p>
-        <h3 className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] tracking-[-0.015em] leading-tight font-extrabold">{title}</h3>
-        <p className="mt-3 max-w-[48ch] text-lg text-ink-2">{children}</p>
+    <li className="relative grid gap-8 pl-14 sm:pl-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-14">
+      {/* The stop's tile on the route, numbered (the order matters). */}
+      <span
+        aria-hidden="true"
+        className="sticker absolute top-1 left-0 flex size-11 items-center justify-center rounded-tile bg-tangerine font-display text-xl font-bold text-on-accent sm:left-3"
+        style={{ rotate: `${[-4, 3, -2][step - 1]}deg` }}
+      >
+        {step}
+      </span>
+      <div className="min-w-0">
+        <h3 className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] leading-tight font-bold tracking-[-0.015em]">
+          <span className="sr-only">Step {step}: </span>
+          {title}
+        </h3>
+        <p className="mt-3 max-w-[44ch] text-lg text-ink-2">{children}</p>
       </div>
       {/* The art is the one thing that moves in: a short rise as it scrolls into view, once. */}
       <motion.div
-        className={`min-w-0 ${flip ? "lg:order-1" : ""}`}
-        initial={reduce ? false : { opacity: 0, y: 32, rotate: flip ? -1.5 : 1.5 }}
-        whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+        className="min-w-0"
+        initial={reduce ? false : { opacity: 0, y: 32 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-10% 0px" }}
         transition={{ duration: duration.story, ease: ease.enter }}
       >
         {art}
       </motion.div>
-    </div>
+    </li>
   );
 }
 
@@ -125,17 +133,19 @@ function ExploreArt() {
 
 export function Story() {
   return (
-    <section aria-labelledby="story-title" className="border-b-2 border-rule bg-paper py-20 lg:py-28">
+    <section aria-labelledby="story-title" className="border-b-2 border-rule py-20 lg:py-28">
       <Container>
-        <h2 id="story-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">
+        <h2 id="story-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] leading-[1.04] font-bold tracking-[-0.02em]">
           How an expedition works
         </h2>
-        <div className="mt-14 flex flex-col gap-20 lg:gap-28">
+        {/* One dotted route runs down the page through the three stops. */}
+        <ol className="relative mt-14 flex flex-col gap-20 lg:gap-24">
+          <span aria-hidden="true" className="fb-route absolute top-6 bottom-6 left-[1.3rem] w-1 sm:left-[2.05rem]" />
           <Beat step={1} title="Tell us who" art={<TellArt />}>
             Describe the businesses you want in a sentence, or start from a ready-made search. Pick the places to explore and how
             long to spend.
           </Beat>
-          <Beat step={2} title="We explore the map" art={<ExploreArt />} flip>
+          <Beat step={2} title="We explore the map" art={<ExploreArt />}>
             Pip checks each place for each kind of business on maps, local directories and public registers, slowly and politely.
             You watch the map fill in, tile by tile.
           </Beat>
@@ -143,45 +153,25 @@ export function Story() {
             Every find becomes one tidy record per business, scored and sorted. Download a spreadsheet, CSV or JSON, or send it
             straight to Google Sheets.
           </Beat>
-        </div>
+        </ol>
       </Container>
     </section>
   );
 }
 
-/** A sticker that tilts towards the pointer (The Web Can Do What!?). Decorative motion:
- * pointer only, never on keyboard focus, and none under reduced motion. */
-function TiltSticker({ kind, title, line, index }: { kind: string; title: string; line: string; index: number }) {
-  const reduce = useReducedMotion();
-  const x = useMotionValue(0.5);
-  const y = useMotionValue(0.5);
-  const rotateY = useSpring(useTransform(x, [0, 1], [-9, 9]), springs.gentle);
-  const rotateX = useSpring(useTransform(y, [0, 1], [8, -8]), springs.gentle);
-  const accent = accentOf(kind);
-  const rest = [-2.5, 1.5, -1, 2, -1.5, 1, -2, 2.5, -1][index % 9];
+/** One entry in the map's legend: the lead type's tile (its colour on the map, with its
+ * icon) and what it finds, in plain words. */
+function LegendEntry({ kind, title, line }: { kind: string; title: string; line: string }) {
   return (
-    <motion.li
-      className="sticker rounded-lg bg-surface p-5 [transform-style:preserve-3d] hover:z-10"
-      style={{ ...accentStyle(accent), rotate: rest, rotateX: reduce ? 0 : rotateX, rotateY: reduce ? 0 : rotateY, transformPerspective: 800 }}
-      onPointerMove={(event) => {
-        if (reduce || event.pointerType !== "mouse") return;
-        const box = event.currentTarget.getBoundingClientRect();
-        x.set((event.clientX - box.left) / box.width);
-        y.set((event.clientY - box.top) / box.height);
-      }}
-      onPointerLeave={() => {
-        x.set(0.5);
-        y.set(0.5);
-      }}
-      whileHover={reduce ? undefined : { scale: 1.03, rotate: 0 }}
-      transition={springs.gentle}
-    >
-      <span className="mb-4 flex size-16 items-center justify-center rounded-md bg-accent-soft">
-        <LeadTypeIcon kind={kind} size={44} />
+    <li className="group flex items-start gap-4 py-4" style={accentStyle(accentOf(kind))}>
+      <span className="sticker flex size-14 shrink-0 items-center justify-center rounded-tile bg-accent-soft transition-transform duration-(--fb-dur-normal) ease-(--fb-ease-spring) group-hover:-rotate-3">
+        <LeadTypeIcon kind={kind} size={40} />
       </span>
-      <h3 className="font-display text-xl font-bold">{title}</h3>
-      <p className="mt-1.5 text-ink-2">{line}</p>
-    </motion.li>
+      <span className="min-w-0">
+        <span className="block font-display text-lg leading-snug font-bold">{title}</span>
+        <span className="mt-0.5 block text-ink-2">{line}</span>
+      </span>
+    </li>
   );
 }
 
@@ -192,19 +182,37 @@ export function Finds() {
     ? leadTypes.data.map((lt) => ({ kind: lt.key, ...(FRIENDLY[lt.key] ?? { title: lt.title, line: lt.description }) }))
     : Object.entries(FRIENDLY).map(([kind, copy]) => ({ kind, ...copy }));
   return (
-    <section aria-labelledby="finds-title" className="graph-paper border-b-2 border-rule py-20 lg:py-28">
-      <Container>
-        <h2 id="finds-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">
-          What Pip can find
-        </h2>
-        <p className="mt-4 max-w-[52ch] text-lg text-ink-2">Mix and match in one search. Each kind of find gets its own colour on the map.</p>
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:[&>li:nth-child(3n+2)]:translate-y-10">
-          {kinds.map((item, i) => (
-            <TiltSticker key={item.kind} index={i} {...item} />
+    <section aria-labelledby="finds-title" className="border-b-2 border-rule py-20 lg:py-28">
+      <Container className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <h2 id="finds-title" className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] leading-[1.04] font-bold tracking-[-0.02em]">
+              What Pip can find
+            </h2>
+            <p className="mt-4 max-w-[36ch] text-lg text-ink-2">Mix and match in one search. Each kind of find gets its own colour on the map, and this is its legend.</p>
+            <Pip state="exploring" size={120} className="mt-8 max-lg:hidden" />
+          </div>
+        </div>
+        {/* The map's legend on a ruled page: two columns, a hairline between entries. */}
+        <ul className="grid rounded-lg border-2 border-rule bg-surface px-5 sm:grid-cols-2 sm:gap-x-10 sm:px-8 lg:col-span-8 [&>li]:border-b [&>li]:border-rule">
+          {kinds.map((item) => (
+            <LegendEntry key={item.kind} {...item} />
           ))}
         </ul>
       </Container>
     </section>
+  );
+}
+
+/** A tick that draws itself when it scrolls into view (once). */
+function TickInView() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
+  const reduce = useReducedMotion();
+  return (
+    <span ref={ref} className="mt-1 inline-flex size-7 shrink-0 text-mint-deep">
+      {inView || reduce ? <DrawnTick size={28} /> : null}
+    </span>
   );
 }
 
@@ -215,35 +223,35 @@ export function Trust() {
     { title: "Your keys stay with you", line: "API keys live in your own keychain. They never leave your machine and never show on screen." },
   ];
   return (
-    <section aria-labelledby="trust-title" className="bg-paper-2 py-20">
-      <Container>
-        <div className="flex items-end gap-5">
-          <Pip state="idle" size={110} className="shrink-0 max-sm:hidden" />
-          <div className="relative mb-6 rounded-xl border-[3px] border-ink bg-surface px-5 py-3 shadow-md">
-            <h2 id="trust-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.75rem)] tracking-[-0.015em] leading-tight font-extrabold">
-              Honest by default
-            </h2>
+    <section aria-labelledby="trust-title" className="border-b-2 border-rule bg-paper-2 py-20">
+      <Container className="grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-5">
+          <div className="flex items-end gap-4">
+            <Pip state="idle" size={104} className="shrink-0 max-sm:hidden" />
+            <div className="relative mb-6 rounded-xl border-[3px] border-ink bg-surface px-5 py-3 shadow-md">
+              <h2 id="trust-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.75rem)] leading-tight font-bold tracking-[-0.015em]">
+                Honest by default
+              </h2>
+            </div>
           </div>
+          <p className="mt-4">
+            <Link to="/sources" className={buttonClass("quiet")}>
+              See every source we use
+            </Link>
+          </p>
         </div>
-        <ul className="mt-8 grid gap-8 md:grid-cols-3">
+        {/* The promises, stacked like lines in the notebook, each ticked off as it scrolls in. */}
+        <ul className="grid divide-y-2 divide-rule border-y-2 border-rule lg:col-span-7">
           {notes.map((note) => (
-            <li key={note.title} className="flex gap-4">
-              <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false" className="shrink-0">
-                <circle cx="18" cy="18" r="15" fill="var(--fb-mint)" stroke="var(--fb-outline)" strokeWidth="2.5" />
-                <path d="M11 18.5l5 5 9-11" fill="none" stroke="var(--fb-outline)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            <li key={note.title} className="flex gap-4 py-5">
+              <TickInView />
               <div>
                 <h3 className="font-display text-xl font-bold">{note.title}</h3>
-                <p className="mt-1 text-ink-2">{note.line}</p>
+                <p className="mt-1 max-w-[52ch] text-ink-2">{note.line}</p>
               </div>
             </li>
           ))}
         </ul>
-        <p className="mt-8">
-          <Link to="/sources" className={buttonClass("quiet")}>
-            See every source we use
-          </Link>
-        </p>
       </Container>
     </section>
   );
@@ -251,22 +259,23 @@ export function Trust() {
 
 export function Close({ onLeave }: { onLeave: () => void }) {
   return (
-    <section aria-labelledby="close-title" className="graph-paper py-20 lg:py-28">
-      <Container className="flex flex-col items-center text-center">
-        <Pip state="idle" size={140} />
-        <h2 id="close-title" className="mt-4 max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">
-          Where should Pip look first?
-        </h2>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link to="/new" onClick={onLeave} className={buttonClass("primary", "lg")}>
-            Start a search
-          </Link>
-          <Link to="/new" hash="ready-made" onClick={onLeave} className={buttonClass("secondary", "lg")}>
-            Try a ready-made search
-          </Link>
+    <section aria-labelledby="close-title" className="py-20 lg:py-28">
+      <Container className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div>
+          <h2 id="close-title" className="max-w-[16ch] font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] leading-[1.04] font-bold tracking-[-0.02em]">
+            Where should Pip look first?
+          </h2>
+          <div className="mt-8 flex flex-wrap gap-4">
+            <Link to="/new" onClick={onLeave} className={buttonClass("primary", "lg")}>
+              Start a search
+            </Link>
+            <Link to="/new" hash="ready-made" onClick={onLeave} className={buttonClass("secondary", "lg")}>
+              Try a ready-made search
+            </Link>
+          </div>
         </div>
+        <Pip state="exploring" size={160} className="justify-self-center max-md:hidden" />
       </Container>
     </section>
   );
 }
-
