@@ -57,12 +57,10 @@ function HeaderMark() {
   const queue = useQuery({ ...queueQuery, refetchInterval: 10_000 });
   const running = (queue.data?.active.length ?? 0) > 0;
   return (
-    <Link
-      to="/"
-      className="fb-mark-link press mr-2 flex min-h-10 items-center rounded-md"
-      aria-label={running ? `${PRODUCT_NAME} home (a search is running)` : `${PRODUCT_NAME} home`}
-    >
-      <Wordmark size={30} compact motion={running ? "working" : "entrance"} />
+    // Named by its content (the wordmark's spoken name), not aria-label: the binocular "oo"
+    // splits the visible letters, and a label must contain the visible text (axe).
+    <Link to="/" className="fb-mark-link press mr-2 flex min-h-10 items-center rounded-md">
+      <Wordmark size={30} compact motion={running ? "working" : "entrance"} spoken={`${PRODUCT_NAME} home${running ? " (a search is running)" : ""}`} />
     </Link>
   );
 }

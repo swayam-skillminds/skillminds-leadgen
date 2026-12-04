@@ -120,18 +120,25 @@ function Binoculars() {
 }
 
 /** The name set in Josefin Sans, tracked open, with its "oo" drawn as binoculars. A name
- * without "oo" is set plainly (the name lives in one constant and may change). */
-export function NameType() {
+ * without "oo" is set plainly (the name lives in one constant and may change). Screen readers
+ * get the plain name (or `spoken`, which must start with it); `visualClassName` styles (or
+ * hides) only the drawn letters. */
+export function NameType({ visualClassName = "", spoken = PRODUCT_NAME }: { visualClassName?: string; spoken?: string }) {
   const at = PRODUCT_NAME.toLowerCase().indexOf("oo");
-  if (at < 0) return <>{PRODUCT_NAME}</>;
   return (
     <>
-      <span aria-hidden="true">
-        {PRODUCT_NAME.slice(0, at)}
-        <Binoculars />
-        {PRODUCT_NAME.slice(at + 2)}
+      <span aria-hidden="true" className={visualClassName}>
+        {at < 0 ? (
+          PRODUCT_NAME
+        ) : (
+          <>
+            {PRODUCT_NAME.slice(0, at)}
+            <Binoculars />
+            {PRODUCT_NAME.slice(at + 2)}
+          </>
+        )}
       </span>
-      <span className="sr-only">{PRODUCT_NAME}</span>
+      <span className="sr-only">{spoken}</span>
     </>
   );
 }
@@ -141,21 +148,20 @@ export function Wordmark({
   size = 28,
   compact = false,
   motion = "none",
+  spoken,
 }: {
   size?: number;
   compact?: boolean;
   motion?: MarkMotion;
+  /** What a screen reader hears for the name, e.g. "Fieldbook home" inside a link. */
+  spoken?: string;
 }) {
   return (
     <span className="inline-flex items-center gap-2.5" style={{ fontSize: size * 0.8 }}>
       <Mark size={size} motion={motion} />
-      {/* compact: on the narrowest phones the header keeps the mark only (the link is named). */}
-      <span
-        translate="no"
-        className={`fb-wordmark font-display leading-none font-bold tracking-[0.015em] ${compact ? "max-[379px]:hidden" : ""}`}
-        style={{ paddingTop: "0.16em" }}
-      >
-        <NameType />
+      {/* compact: on the narrowest phones the header shows the mark only; the name is still read. */}
+      <span translate="no" className="fb-wordmark font-display leading-none font-bold tracking-[0.015em]" style={{ paddingTop: "0.16em" }}>
+        <NameType visualClassName={compact ? "max-[379px]:hidden" : ""} spoken={spoken} />
       </span>
     </span>
   );
