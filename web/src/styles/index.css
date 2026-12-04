@@ -1,107 +1,112 @@
 @import "tailwindcss";
 
-/* Type (docs/ui-design-direction.md §4): Playfair Display for display, headings and big
-   numbers (variable wght, with its real italic), Atkinson Hyperlegible Next + Mono for
-   body and data, Noto fallbacks for Devanagari and Arabic business names. All self-hosted;
-   each face's unicode-range means a fallback only downloads when such text is on screen. */
-@import "@fontsource-variable/playfair-display/wght.css";
-@import "@fontsource-variable/playfair-display/wght-italic.css";
-@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+/* Type (docs/ui-design-direction.md §4): Josefin Sans everywhere (headlines, the wordmark,
+   big numbers, body, forms, tables), variable wght with its real italic; Atkinson Hyperlegible
+   Mono for tabular figures; Noto fallbacks for Devanagari and Arabic business names. All
+   self-hosted; each face's unicode-range means a fallback only downloads when such text is
+   on screen. */
+@import "@fontsource-variable/josefin-sans/wght.css";
 /* The real italic (margin labels are italic): never a slanted roman. */
-@import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
+@import "@fontsource-variable/josefin-sans/wght-italic.css";
 @import "@fontsource-variable/atkinson-hyperlegible-mono/wght.css";
 @import "@fontsource/noto-sans-devanagari/devanagari-400.css";
 @import "@fontsource/noto-sans-devanagari/devanagari-700.css";
 @import "@fontsource/noto-sans-arabic/arabic-400.css";
 @import "@fontsource/noto-sans-arabic/arabic-700.css";
 
-/* Design tokens (UI-REDESIGN-PROMPT A.4, docs/ui-design-direction.md §3): a warm notebook
-   ground, ink-navy text and outlines, four bright accents used as fills (ink text on them;
-   text in an accent hue uses its -deep shade), and navy as the one interaction colour.
-   Score fills keep their low / mid / high meaning. Night is composed, not inverted.
-   Tokens hang off [data-theme] so a subtree can show the other theme (the style guide). */
+/* Design tokens (docs/ui-design-direction.md §3): "Amber Walnut Morning". Night is a walnut
+   study before dawn, day the same desk in morning sun: warm walnut ink on oat parchment.
+   Four morning accents (apricot, sage, dusty blue, honey; token names kept) are fills with
+   ink on them; text in an accent hue uses its -deep shade. `navy` keeps its role, the one
+   interaction colour, as burnt amber by day and glowing amber at night. Score fills keep
+   their low / mid / high meaning. Tokens hang off [data-theme] so a subtree can show the
+   other theme (the style guide). */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --fb-ink: #1a2238;
-  --fb-ink-2: #4a4868; /* secondary text: 7.1:1 on the sunken lavender */
-  --fb-paper: #f7f1ff; /* a pastel lavender ground, not white */
-  --fb-paper-2: #eee4fb; /* sunken bands, headers */
-  --fb-surface: #fffbfe; /* raised cards and popovers */
-  --fb-rule: #e3d6f2;
-  --fb-rule-strong: #7a6e94; /* control boundaries: 3.8:1 on paper-2 (WCAG 1.4.11) */
-  --fb-outline: #1a2238; /* illustration and sticker outlines */
-  --fb-navy: #1f3864; /* the workbook's navy: action, focus, selection */
+  --fb-ink: #2e1f15; /* walnut ink */
+  --fb-ink-2: #5e4a3a; /* secondary text: 7.3:1 on paper */
+  --fb-paper: #fbf3e6; /* oat parchment in morning light, not white */
+  --fb-paper-2: #f3e6d2; /* sunken bands, headers */
+  --fb-surface: #fffaf2; /* raised cards and popovers */
+  --fb-rule: #e6d5bd;
+  --fb-rule-strong: #8a7158; /* control boundaries: 3.8:1 on paper-2 (WCAG 1.4.11) */
+  --fb-outline: #2e1f15; /* illustration and sticker outlines */
+  --fb-navy: #8a4b12; /* burnt amber: action, focus, selection (the role keeps its name) */
   --fb-on-navy: #ffffff;
-  --fb-tangerine: #ff8a57;
-  --fb-tangerine-soft: #ffe2d4;
-  --fb-tangerine-deep: #a33a0a;
-  --fb-mint: #5ad7a8;
-  --fb-mint-soft: #d3f5e7;
-  --fb-mint-deep: #0b6e4d;
-  --fb-sky: #78bdff;
-  --fb-sky-soft: #dcecff;
-  --fb-sky-deep: #1b5a9e;
-  --fb-sunflower: #ffcd4a;
-  --fb-sunflower-soft: #fff0c4;
-  --fb-sunflower-deep: #7a4f00;
-  --fb-on-accent: #1a2238; /* text and glyphs on a bright fill */
-  --fb-cream: #fff6dc; /* Pip's belly */
+  --fb-tangerine: #f39a6b; /* apricot */
+  --fb-tangerine-soft: #fbdcc8;
+  --fb-tangerine-deep: #9a3d12;
+  --fb-mint: #9cc18a; /* sage */
+  --fb-mint-soft: #dcebd2;
+  --fb-mint-deep: #3d6a2c;
+  --fb-sky: #8fb3d9; /* dusty morning blue */
+  --fb-sky-soft: #dbe7f3;
+  --fb-sky-deep: #2f5a86;
+  --fb-sunflower: #efc76a; /* honey */
+  --fb-sunflower-soft: #f8eac6;
+  --fb-sunflower-deep: #755000;
+  --fb-on-accent: #2e1f15; /* text and glyphs on a fill */
+  --fb-cream: #fff4dc; /* Pip's belly */
   --fb-score-low: #ffc6bb;
   --fb-score-mid: #ffe596;
   --fb-score-high: #bdeccd;
-  --fb-on-score: #1a2238;
-  /* Pastel washes: soft colour clouds behind the page (decoration only, never under text
-     without a ground of its own). */
-  --fb-wash-peach: #ffd9c4;
-  --fb-wash-mint: #c9f2df;
-  --fb-wash-sky: #cfe4ff;
-  --fb-wash-pink: #ffd3e8;
-  --fb-wash-butter: #fff0b8;
-  --fb-shadow: 58 40 96; /* shadows are tinted plum, as rgb channels */
+  --fb-on-score: #2e1f15;
+  /* The one light source: pale honey sunlight from the top right corner. Every text token
+     clears AA on it (conventions.test.ts). */
+  --fb-sun: #fbe2b4;
+  --fb-shadow: 78 50 24; /* shadows are tinted walnut, as rgb channels */
   --fb-glow: 0; /* night turns on a soft accent glow for stickers and running tiles */
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Night is a deep plum dusk with pastel lights, not black: the same pastels, lit. */
-  --fb-ink: #f7f0ff;
-  --fb-ink-2: #c3bad8;
-  --fb-paper: #211c33;
-  --fb-paper-2: #29233f;
-  --fb-surface: #322b4b;
-  --fb-rule: #3a3255;
-  --fb-rule-strong: #8a80a6;
-  --fb-outline: #120e1f;
-  /* The workbook navy can't be seen at dusk: a glowing periwinkle, dark text on it. */
-  --fb-navy: #b9b4ff;
-  --fb-on-navy: #1b1630;
-  --fb-tangerine: #ffab85;
-  --fb-tangerine-soft: #432a35;
-  --fb-tangerine-deep: #ffb592;
-  --fb-mint: #86e8c4;
-  --fb-mint-soft: #1b3a3c;
-  --fb-mint-deep: #8eecc9;
-  --fb-sky: #a3d2ff;
-  --fb-sky-soft: #22305a;
-  --fb-sky-deep: #a9d5ff;
-  --fb-sunflower: #ffe08a;
-  --fb-sunflower-soft: #3d3424;
-  --fb-sunflower-deep: #ffe08a;
-  --fb-on-accent: #1b1630;
-  --fb-cream: #fff3d1;
+  /* Night is a walnut study before dawn: warm browns, never black or grey. */
+  --fb-ink: #f6ead8; /* warm cream */
+  --fb-ink-2: #d4bfa3; /* oat */
+  --fb-paper: #2b1d14;
+  --fb-paper-2: #34241a;
+  --fb-surface: #3e2b1f;
+  --fb-rule: #4e3828;
+  --fb-rule-strong: #9a8068;
+  --fb-outline: #1a110b;
+  /* Interaction glows amber, with walnut text on it. */
+  --fb-navy: #f2b24c;
+  --fb-on-navy: #2b1d14;
+  --fb-tangerine: #eea27c;
+  --fb-tangerine-soft: #4a2c1f;
+  --fb-tangerine-deep: #f4b796;
+  --fb-mint: #a9c69a;
+  --fb-mint-soft: #2f3424;
+  --fb-mint-deep: #bcd6ad;
+  --fb-sky: #9fb9d6;
+  --fb-sky-soft: #2b2f38;
+  --fb-sky-deep: #b6cbe2;
+  --fb-sunflower: #e6cf8e;
+  --fb-sunflower-soft: #41331d;
+  --fb-sunflower-deep: #ead59c;
+  --fb-on-accent: #2b1d14;
+  --fb-cream: #fff1d6;
   /* Scores keep their meaning and the workbook's look: light fills, dark text. */
   --fb-score-low: #ffc6bb;
   --fb-score-mid: #ffe596;
   --fb-score-high: #bdeccd;
-  --fb-on-score: #1a2238;
-  --fb-wash-peach: #4a2c3c;
-  --fb-wash-mint: #173b3e;
-  --fb-wash-sky: #252f66;
-  --fb-wash-pink: #4a2550;
-  --fb-wash-butter: #3e3326;
-  --fb-shadow: 8 4 20;
+  --fb-on-score: #2e1f15;
+  --fb-sun: #4a2f17; /* the first amber light at the window */
+  --fb-shadow: 10 5 2;
   --fb-glow: 1;
+}
+
+/* The sunlight (one soft radial from the top right corner) and the paper grain (fractal
+   noise, tinted walnut by day and cream at night, at a few per cent). */
+:root,
+[data-theme="light"] {
+  --fb-sunlight: radial-gradient(56rem 40rem at 100% 0%, var(--fb-sun), transparent 72%);
+  --fb-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .12 0 0 0 0 .08 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] {
+  --fb-grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .91 0 0 0 0 .84 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
 /* Only the tokens exist as colours: Tailwind's palette is switched off, so a stray
@@ -176,15 +181,26 @@
   --fb-dur-normal: 280ms;
   --fb-dur-slow: 400ms;
   --fb-dur-story: 700ms;
+  --fb-dur-intro: 1100ms;
+  --fb-dur-loop: 1600ms;
   --fb-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --fb-ease-move: cubic-bezier(0.25, 1, 0.5, 1);
   --fb-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Typing (motion/tokens.ts `typing`): per character typed and erased, a placeholder's hold,
+     and the caret's blink. */
+  --fb-type-char: 45ms;
+  --fb-type-erase: 22ms;
+  --fb-type-hold: 2400ms;
+  --fb-type-blink: 1060ms;
+  /* A card's hover (motion/tokens.ts `tilt`). */
+  --fb-tilt-lift: 3px;
+  --fb-tilt-degrees: 3deg;
   /* A spring in CSS: one 6 % overshoot, then settle (press release, tile pop). */
   --fb-ease-spring: linear(0, 0.18 7%, 0.62 18%, 0.95 30%, 1.06 42%, 1.04 52%, 1 64%, 0.995 78%, 1);
 
-  --fb-font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
-  --fb-font-sans: "Atkinson Hyperlegible Next Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
-    system-ui, sans-serif;
+  /* One family: Josefin Sans sets headlines and body alike (the brief, 2026-12-04). */
+  --fb-font-display: "Josefin Sans Variable", "Noto Sans Devanagari", "Noto Sans Arabic", system-ui, sans-serif;
+  --fb-font-sans: "Josefin Sans Variable", "Noto Sans Devanagari", "Noto Sans Arabic", system-ui, sans-serif;
   --fb-font-mono: "Atkinson Hyperlegible Mono Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
     ui-monospace, monospace;
 }
@@ -195,7 +211,12 @@
     color: var(--fb-ink);
     font-family: var(--fb-font-sans);
     font-size: 100%;
-    line-height: 1.55;
+    /* Josefin's x-height is small (about 0.37 of the em): this scales every face so its
+       x-height is 0.44 of the font size (Josefin measures 0.41), so 16 px reads like 17 without
+       touching the rem scale (so spacing and layout stay put). Display type opts out: its
+       sizes were set for Josefin itself. The mono figures keep their own size. */
+    font-size-adjust: ex-height 0.44;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scrollbar-color: var(--fb-rule-strong) transparent;
@@ -205,25 +226,21 @@
 
   body {
     min-height: 100dvh;
-    /* Transparent so the pastel wash below shows; html carries the paper colour. */
+    /* Transparent so the sunlight and grain below show; html carries the paper colour. */
     background: transparent;
-    caret-color: var(--fb-tangerine-deep);
+    caret-color: var(--fb-navy);
   }
 
-  /* The pastel wash: soft colour clouds fixed behind every page, in both themes. A fixed
-     layer rather than background-attachment: fixed, which phones ignore or repaint. */
+  /* The ground: ONE light source (a low sun from the top right corner) over a paper grain.
+     A fixed layer rather than background-attachment: fixed, which phones ignore or repaint.
+     The sticky header paints the same layers (`sunlit`), so the light runs under it unbroken. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background:
-      radial-gradient(38rem 30rem at 6% 4%, var(--fb-wash-peach), transparent 70%),
-      radial-gradient(34rem 28rem at 96% 10%, var(--fb-wash-sky), transparent 70%),
-      radial-gradient(30rem 26rem at 88% 92%, var(--fb-wash-mint), transparent 70%),
-      radial-gradient(32rem 26rem at 10% 96%, var(--fb-wash-pink), transparent 70%),
-      radial-gradient(26rem 20rem at 52% 50%, var(--fb-wash-butter), transparent 70%);
+    background: var(--fb-grain-image), var(--fb-sunlight);
   }
 
   /* One visible focus style everywhere: the navy ring (A.9). */
@@ -260,29 +277,40 @@
   }
 }
 
+/* Figures and code keep their own size: the x-height adjustment is for Josefin's body text. */
+@utility font-mono {
+  font-family: var(--fb-font-mono);
+  font-size-adjust: none;
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Display type: Playfair Display, with lining figures so big numbers sit on the line. */
+/* Display type: Josefin at its own size (no x-height adjustment), lining figures so big
+   numbers sit on the line. Josefin is a wide, open geometric face: headings tighten a little
+   (the per-size tracking lives on each heading), and never past -0.03em. */
 @utility font-display {
   font-family: var(--fb-font-display);
   font-feature-settings: "lnum" 1;
-  letter-spacing: -0.005em;
+  font-size-adjust: none;
+  letter-spacing: -0.01em;
 }
 
-/* The notebook ground: a faint survey grid over pastel clouds. */
-@utility graph-paper {
+/* The paint behind the page, shared by the ground (body::before) and the sticky header. */
+@utility sunlit {
   background-color: var(--fb-paper);
+  background-image: var(--fb-grain-image), var(--fb-sunlight);
+}
+
+/* The notebook ground: a faint survey grid, ruled over whatever is behind it (the sunlight
+   and grain show through). Texture, not gradients. */
+@utility graph-paper {
   background-image:
     linear-gradient(to right, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px),
-    radial-gradient(60% 70% at 0% 0%, var(--fb-wash-peach), transparent 70%),
-    radial-gradient(55% 65% at 100% 15%, var(--fb-wash-sky), transparent 70%),
-    radial-gradient(50% 60% at 85% 100%, var(--fb-wash-mint), transparent 70%),
-    radial-gradient(50% 60% at 15% 100%, var(--fb-wash-pink), transparent 70%);
-  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
-  background-position: -1px -1px, -1px -1px, 0 0, 0 0, 0 0, 0 0;
+    linear-gradient(to bottom, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
 }
 
 /* A sticker: ink outline, flat fill, soft tinted shadow (night adds the accent's glow). */
@@ -292,6 +320,18 @@
     0 3px 0 rgb(var(--fb-shadow) / 0.12),
     0 14px 28px -14px rgb(var(--fb-shadow) / 0.4),
     0 calc(var(--fb-glow) * 12px) calc(var(--fb-glow) * 28px) calc(var(--fb-glow) * -12px) color-mix(in oklab, var(--fb-accent, transparent) 55%, transparent);
+}
+
+/* A ruled notebook page (empty states, notes): faint lines one reading line apart on the
+   surface. Texture, not a gradient wash. */
+@utility ruled {
+  background-color: var(--fb-surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(1.75rem - 1px),
+    color-mix(in oklab, var(--fb-rule) 85%, transparent) calc(1.75rem - 1px) 1.75rem
+  );
+  background-position: 0 0.9rem;
 }
 
 /* "Skipped (budget)" is hatched: texture, never colour (A.5). */
@@ -338,7 +378,7 @@
   inset: 3px;
   border-radius: var(--radius-tile);
   border: 2px solid var(--fb-accent, var(--fb-tangerine));
-  animation: fb-pulse 1.6s var(--fb-ease-enter) infinite;
+  animation: fb-pulse var(--fb-dur-loop) var(--fb-ease-enter) infinite;
   animation-delay: calc(var(--wave, 0) * 90ms);
   pointer-events: none;
 }
@@ -622,5 +662,280 @@ html[data-ready]::view-transition-new(root) {
   }
   .fb-drawer[data-exiting] {
     animation: fb-overlay-out var(--fb-dur-fast) ease !important;
+  }
+}
+
+/* ==== UI-8: the logo, typing, feedback, lists ============================================
+   Every value comes from the tokens above (mirrored in src/motion/tokens.ts). Transform and
+   opacity only (plus SVG stroke-dashoffset for lines that draw themselves). Each block ends
+   with its reduced-motion path. */
+
+/* The mark: a compass on a survey tile (brand/Mark.tsx). */
+.fb-mark-needle {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transition: transform var(--fb-dur-normal) var(--fb-ease-spring);
+}
+.fb-mark-found {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Hover: the needle swings a little toward you; press: the header link presses (`press`). */
+@media (hover: hover) and (pointer: fine) {
+  .fb-mark-link:hover .fb-mark-needle {
+    transform: rotate(-16deg);
+  }
+}
+/* The entrance, once per session: the grid draws itself, the explored tile pops, the needle
+   swings in and settles. All of it inside --fb-dur-intro (1.1 s). */
+[data-mark="intro"] .fb-mark-grid {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fb-draw-line var(--fb-dur-slow) var(--fb-ease-enter) forwards;
+  animation-delay: calc(var(--i, 0) * var(--fb-dur-instant));
+}
+[data-mark="intro"] .fb-mark-found {
+  animation: fb-mark-pop var(--fb-dur-normal) var(--fb-ease-spring) var(--fb-dur-slow) both;
+}
+[data-mark="intro"] .fb-mark-needle {
+  animation: fb-needle-settle var(--fb-dur-story) var(--fb-ease-enter) calc(var(--fb-dur-intro) - var(--fb-dur-story)) both;
+}
+@keyframes fb-draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fb-mark-pop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+@keyframes fb-needle-settle {
+  0% {
+    transform: rotate(-200deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  58% {
+    transform: rotate(18deg);
+  }
+  80% {
+    transform: rotate(-6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+/* Working (a search is running): the needle hunts back and forth. A working indicator, so it
+   loops; paused off-screen. */
+[data-mark="working"] .fb-mark-needle {
+  animation: fb-needle-search var(--fb-dur-loop) ease-in-out infinite;
+}
+[data-mark="working"][data-offscreen] .fb-mark-needle {
+  animation-play-state: paused;
+}
+@keyframes fb-needle-search {
+  0%,
+  100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(20deg);
+  }
+}
+
+/* Typing (motion/Typed.tsx): the untyped rest keeps its place (no layout shift) and stays in
+   the text, so screen readers and searches read the whole line at once. */
+.fb-untyped {
+  color: transparent;
+}
+/* Inline (not inline-block), so the caret never opens a line break inside a word. */
+.fb-caret {
+  position: relative;
+}
+.fb-caret::after {
+  content: "";
+  position: absolute;
+  left: 0.03em;
+  bottom: -0.12em;
+  height: 1em;
+  width: max(2px, 0.07em);
+  border-radius: 1px;
+  background: var(--fb-navy);
+}
+.fb-caret[data-waiting]::after {
+  animation: fb-blink var(--fb-type-blink) steps(1) infinite;
+}
+@keyframes fb-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Links whose underline draws in: a resting rule-strong line, and an ink line that draws over
+   it from the left on hover and focus. For links and quiet buttons that sit on one line. */
+@utility link-draw {
+  position: relative;
+  text-decoration-line: none;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% + 0.66em);
+    height: 2px;
+    border-radius: 1px;
+    pointer-events: none;
+  }
+  &::before {
+    background: var(--fb-rule-strong);
+  }
+  &::after {
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--fb-dur-normal) var(--fb-ease-enter);
+  }
+  &:hover::after,
+  &[data-hovered]::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Cards that lift and tilt toward a fine pointer (motion/tilt.ts sets --fb-rx and --fb-ry from
+   where the pointer is). Touch screens never see it. */
+@utility lift {
+  transition:
+    transform var(--fb-dur-normal) var(--fb-ease-enter),
+    box-shadow var(--fb-dur-normal) var(--fb-ease-enter);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: perspective(60rem) translateY(calc(var(--fb-tilt-lift) * -1)) rotateX(var(--fb-rx, 0deg)) rotateY(var(--fb-ry, 0deg));
+      box-shadow: var(--shadow-lift);
+    }
+  }
+}
+
+/* A switch's knob springs across. */
+@utility knob-spring {
+  transition: transform var(--fb-dur-normal) var(--fb-ease-spring);
+}
+
+/* A list's first load: items rise in 40 ms apart, never past 300 ms in all. motion/stagger.ts
+   only puts the class on for a list's first appearance in a session, so refetches never
+   replay it. */
+.fb-stagger > * {
+  animation: fb-rise var(--fb-dur-normal) var(--fb-ease-enter) both;
+}
+.fb-stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.fb-stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.fb-stagger > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.fb-stagger > :nth-child(5) {
+  animation-delay: 160ms;
+}
+.fb-stagger > :nth-child(6) {
+  animation-delay: 200ms;
+}
+.fb-stagger > :nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+@keyframes fb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* A field that turns invalid shakes once (it replays only when it turns invalid again). */
+@keyframes fb-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@utility shake-invalid {
+  &[data-invalid],
+  &[aria-invalid="true"] {
+    animation: fb-shake var(--fb-dur-slow) var(--fb-ease-move) 1;
+  }
+}
+
+/* A tick that draws itself (saves, copies, checkboxes). */
+.fb-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: fb-draw-line var(--fb-dur-slow) var(--fb-ease-enter) var(--fb-dur-instant) forwards;
+}
+.fb-check-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset var(--fb-dur-normal) var(--fb-ease-enter);
+}
+[data-selected] > * > .fb-check-path,
+[data-selected] .fb-check-path {
+  stroke-dashoffset: 0;
+}
+
+/* The route stays put while pages change: the header isn't part of the page transition. */
+header[data-shell] {
+  view-transition-name: fb-header;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mark] .fb-mark-grid,
+  [data-mark] .fb-mark-found,
+  [data-mark] .fb-mark-needle {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .fb-mark-link:hover .fb-mark-needle {
+    transform: none;
+  }
+  .fb-caret::after {
+    animation: none !important;
+  }
+  .lift:hover {
+    transform: none !important;
+  }
+  .fb-stagger > * {
+    animation: fb-fade var(--fb-dur-fast) ease both !important;
+    animation-delay: 0ms !important;
+  }
+  .shake-invalid[data-invalid],
+  .shake-invalid[aria-invalid="true"] {
+    animation: none !important;
+  }
+  .fb-tick path {
+    animation: none !important;
+    stroke-dashoffset: 0;
+  }
+  .fb-check-path {
+    transition: none;
+  }
+  .link-draw::after {
+    transition: none;
   }
 }

@@ -87,7 +87,8 @@ describe("tokens meet WCAG 2.2 AA", () => {
     ["day", light],
     ["night", dark],
   ])("%s: text 4.5:1, controls and focus 3:1", (_, t) => {
-    for (const ground of ["paper", "paper-2", "surface"]) {
+    // "sun" is the strongest point of the one light source (body::before): text sits on it.
+    for (const ground of ["paper", "paper-2", "surface", "sun"]) {
       expect(contrast(t.ink, t[ground])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t["ink-2"], t[ground])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.navy, t[ground])).toBeGreaterThanOrEqual(3);
@@ -101,11 +102,22 @@ describe("tokens meet WCAG 2.2 AA", () => {
       expect(contrast(t[`${accent}-deep`], t.paper)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t[`${accent}-deep`], t[`${accent}-soft`])).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t.ink, t[`${accent}-soft`])).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t[`${accent}-deep`], t.sun)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
-  it("keeps the workbook sibling: its navy for interaction, and the score fills' meaning", () => {
-    expect(light.navy).toBe("#1f3864");
+  it("keeps one warm interaction colour and the workbook's score meaning", () => {
+    // UI-8 (Amber Walnut Morning): the interaction colour was pinned to the workbook's navy
+    // #1f3864. A cold navy on oat parchment fought the morning palette, so the role (still
+    // the `navy` token) is now burnt amber by day and glowing amber at night. The workbook
+    // keeps its own navy header: it is an export read in Excel, and its score fills (below)
+    // are what the app and the book share.
+    expect(light.navy).toBe("#8a4b12");
+    expect(dark.navy).toBe("#f2b24c");
+    for (const t of [light, dark]) {
+      const [r, , b] = [1, 3, 5].map((i) => parseInt(t.navy.slice(i, i + 2), 16));
+      expect(r).toBeGreaterThan(b); // amber, never the purple or indigo default
+    }
     const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     for (const t of [light, dark]) {
       const [lr, lg] = rgb(t["score-low"]);
