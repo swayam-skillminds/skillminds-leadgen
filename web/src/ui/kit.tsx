@@ -332,3 +332,17 @@ export function saveBlob(blob: Blob, filename: string) {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+/** UI-6 (A.10): on a phone, a desktop-first screen says so once, near its top. It still
+ * works; the note only sets expectations. Hidden from md (768 px) up. */
+export function LargeScreenNote({ what = "This screen" }: { what?: string }) {
+  return (
+    <p className="flex items-center gap-2 rounded-md border-2 border-rule bg-sky-soft px-3 py-2 text-sm text-ink md:hidden" data-testid="large-screen-note">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="shrink-0">
+        <rect x="2" y="4" width="16" height="10" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <path d="M7 17h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+      <span>{what} is best on a larger screen. Everything still works here.</span>
+    </p>
+  );
+}

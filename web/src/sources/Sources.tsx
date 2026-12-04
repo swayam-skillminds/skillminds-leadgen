@@ -12,7 +12,7 @@ import { LeadTypeIcon } from "../brand/Illustrations";
 import { accentOf, accentStyle } from "../grid/accents";
 import { countryName, formatDate, sourceLabel } from "../lib/format";
 import { buttonClass } from "../ui/buttons";
-import { EmptyState, ModalShell, Pill, plural, Problem, SegmentButtons, Skeleton, TextInput, type Tone } from "../ui/kit";
+import { EmptyState, LargeScreenNote, ModalShell, Pill, plural, Problem, SegmentButtons, Skeleton, TextInput, type Tone } from "../ui/kit";
 import { Container, PageTitle } from "../ui/Page";
 import { showToast } from "../ui/toast";
 import { SOURCE_TABS, type SourceTab } from "./tabs";
@@ -109,7 +109,7 @@ function KeyCell({ source }: { source: Source }) {
     <span className="grid justify-items-start gap-1">
       {key.configured ? <Pill tone="good">Key set</Pill> : <Pill tone={key.required ? "warn" : "neutral"}>{key.required ? "Key needed" : "Optional key"}</Pill>}
       {key.configured ? null : (
-        <Link to="/settings/keys" search={{ secret: key.secret_name }} className="text-sm font-semibold underline decoration-2 underline-offset-4">
+        <Link to="/settings/keys" search={{ secret: key.secret_name }} className="inline-flex min-h-6 items-center text-sm font-semibold underline decoration-2 underline-offset-4">
           Add it
         </Link>
       )}
@@ -426,6 +426,7 @@ export function SourcesPage({ tab, onTab }: { tab: SourceTab; onTab: (tab: Sourc
   return (
     <Container className="grid gap-6 py-12">
       <PageTitle lead="Where searches look: free public sources only. How each did this week, whether it needs a key, and what its terms say.">Sources</PageTitle>
+      <LargeScreenNote what="The sources table" />
       <Tabs selectedKey={tab} onSelectionChange={(key) => onTab(key as SourceTab)}>
         <TabList aria-label="Sources" className="flex flex-wrap gap-1 border-b-2 border-rule">
           {SOURCE_TABS.map((key) => (

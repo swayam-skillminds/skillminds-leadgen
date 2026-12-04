@@ -8,7 +8,7 @@ import { useMemo, useRef, useState } from "react";
 import { Button, Label, Radio, RadioGroup } from "react-aria-components";
 import { api, unwrap } from "../api/client";
 import { buttonClass } from "../ui/buttons";
-import { Panel, Pill, Problem, Skeleton, TextInput, type Tone } from "../ui/kit";
+import { LargeScreenNote, Panel, Pill, Problem, Skeleton, TextInput, type Tone } from "../ui/kit";
 import { SettingsFrame, settingsQuery, useSettingsPatch } from "./Frame";
 
 type Provider = {
@@ -364,6 +364,7 @@ export function AISettings() {
       title="AI"
       lead="AI is optional: every search works without it. When it fills in a detail, the detail must be on the page it read."
     >
+      <LargeScreenNote what="Ordering AI providers" />
       {providers.isPending || settings.isPending ? <Skeleton className="h-96" label="Loading the AI settings" /> : null}
       {providers.isError ? <Problem title="Couldn’t load the AI providers." error={providers.error} onRetry={() => void providers.refetch()} /> : null}
       {settings.isError ? <Problem title="Couldn’t load the settings." error={settings.error} onRetry={() => void settings.refetch()} /> : null}

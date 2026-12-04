@@ -40,11 +40,11 @@ export function RunRecordsPage({ runId, search, onSearch }: { runId: number; sea
           <nav aria-label="Breadcrumbs" className="mb-2 text-sm text-ink-2">
             {data ? (
               <>
-                <Link to="/projects/$projectId" params={{ projectId: String(data.project_id) }} search={{}} className="font-semibold underline decoration-2 underline-offset-4">
+                <Link to="/projects/$projectId" params={{ projectId: String(data.project_id) }} search={{}} className="inline-flex min-h-6 items-center font-semibold underline decoration-2 underline-offset-4">
                   {data.project}
                 </Link>
                 {MIDPOINT}
-                <Link to="/runs/$runId" params={{ runId: String(runId) }} className="font-semibold underline decoration-2 underline-offset-4">
+                <Link to="/runs/$runId" params={{ runId: String(runId) }} className="inline-flex min-h-6 items-center font-semibold underline decoration-2 underline-offset-4">
                   Search {runId}, its report
                 </Link>
               </>

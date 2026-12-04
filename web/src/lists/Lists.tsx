@@ -634,7 +634,7 @@ export function ListPage({ listId, search, onSearch }: { listId: number; search:
     <Container className="grid gap-8 py-10">
       <header className="grid gap-3">
         <nav aria-label="Breadcrumbs" className="text-sm">
-          <Link to="/lists" className="font-semibold text-ink-2 underline decoration-2 underline-offset-4">
+          <Link to="/lists" className="inline-flex min-h-6 items-center font-semibold text-ink-2 underline decoration-2 underline-offset-4">
             Lists
           </Link>
         </nav>

@@ -9,6 +9,7 @@ import { ApiError, api, unwrap, type Schemas } from "../api/client";
 import { Pip } from "../brand/Pip";
 import { formatDateTime } from "../lib/format";
 import { buttonClass } from "../ui/buttons";
+import { LargeScreenNote } from "../ui/kit";
 import { Container } from "../ui/Page";
 import { AiStep } from "./AiStep";
 import { DraftProvider, useDraft } from "./DraftContext";
@@ -357,6 +358,9 @@ function BuilderBody({ step, mode, hints, schema }: { step: Step; mode: Mode; hi
         </div>
       </div>
 
+      <div className="mt-4">
+        <LargeScreenNote what="Shaping a search" />
+      </div>
       {mode === "form" ? <StepPath step={step} visited={visited} problems={problems} /> : null}
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]">

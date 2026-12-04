@@ -284,7 +284,7 @@ export function ProjectPage({ projectId, search, onSearch }: { projectId: number
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <nav aria-label="Breadcrumbs" className="mb-2 text-sm">
-            <Link to="/projects" className="font-semibold text-ink-2 underline decoration-2 underline-offset-4">
+            <Link to="/projects" className="inline-flex min-h-6 items-center font-semibold text-ink-2 underline decoration-2 underline-offset-4">
               Projects
             </Link>
           </nav>

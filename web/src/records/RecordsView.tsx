@@ -12,6 +12,7 @@ import { buttonClass } from "../ui/buttons";
 import { OrgDrawer, type Stepper } from "./OrgDrawer";
 import { diffQuery, organizationQuery, PAGE_SIZE, projectRunsQuery, recordsQuery, type RecordsFilter, type RecordsSource } from "./queries";
 import { RecordsTable } from "./RecordsTable";
+import { LargeScreenNote } from "../ui/kit";
 import type { ChangeFilter, HasFilter, RecordsSearch } from "./search";
 import { CHANGE_FILL, CHANGE_WORDS } from "./words";
 
@@ -440,6 +441,7 @@ export function RecordsView({
 
   return (
     <div className="grid gap-6">
+      <LargeScreenNote what="The table of finds" />
       {isRun ? (
         diff.isError ? (
           <Problem title="Couldn’t work out what changed." error={diff.error} onRetry={() => void diff.refetch()} />
