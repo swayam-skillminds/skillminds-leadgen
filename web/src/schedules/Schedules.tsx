@@ -219,7 +219,7 @@ export function ScheduleDialog({
                         })
                       }
                       aria-label={day}
-                      className="press min-h-10 min-w-12 rounded-pill border-2 border-ink bg-surface px-3 font-semibold data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
+                      className="press min-h-10 min-w-12 rounded-pill border-2 border-ink bg-surface px-3 font-semibold not-data-[selected]:data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
                     >
                       {day.slice(0, 3)}
                     </ToggleButton>

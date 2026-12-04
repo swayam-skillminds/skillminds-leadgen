@@ -46,6 +46,21 @@ describe("conventions", () => {
     expect(offenders).toEqual([]);
   });
 
+  it("never lets hover repaint a selected button under its light-on-navy text", () => {
+    // UI-6: data-[hovered]:bg-… is emitted after aria-pressed: / data-[selected]:bg-navy, so a
+    // pressed button under the mouse kept its on-navy text on a pale fill (1.19:1). The hover
+    // fill must be guarded with not-aria-pressed: / not-data-[selected]:.
+    const offenders = sources.flatMap((path) =>
+      /\.tsx$/.test(path)
+        ? [...readFileSync(path, "utf8").matchAll(/className=\{?[`"]([^`"]*)[`"]/g)]
+            .map((m) => m[1])
+            .filter((cls) => /(?:^|\s)data-\[hovered\]:bg-/.test(cls) && /(?:aria-pressed|data-\[selected\]):text-on-navy/.test(cls))
+            .map((cls) => `${path}: ${cls.slice(0, 80)}`)
+        : [],
+    );
+    expect(offenders).toEqual([]);
+  });
+
   it("uses no colour outside the tokens (no hex colours in components)", () => {
     const offenders = sources.filter((path) => /\.tsx$/.test(path) && /#[0-9a-fA-F]{3,8}\b/.test(readFileSync(path, "utf8")));
     expect(offenders.map((path) => relative(ROOT, path))).toEqual([]);

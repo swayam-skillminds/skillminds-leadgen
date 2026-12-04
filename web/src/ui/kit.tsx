@@ -298,7 +298,7 @@ export function SegmentButtons<T extends Key>({
           key={String(item.id)}
           aria-pressed={item.id === selected}
           onPress={() => onSelect(item.id)}
-          className="press inline-flex min-h-10 items-center gap-2 rounded-pill border-2 border-ink bg-surface px-3.5 text-[0.9375rem] font-semibold data-[hovered]:bg-paper-2 aria-pressed:bg-navy aria-pressed:text-on-navy"
+          className="press inline-flex min-h-10 items-center gap-2 rounded-pill border-2 border-ink bg-surface px-3.5 text-[0.9375rem] font-semibold not-aria-pressed:data-[hovered]:bg-paper-2 aria-pressed:bg-navy aria-pressed:text-on-navy"
         >
           {item.label}
           {item.count !== undefined ? <span className="rounded-pill bg-paper-2 px-1.5 font-mono text-[0.75rem] text-ink tabular">{item.count}</span> : null}

@@ -8,7 +8,7 @@ export function SoundSwitch({ showLabel = false }: { showLabel?: boolean }) {
     <ToggleButton
       isSelected={on}
       onChange={setSoundEnabled}
-      className="press flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-pill border-2 border-ink bg-surface px-2 text-[0.8125rem] font-semibold data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
+      className="press flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-pill border-2 border-ink bg-surface px-2 text-[0.8125rem] font-semibold not-data-[selected]:data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
     >
       <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
         <path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
