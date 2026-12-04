@@ -1,7 +1,7 @@
 // Below the map (UI-3 §1): Failures / Units / Estimate vs actual, as tabs whose choice lives
 // in the URL (?tab=). Every list pages from the server; every number is the API's.
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Schemas } from "../api/client";
 import { Pip } from "../brand/Pip";
@@ -10,6 +10,7 @@ import { STATE_META } from "../grid/states";
 import { StateGlyph } from "../grid/StateGlyph";
 import { formatDateTime, formatDuration, MIDPOINT, sourceLabel } from "../lib/format";
 import { buttonClass } from "../ui/buttons";
+import { TabMark } from "../ui/TabMark";
 import { failuresQuery, unitsQuery } from "./queries";
 import { reasonWords, SKIP_CLASS_WORDS } from "./words";
 
@@ -367,6 +368,7 @@ export function RunTabs({
   ended: boolean;
   leadTypeTitle: (key: string) => string;
 }) {
+  const tabGroup = useId();
   const failureCount = (run.failures as { total?: number }).total ?? 0;
   const unitCount = run.units_total ?? Object.values(run.units).reduce((sum, n) => sum + n, 0);
   return (
@@ -376,11 +378,19 @@ export function RunTabs({
           <Tab
             key={key}
             id={key}
-            className="press flex min-h-10 cursor-pointer items-center gap-2 rounded-pill px-4 font-semibold text-ink-2 data-[focus-visible]:outline-3 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy not-data-[selected]:data-[hovered]:bg-paper-2 data-[selected]:bg-navy data-[selected]:text-on-navy"
+            className="press relative flex min-h-10 cursor-pointer items-center rounded-pill px-4 font-semibold text-ink-2 data-[focus-visible]:outline-3 data-[focus-visible]:outline-offset-2 data-[focus-visible]:outline-navy not-data-[selected]:data-[hovered]:bg-paper-2 data-[selected]:text-on-navy"
           >
-            {TAB_LABELS[key]}
-            {key === "failures" && failureCount ? <span className="rounded-pill bg-tangerine px-2 text-[0.8125rem] text-on-accent tabular">{failureCount}</span> : null}
-            {key === "units" && unitCount ? <span className="tabular font-normal">{unitCount}</span> : null}
+            {({ isSelected }) => (
+              <>
+                {/* The pill slides from tab to tab. */}
+                {isSelected ? <TabMark group={tabGroup} kind="pill" /> : null}
+                <span className="relative flex items-center gap-2">
+                  {TAB_LABELS[key]}
+                  {key === "failures" && failureCount ? <span className="rounded-pill bg-tangerine px-2 text-[0.8125rem] text-on-accent tabular">{failureCount}</span> : null}
+                  {key === "units" && unitCount ? <span className="tabular font-normal">{unitCount}</span> : null}
+                </span>
+              </>
+            )}
           </Tab>
         ))}
       </TabList>

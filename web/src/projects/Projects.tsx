@@ -4,7 +4,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useId, useMemo, type ReactNode } from "react";
 import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import type { Schemas } from "../api/client";
 import { Pip } from "../brand/Pip";
@@ -19,6 +19,7 @@ import { ProjectSchedules } from "../schedules/Schedules";
 import type { RecordsSearch } from "../records/search";
 import { OverviewBody } from "../run/Report";
 import { buttonClass } from "../ui/buttons";
+import { TabMark } from "../ui/TabMark";
 import { Container, PageTitle } from "../ui/Page";
 
 type Project = Schemas["Project"];
@@ -251,6 +252,7 @@ const TAB_LABELS: Record<ProjectTab, string> = {
 export function ProjectPage({ projectId, search, onSearch }: { projectId: number; search: ProjectSearch; onSearch: (next: ProjectSearch) => void }) {
   const project = useQuery(projectQuery(projectId));
   const tab = search.tab ?? "overview";
+  const tabGroup = useId();
   const patch = useCallback((change: Partial<RecordsSearch>) => onSearch({ ...search, ...change }), [onSearch, search]);
 
   if (project.isError) {
@@ -315,9 +317,14 @@ export function ProjectPage({ projectId, search, onSearch }: { projectId: number
             <Tab
               key={key}
               id={key}
-              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md border-b-4 border-transparent px-4 font-semibold text-ink-2 data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:border-navy data-[selected]:text-ink"
+              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md px-4 font-semibold text-ink-2 data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:text-ink"
             >
-              {TAB_LABELS[key]}
+              {({ isSelected }) => (
+                <>
+                  {TAB_LABELS[key]}
+                  {isSelected ? <TabMark group={tabGroup} /> : null}
+                </>
+              )}
             </Tab>
           ))}
         </TabList>

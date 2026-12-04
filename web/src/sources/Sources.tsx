@@ -4,7 +4,7 @@
 // with approve and reject. Health is the API's verdict; the page only says it in words.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button, Tab, TabList, TabPanel, Tabs } from "react-aria-components";
 import { api, unwrap, type Schemas } from "../api/client";
 import { leadTypesQuery } from "../api/queries";
@@ -12,6 +12,7 @@ import { LeadTypeIcon } from "../brand/Illustrations";
 import { accentOf, accentStyle } from "../grid/accents";
 import { countryName, formatDate, sourceLabel } from "../lib/format";
 import { buttonClass } from "../ui/buttons";
+import { TabMark } from "../ui/TabMark";
 import { EmptyState, LargeScreenNote, ModalShell, Pill, plural, Problem, SegmentButtons, Skeleton, TextInput, type Tone } from "../ui/kit";
 import { Container, PageTitle } from "../ui/Page";
 import { showToast } from "../ui/toast";
@@ -423,6 +424,7 @@ function CandidatesTab() {
 }
 
 export function SourcesPage({ tab, onTab }: { tab: SourceTab; onTab: (tab: SourceTab) => void }) {
+  const tabGroup = useId();
   return (
     <Container className="grid gap-6 py-12">
       <PageTitle lead="Where searches look: free public sources only. How each did this week, whether it needs a key, and what its terms say.">Sources</PageTitle>
@@ -433,9 +435,14 @@ export function SourcesPage({ tab, onTab }: { tab: SourceTab; onTab: (tab: Sourc
             <Tab
               key={key}
               id={key}
-              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md border-b-4 border-transparent px-4 font-semibold text-ink-2 data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:border-navy data-[selected]:text-ink"
+              className="relative -mb-0.5 inline-flex min-h-11 cursor-pointer items-center rounded-t-md px-4 font-semibold text-ink-2 data-[focus-visible]:outline-2 data-[focus-visible]:outline-navy data-[hovered]:text-ink data-[selected]:text-ink"
             >
-              {key === "sources" ? "Every source" : "Candidates"}
+              {({ isSelected }) => (
+                <>
+                  {key === "sources" ? "Every source" : "Candidates"}
+                  {isSelected ? <TabMark group={tabGroup} /> : null}
+                </>
+              )}
             </Tab>
           ))}
         </TabList>
