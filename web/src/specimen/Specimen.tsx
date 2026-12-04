@@ -56,7 +56,7 @@ const SECTIONS = [
 function Section({ id, title, children, intro }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="scroll-mt-24 border-t-2 border-rule pt-10">
-      <h2 id={id} className="font-display text-3xl tracking-[-0.025em] font-extrabold">
+      <h2 id={id} className="font-display text-3xl tracking-[-0.01em] font-extrabold">
         {title}
       </h2>
       {intro ? <div className="mt-2 mb-6 max-w-[65ch] text-ink-2">{intro}</div> : <div className="mb-6" />}
@@ -429,7 +429,7 @@ export default function Specimen() {
   return (
     <Container className="flex flex-col gap-12 py-12">
       <header>
-        <h1 className="font-display text-display font-extrabold tracking-[-0.035em]">
+        <h1 className="font-display text-display font-extrabold tracking-[-0.02em]">
           Style <Annotate kind="underline">guide</Annotate>
         </h1>
         <p className="mt-4 max-w-[60ch] text-lg text-ink-2">
@@ -456,11 +456,11 @@ export default function Specimen() {
         </div>
       </Section>
 
-      <Section id="type" title="Type" intro="Bricolage Grotesque for headlines and big numbers; Atkinson Hyperlegible Next for reading; Atkinson Hyperlegible Mono for figures.">
+      <Section id="type" title="Type" intro="Playfair Display for headlines and big numbers; Atkinson Hyperlegible Next for reading; Atkinson Hyperlegible Mono for figures.">
         <div className="flex flex-col gap-4">
-          <p className="font-display text-display font-extrabold tracking-[-0.035em]">Display, 800</p>
-          <p className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">Section heading</p>
-          <p className="font-display text-3xl tracking-[-0.025em] font-extrabold">Block heading</p>
+          <p className="font-display text-display font-extrabold tracking-[-0.02em]">Display, 800</p>
+          <p className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">Section heading</p>
+          <p className="font-display text-3xl tracking-[-0.01em] font-extrabold">Block heading</p>
           <p className="font-display text-xl font-bold">Card heading</p>
           <p className="max-w-[65ch] text-xl text-ink-2">Lead: Kothrud and Baner gave most of the new finds. Google Maps blocked us twice, so two tiles pick up again on resume.</p>
           <p className="max-w-[65ch]">Body: plain English, short sentences, second person. Every number on screen comes from the API.</p>
@@ -470,7 +470,7 @@ export default function Specimen() {
             Shree Ganesh Caterers{MIDPOINT}<span lang="hi">शर्मा कैटरर्स</span>{MIDPOINT}<span lang="ar" dir="rtl">مطعم الريان</span>
           </p>
           <p className="flex items-baseline gap-3">
-            <Odometer value={count} className="font-display text-5xl tracking-[-0.025em] leading-none font-extrabold" />
+            <Odometer value={count} className="font-display text-5xl tracking-[-0.01em] leading-none font-extrabold" />
             <span className="text-ink-2">an odometer (example number)</span>
             <Button onPress={() => setCount((n) => n + 7)} className={buttonClass("secondary", "md", "min-h-9 px-4 text-sm")}>
               Add 7
@@ -556,10 +556,10 @@ export default function Specimen() {
           ))}
         </div>
         <div className="mt-6 flex flex-wrap items-center gap-8" key={annotRound}>
-          <p className="font-display text-4xl tracking-[-0.025em] font-extrabold">
+          <p className="font-display text-4xl tracking-[-0.01em] font-extrabold">
             Find your next <Annotate delay={0.1}>customers</Annotate>
           </p>
-          <p className="font-display text-4xl tracking-[-0.025em] font-extrabold">
+          <p className="font-display text-4xl tracking-[-0.01em] font-extrabold">
             the <Annotate kind="underline" delay={0.1}>one thing</Annotate>
           </p>
           <ScribbleArrow className="h-20 w-28" />

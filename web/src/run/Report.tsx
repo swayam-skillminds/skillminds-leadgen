@@ -156,7 +156,7 @@ function Totals({ overview, format }: { overview: Overview; format: (n: number) 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between" data-testid="overview-totals">
       <p>
-        <span className="font-display text-[clamp(3rem,5vw+1rem,5rem)] leading-none font-extrabold tracking-[-0.03em] tabular">{format(t.records)}</span>
+        <span className="font-display text-[clamp(3rem,5vw+1rem,5rem)] leading-none font-extrabold tracking-[-0.015em] tabular">{format(t.records)}</span>
         <span className="ml-3 font-display text-2xl font-bold">{t.records === 1 ? "business in your workbook" : "businesses in your workbook"}</span>
       </p>
       <ul className="flex flex-wrap gap-2 text-sm" aria-label="What changed">
@@ -301,7 +301,7 @@ export function OverviewMirror({ run, format }: { run: Run; format: (n: number) 
   const overview = useQuery(overviewQuery(run.id));
   return (
     <section aria-labelledby="overview-title" className="grid gap-5">
-      <h2 id="overview-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] font-extrabold tracking-[-0.02em]">
+      <h2 id="overview-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] font-extrabold tracking-[-0.01em]">
         What you found
       </h2>
       <OverviewBody overview={overview} format={format} empty={(data) => <Empty overview={data} run={run} />} />
@@ -323,7 +323,7 @@ export function OverviewBody({
 }) {
   if (overview.isPending) {
     return (
-      <div className="grid gap-3" aria-busy="true" aria-label="Loading the overview">
+      <div role="status" className="grid gap-3" aria-busy="true" aria-label="Loading the overview">
         <div className="h-20 rounded-lg bg-paper-2" />
         <div className="grid gap-3 lg:grid-cols-3">
           <div className="h-72 rounded-lg bg-paper-2" />

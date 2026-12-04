@@ -79,7 +79,7 @@ function Calm({ children }: { children: ReactNode }) {
 
 function Skeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="grid gap-2" aria-busy="true" aria-label="Loading">
+    <div role="status" className="grid gap-2" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="h-11 rounded-md bg-paper-2" />
       ))}

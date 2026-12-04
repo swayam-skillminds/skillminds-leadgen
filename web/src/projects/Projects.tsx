@@ -171,7 +171,7 @@ function Overview({ project }: { project: Project }) {
 
 function History({ project }: { project: Project }) {
   const runs = useQuery(projectRunsQuery(project.id));
-  if (runs.isPending) return <div className="h-64 animate-pulse rounded-lg bg-paper-2" aria-busy="true" aria-label="Loading the searches" />;
+  if (runs.isPending) return <div role="status" className="h-64 animate-pulse rounded-lg bg-paper-2" aria-busy="true" aria-label="Loading the searches" />;
   if (runs.isError) return <Problem title="Couldn’t load the searches." error={runs.error} onRetry={() => void runs.refetch()} />;
   if (!runs.data.items.length) return <p className="text-ink-2">No searches in this project yet.</p>;
   return (
@@ -215,7 +215,7 @@ function History({ project }: { project: Project }) {
 
 function Searches({ project }: { project: Project }) {
   const configs = useQuery(projectConfigsQuery(project.name));
-  if (configs.isPending) return <div className="h-48 animate-pulse rounded-lg bg-paper-2" aria-busy="true" aria-label="Loading saved searches" />;
+  if (configs.isPending) return <div role="status" className="h-48 animate-pulse rounded-lg bg-paper-2" aria-busy="true" aria-label="Loading saved searches" />;
   if (configs.isError) return <Problem title="Couldn’t load the saved searches." error={configs.error} onRetry={() => void configs.refetch()} />;
   if (!configs.data.items.length)
     return <p className="text-ink-2">No saved searches here. A search is saved when you run it from New search; searches started from the command line aren’t.</p>;
@@ -258,7 +258,7 @@ export function ProjectPage({ projectId, search, onSearch }: { projectId: number
       <Container className="flex flex-col items-start gap-6 py-12 sm:flex-row sm:items-center">
         <Pip state="oops" size={120} />
         <div role="alert" className="grid gap-3">
-          <h1 className="font-display text-[clamp(2rem,3vw+1rem,3rem)] font-extrabold tracking-[-0.03em]">Couldn’t open this project</h1>
+          <h1 className="font-display text-[clamp(2rem,3vw+1rem,3rem)] font-extrabold tracking-[-0.015em]">Couldn’t open this project</h1>
           <p className="text-ink-2">{project.error.message}</p>
           <Link to="/projects" className={buttonClass("secondary")}>
             See every project
@@ -270,7 +270,7 @@ export function ProjectPage({ projectId, search, onSearch }: { projectId: number
   if (project.isPending) {
     return (
       <Container className="grid gap-6 py-12">
-        <div className="grid gap-6" aria-busy="true" aria-label="Loading the project">
+        <div role="status" className="grid gap-6" aria-busy="true" aria-label="Loading the project">
           <span className="h-12 w-2/3 animate-pulse rounded-md bg-paper-2" />
           <span className="h-96 animate-pulse rounded-xl bg-paper-2" />
         </div>
@@ -288,7 +288,7 @@ export function ProjectPage({ projectId, search, onSearch }: { projectId: number
               Projects
             </Link>
           </nav>
-          <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">{data.name}</h1>
+          <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]">{data.name}</h1>
           <p className="mt-2 text-lg text-ink-2">
             {plural(data.organizations, "find", "finds")}
             {MIDPOINT}

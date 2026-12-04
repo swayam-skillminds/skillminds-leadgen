@@ -313,7 +313,7 @@ function Body({
       <header className="grid gap-3">
         <LeadTypeChips keys={record?.lead_types ?? org.lead_types} title={leadTypeTitle} />
         <div className="flex items-start justify-between gap-4">
-          <Heading slot="title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.25rem)] leading-[1.05] font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere]">
+          <Heading slot="title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.25rem)] leading-[1.05] font-extrabold tracking-[-0.01em] [overflow-wrap:anywhere]">
             {org.name}
           </Heading>
           {record ? (
@@ -421,7 +421,7 @@ export function OrgDrawer({
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
                 {org.isPending ? (
-                  <div className="grid gap-4" aria-busy="true" aria-label="Loading this find">
+                  <div role="status" className="grid gap-4" aria-busy="true" aria-label="Loading this find">
                     <span className="h-5 w-1/3 animate-pulse rounded-pill bg-paper-2" />
                     <span className="h-10 w-3/4 animate-pulse rounded-md bg-paper-2" />
                     <span className="h-32 animate-pulse rounded-md bg-paper-2" />

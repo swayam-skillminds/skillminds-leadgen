@@ -27,7 +27,7 @@ function Beat({ step, title, children, art, flip = false }: { step: number; titl
           </span>
           <span className="sr-only">Step {step}</span>
         </p>
-        <h3 className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] tracking-[-0.03em] leading-tight font-extrabold">{title}</h3>
+        <h3 className="font-display text-[clamp(1.75rem,2vw+1rem,2.5rem)] tracking-[-0.015em] leading-tight font-extrabold">{title}</h3>
         <p className="mt-3 max-w-[48ch] text-lg text-ink-2">{children}</p>
       </div>
       {/* The art is the one thing that moves in: a short rise as it scrolls into view, once. */}
@@ -127,7 +127,7 @@ export function Story() {
   return (
     <section aria-labelledby="story-title" className="border-b-2 border-rule bg-paper py-20 lg:py-28">
       <Container>
-        <h2 id="story-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">
+        <h2 id="story-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">
           How an expedition works
         </h2>
         <div className="mt-14 flex flex-col gap-20 lg:gap-28">
@@ -194,7 +194,7 @@ export function Finds() {
   return (
     <section aria-labelledby="finds-title" className="graph-paper border-b-2 border-rule py-20 lg:py-28">
       <Container>
-        <h2 id="finds-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">
+        <h2 id="finds-title" className="max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">
           What Pip can find
         </h2>
         <p className="mt-4 max-w-[52ch] text-lg text-ink-2">Mix and match in one search. Each kind of find gets its own colour on the map.</p>
@@ -220,7 +220,7 @@ export function Trust() {
         <div className="flex items-end gap-5">
           <Pip state="idle" size={110} className="shrink-0 max-sm:hidden" />
           <div className="relative mb-6 rounded-xl border-[3px] border-ink bg-surface px-5 py-3 shadow-md">
-            <h2 id="trust-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.75rem)] tracking-[-0.03em] leading-tight font-extrabold">
+            <h2 id="trust-title" className="font-display text-[clamp(1.75rem,2vw+1rem,2.75rem)] tracking-[-0.015em] leading-tight font-extrabold">
               Honest by default
             </h2>
           </div>
@@ -254,7 +254,7 @@ export function Close({ onLeave }: { onLeave: () => void }) {
     <section aria-labelledby="close-title" className="graph-paper py-20 lg:py-28">
       <Container className="flex flex-col items-center text-center">
         <Pip state="idle" size={140} />
-        <h2 id="close-title" className="mt-4 max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">
+        <h2 id="close-title" className="mt-4 max-w-3xl font-display text-[clamp(2.25rem,3vw+1.25rem,3.75rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">
           Where should Pip look first?
         </h2>
         <div className="mt-8 flex flex-wrap justify-center gap-4">

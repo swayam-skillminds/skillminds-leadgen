@@ -182,7 +182,7 @@ function SetupInvite() {
       >
         <Pip state="idle" size={84} className="shrink-0" />
         <div className="min-w-[min(18rem,100%)] flex-1">
-          <h2 id="setup-invite-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+          <h2 id="setup-invite-title" className="font-display text-2xl font-extrabold tracking-[-0.01em]">
             New here? Let’s get {PRODUCT_NAME} ready
           </h2>
           <p className="mt-1 text-ink-2">A quick system check, your keys, a two-minute sample search and where to tell you. Every step can be skipped.</p>
@@ -220,7 +220,7 @@ export function Home() {
         <Container className="flex flex-wrap items-end justify-between gap-6 py-12 lg:py-16">
           <div>
             {/* The greeting is the heading itself, never a label above it. */}
-            <h1 className="font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] leading-[1] font-extrabold tracking-[-0.03em]">
+            <h1 className="font-display text-[clamp(2.5rem,4vw+1.25rem,4.5rem)] leading-[1] font-extrabold tracking-[-0.015em]">
               {greeting()}, <span className="text-tangerine-deep">where to next?</span>
             </h1>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -241,11 +241,11 @@ export function Home() {
       <SetupInvite />
       {/* min-height: loading, empty and loaded states take about the same room (no shift). */}
       <Container className="pt-12">
-        <h2 className="mb-6 font-display text-3xl font-extrabold tracking-[-0.025em]">How things stand</h2>
+        <h2 className="mb-6 font-display text-3xl font-extrabold tracking-[-0.01em]">How things stand</h2>
         <StatusBoard />
       </Container>
       <Container className="min-h-[30rem] py-12">
-        <h2 className="mb-6 font-display text-3xl tracking-[-0.025em] font-extrabold">Recent searches</h2>
+        <h2 className="mb-6 font-display text-3xl tracking-[-0.01em] font-extrabold">Recent searches</h2>
         <Recent />
       </Container>
     </>

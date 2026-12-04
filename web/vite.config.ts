@@ -24,9 +24,9 @@ function productName(): Plugin {
   };
 }
 
-/** Preload the two Latin faces the first viewport is set in (Bricolage for the headline,
+/** Preload the two Latin faces the first viewport is set in (Playfair Display for the headline,
  * Atkinson for the lead), so they don't wait for the stylesheet to discover them. */
-const FIRST_VIEWPORT_FONTS = [/bricolage-grotesque-latin-opsz-normal.*\.woff2$/, /atkinson-hyperlegible-next-latin-wght-normal.*\.woff2$/];
+const FIRST_VIEWPORT_FONTS = [/playfair-display-latin-wght-normal.*\.woff2$/, /atkinson-hyperlegible-next-latin-wght-normal.*\.woff2$/];
 
 function preloadFirstViewportFonts(): Plugin {
   return {

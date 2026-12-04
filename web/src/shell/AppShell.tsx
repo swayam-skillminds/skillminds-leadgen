@@ -51,14 +51,14 @@ function NavLinks({ onNavigate, stacked = false, pill }: { onNavigate?: () => vo
 
 export function AppShell() {
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink">
+    <div className="flex min-h-dvh flex-col text-ink">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30 focus:rounded-pill focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-20 border-b-2 border-rule bg-paper">
+      <header className="sticky top-0 z-20 border-b-2 border-rule bg-paper/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-[76rem] items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
           <Link to="/" className="press mr-2 flex min-h-10 items-center rounded-md" aria-label={`${PRODUCT_NAME} home`}>
             <Wordmark size={30} compact />

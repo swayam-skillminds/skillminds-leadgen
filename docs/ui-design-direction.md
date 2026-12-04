@@ -46,30 +46,39 @@ the map filling).
 
 ## 3. Palette
 
-Strategy: **full palette** (an anchor ink-navy plus four bright accents) on a warm notebook ground.
+**Update 2026-12-04 (pastel + Playfair, branch `ui-7/pastel-playfair`):** the user asked for
+pastel, playful backgrounds in both themes instead of a near-white day and a near-black night, and
+for Playfair Display. The ground is now a pastel lavender by day and a deep plum dusk by night, with
+**pastel washes** (soft colour clouds: peach, sky, mint, pink, butter) fixed behind every page
+(`body::before`) and inside the graph-paper bands. Washes are decoration only: every text token
+still clears AA on the strongest wash (checked when the colours were picked). The sticky header is
+a translucent frosted band so the wash shows through it.
+
+Strategy: **full palette** (an anchor ink-navy plus four bright accents) on a pastel ground.
 Interaction always uses **navy** (primary action, focus ring, selection), so it stays recognisable;
 the accents never mark something clickable on their own. Bright accents are **fills only** (ink text
-on them, ≥ 6:1); text in an accent hue uses its `-deep` shade.
+on them); text in an accent hue uses its `-deep` shade.
 
 | Token | Day | Night | Role |
 |---|---|---|---|
-| `ink` | `#1a2238` | `#f5efe3` | text, outlines |
-| `ink-2` | `#4d5670` | `#b9bdcc` | secondary text (≥ 6:1) |
-| `paper` | `#fbf6ec` | `#0f1526` | page (warm notebook / night sky) |
-| `paper-2` | `#f3eadb` | `#161e34` | sunken bands, headers |
-| `surface` | `#fffdf8` | `#1b2440` | raised cards, popovers |
-| `rule` | `#e4d9c6` | `#2b3657` | hairlines, graph paper |
-| `rule-strong` | `#857a68` | `#77819f` | control borders (≥ 3:1) |
-| `navy` | `#1f3864` | `#a9c1ff` | **the interaction colour** (workbook navy by day, a glowing periwinkle at night) |
-| `on-navy` | `#ffffff` | `#0f1526` | text on navy |
-| `tangerine` / `-soft` / `-deep` | `#ff7a3d` / `#ffe1d0` / `#a83c08` | `#ff8a52` / `#3b2419` / `#ff9b6a` | local businesses, the circled word, "start here" |
-| `mint` / `-soft` / `-deep` | `#4fd1a1` / `#d2f4e6` / `#0d7552` | `#5ee0b0` / `#12362c` / `#6ee8bb` | hiring, done, success |
-| `sky` / `-soft` / `-deep` | `#6cb8ff` / `#dbedff` / `#1d5ea6` | `#7cc4ff` / `#142b48` / `#8ccbff` | funding and news, links in illustrations |
-| `sunflower` / `-soft` / `-deep` | `#ffc93c` / `#fff0c2` / `#855600` | `#ffd45c` / `#3a3015` / `#ffd45c` | Pip, "key missing", celebration |
+| `ink` | `#1a2238` | `#f7f0ff` | text, outlines |
+| `ink-2` | `#4a4868` | `#c3bad8` | secondary text (≥ 7:1) |
+| `paper` | `#f7f1ff` | `#211c33` | page (pastel lavender / plum dusk) |
+| `paper-2` | `#eee4fb` | `#29233f` | sunken bands, headers |
+| `surface` | `#fffbfe` | `#322b4b` | raised cards, popovers |
+| `rule` | `#e3d6f2` | `#3a3255` | hairlines, graph paper |
+| `rule-strong` | `#7a6e94` | `#8a80a6` | control borders (≥ 3:1) |
+| `navy` | `#1f3864` | `#b9b4ff` | **the interaction colour** (workbook navy by day, a glowing periwinkle at night) |
+| `on-navy` | `#ffffff` | `#1b1630` | text on navy |
+| `tangerine` / `-soft` / `-deep` | `#ff8a57` / `#ffe2d4` / `#a33a0a` | `#ffab85` / `#432a35` / `#ffb592` | local businesses, the circled word, "start here" |
+| `mint` / `-soft` / `-deep` | `#5ad7a8` / `#d3f5e7` / `#0b6e4d` | `#86e8c4` / `#1b3a3c` / `#8eecc9` | hiring, done, success |
+| `sky` / `-soft` / `-deep` | `#78bdff` / `#dcecff` / `#1b5a9e` | `#a3d2ff` / `#22305a` / `#a9d5ff` | funding and news, links in illustrations |
+| `sunflower` / `-soft` / `-deep` | `#ffcd4a` / `#fff0c4` / `#7a4f00` | `#ffe08a` / `#3d3424` / `#ffe08a` | Pip, "key missing", celebration |
+| `wash-peach` / `-sky` / `-mint` / `-pink` / `-butter` | `#ffd9c4` / `#cfe4ff` / `#c9f2df` / `#ffd3e8` / `#fff0b8` | `#4a2c3c` / `#252f66` / `#173b3e` / `#4a2550` / `#3e3326` | background clouds only |
 | `score-low` / `-mid` / `-high` | `#ffc6bb` / `#ffe596` / `#bdeccd` | same, with dark text | score fills only (red / amber / green meaning kept) |
 
-- **Night expedition** is composed, not inverted: deep ink-blue sky, warm off-white text, accents
-  brighten, and stickers get a soft, offset, accent-tinted shadow (running tiles keep their pulse, no glow).
+- **Night** is composed, not inverted: a deep plum dusk with the same pastels lit (lighter,
+  softer accents), warm off-white text, and stickers with a soft, accent-tinted shadow.
 - **Lead-type accents** (one per block, for headers, done tiles and progress bars): local
   businesses tangerine, hiring mint, funding and news sky, decision-makers sunflower, digital audit
   sky, tenders mint, new registrations tangerine, tech stack sunflower, app store mint. They repeat
@@ -80,15 +89,16 @@ on them, ≥ 6:1); text in an accent hue uses its `-deep` shade.
 
 | Role | Face | Setting |
 |---|---|---|
-| Display (headlines, big numbers, wordmark) | **Bricolage Grotesque** (variable, `opsz` + `wght`, OFL, Fontsource, self-hosted) | 700–800; tracking −0.035 em at display size, −0.03 em for section headings, −0.025 em for block titles, −0.012 em for card titles; optical size follows the size, so big headlines get its ink-trapped display cut |
+| Display (headlines, big numbers, wordmark) | **Playfair Display** (variable `wght` 400–900 + its real italic, OFL, Fontsource, self-hosted) | 700–800; lining figures (`lnum`); tracking −0.02 em at display size, −0.015 em for section headings, −0.01 em for block and card titles (looser than Bricolage had: Playfair's high-contrast serifs touch when set tight) |
 | Body and data | **Atkinson Hyperlegible Next** (variable, roman + italic) | 400/600, 1.55 line height, 65 ch measure |
 | Figures in data | **Atkinson Hyperlegible Mono** | tabular counts in cells and tables |
 | Fallbacks | Noto Sans Devanagari, Noto Sans Arabic | by `unicode-range`, only when such a name is on screen |
 
 Scale (rem): 0.8125 small · 1 body · 1.25 lead · 1.25 card title · 1.875 block title · `clamp(2.25, 3vw+1.25, 3.75)` section heading (3.5 max on app pages) · `clamp(2.75, 6vw+1, 5.75)` display.
-Why Bricolage: the brief recommends it; it is characterful (ink traps, a quirky optical-size axis)
-without being a novelty face, it is not on impeccable's list of over-used display faces, and it
-pairs with Atkinson's open forms.
+Why Playfair for display only: the user chose it (2026-12-04). It replaced Bricolage Grotesque
+(R-1). Body text, forms and tables stay in Atkinson Hyperlegible, because a high-contrast display
+serif loses legibility at 13 to 16 px and in dense tables; to set body text in Playfair too, change
+`--fb-font-sans` in `web/src/styles/index.css`.
 
 ## 5. Shape and depth
 
@@ -192,7 +202,7 @@ feeling), no em-dashes.
 | Ellipsus | annotation marks that draw themselves in | `brand/Annotate.tsx`, one per view |
 | Hydra | a mascot with attitude, speech bubbles, flat colour with ink outlines, microcopy that pitches | Pip, hero bubble input, empty states |
 | Can't Unsee | instant reaction to every choice: press springs, counters, progress | buttons, odometer, toggles |
-| Mode | a characterful display face, soft rounded speech-bubble containers | Bricolage, bubbles, radii |
+| Mode | a characterful display face, soft rounded speech-bubble containers | Bricolage (R-1; Playfair Display since 2026-12-04), bubbles, radii |
 | Crew by Tubik | bold illustrated character, scroll-told story | Pip, the welcome page's three beats |
 | Pitch | the site behaves like the product: the welcome demo is the real grid component | welcome beat 2 uses `GridBlock` |
 | Metadrop | racing progress bars and live activity | per-lead-type bars, the ticker |

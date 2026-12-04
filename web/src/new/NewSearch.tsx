@@ -74,7 +74,7 @@ function Describe({ brief: initialBrief }: { brief?: string }) {
     <section aria-labelledby={`${id}-title`} className="relative rounded-xl border-[3px] border-ink bg-surface p-5 shadow-lift sm:p-7">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id={`${id}-title`} className="font-display text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
+          <h2 id={`${id}-title`} className="font-display text-2xl font-extrabold tracking-[-0.01em] sm:text-3xl">
             Describe what you <Annotate kind="underline">want</Annotate>
           </h2>
           <p className="mt-1 max-w-[60ch] text-ink-2">What you sell, to whom and where. Pip drafts the whole search; you check it before anything runs.</p>
@@ -296,7 +296,7 @@ export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: 
       </div>
 
       <section aria-labelledby="ready-made-title" className="mt-14 scroll-mt-24" id="ready-made">
-        <h2 id="ready-made-title" className="font-display text-3xl font-extrabold tracking-[-0.025em]">
+        <h2 id="ready-made-title" className="font-display text-3xl font-extrabold tracking-[-0.01em]">
           Ready-made searches
         </h2>
         <p className="mt-2 max-w-[60ch] text-ink-2">Complete searches someone already set up: the places, what to look for and where. Open one and change anything.</p>
@@ -330,7 +330,7 @@ export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: 
 
       <div className="mt-14 grid gap-10 lg:grid-cols-[2fr_1fr]">
         <section aria-labelledby="recent-title">
-          <h2 id="recent-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+          <h2 id="recent-title" className="font-display text-2xl font-extrabold tracking-[-0.01em]">
             Recent searches
           </h2>
           {recent.isPending ? <p className="mt-3 text-ink-2">Fetching your recent searches…</p> : null}
@@ -352,7 +352,7 @@ export function NewSearch({ brief, preset: chosen }: { brief?: string; preset?: 
           ) : null}
         </section>
         <section aria-labelledby="blank-title" className="rounded-xl border-2 border-dashed border-ink p-5">
-          <h2 id="blank-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+          <h2 id="blank-title" className="font-display text-2xl font-extrabold tracking-[-0.01em]">
             A blank page
           </h2>
           <p className="mt-2 text-ink-2">Know exactly what you want? Fill in every step yourself.</p>

@@ -53,7 +53,7 @@ function Header({ run, ended }: { run: Run; ended: boolean }) {
           <StateGlyph state={meta.glyph} />
           {meta.label}
         </p>
-        <h1 className="font-display text-[clamp(2rem,3vw+1rem,3.25rem)] leading-[1.04] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">{name}</h1>
+        <h1 className="font-display text-[clamp(2rem,3vw+1rem,3.25rem)] leading-[1.04] font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]">{name}</h1>
         <p className="mt-2 max-w-[60ch] text-lg text-ink-2" data-testid="run-facts" aria-live="polite">
           <span className="sr-only">Status: {meta.label}. </span>
           {meta.lead}
@@ -132,7 +132,7 @@ export function RunPage({ runId, tab, onTabChange }: { runId: number; tab: RunTa
         <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center" role="alert">
           <Pip state="oops" size={120} />
           <div>
-            <h1 className="font-display text-[clamp(2rem,3vw+1rem,3.25rem)] font-extrabold tracking-[-0.03em]">Couldn’t open this search</h1>
+            <h1 className="font-display text-[clamp(2rem,3vw+1rem,3.25rem)] font-extrabold tracking-[-0.015em]">Couldn’t open this search</h1>
             <p className="mt-2 text-lg text-ink-2">{run.error?.message ?? "It isn’t there."}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link to="/" className={buttonClass("primary")}>
@@ -151,7 +151,7 @@ export function RunPage({ runId, tab, onTabChange }: { runId: number; tab: RunTa
   const map = (
     <section aria-labelledby="run-map-title" className="grid gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="run-map-title" className="font-display text-[clamp(1.5rem,1.5vw+1rem,2rem)] font-extrabold tracking-[-0.02em]">
+        <h2 id="run-map-title" className="font-display text-[clamp(1.5rem,1.5vw+1rem,2rem)] font-extrabold tracking-[-0.01em]">
           {ended ? "The map, as explored" : "The map"}
         </h2>
         {live.status === "error" ? (

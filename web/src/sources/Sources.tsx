@@ -216,7 +216,7 @@ function SourcesTab() {
           <div className="flex items-center gap-3">
             <LeadTypeIcon kind={lt.key} size={40} />
             <div>
-              <h2 id={`lt-${lt.key}`} className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+              <h2 id={`lt-${lt.key}`} className="font-display text-2xl font-extrabold tracking-[-0.01em]">
                 {lt.title}
               </h2>
               <p className="text-sm text-ink-2">{plural(rows.length, "source", "sources")}</p>

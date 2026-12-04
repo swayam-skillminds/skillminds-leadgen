@@ -3,78 +3,78 @@ name: Fieldbook
 description: The surveyor's notebook. Every search is an expedition across a map that fills in tile by tile.
 colors:
   ink: "#1a2238"
-  ink-2: "#4d5670"
-  paper: "#fbf6ec"
-  paper-2: "#f3eadb"
-  surface: "#fffdf8"
-  rule: "#e4d9c6"
-  rule-strong: "#857a68"
+  ink-2: "#4a4868"
+  paper: "#f7f1ff"
+  paper-2: "#eee4fb"
+  surface: "#fffbfe"
+  rule: "#e3d6f2"
+  rule-strong: "#7a6e94"
   outline: "#1a2238"
   navy: "#1f3864"
   on-navy: "#ffffff"
-  tangerine: "#ff7a3d"
-  tangerine-soft: "#ffe1d0"
-  tangerine-deep: "#a83c08"
-  mint: "#4fd1a1"
-  mint-soft: "#d2f4e6"
-  mint-deep: "#0d7552"
-  sky: "#6cb8ff"
-  sky-soft: "#dbedff"
-  sky-deep: "#1d5ea6"
-  sunflower: "#ffc93c"
-  sunflower-soft: "#fff0c2"
-  sunflower-deep: "#855600"
+  tangerine: "#ff8a57"
+  tangerine-soft: "#ffe2d4"
+  tangerine-deep: "#a33a0a"
+  mint: "#5ad7a8"
+  mint-soft: "#d3f5e7"
+  mint-deep: "#0b6e4d"
+  sky: "#78bdff"
+  sky-soft: "#dcecff"
+  sky-deep: "#1b5a9e"
+  sunflower: "#ffcd4a"
+  sunflower-soft: "#fff0c4"
+  sunflower-deep: "#7a4f00"
   on-accent: "#1a2238"
   cream: "#fff6dc"
   score-low: "#ffc6bb"
   score-mid: "#ffe596"
   score-high: "#bdeccd"
   on-score: "#1a2238"
-  night-ink: "#f5efe3"
-  night-ink-2: "#b9bdcc"
-  night-paper: "#0f1526"
-  night-paper-2: "#161e34"
-  night-surface: "#1b2440"
-  night-rule: "#2b3657"
-  night-rule-strong: "#77819f"
-  night-outline: "#0a0f1c"
-  night-navy: "#a9c1ff"
-  night-on-navy: "#0f1526"
-  night-tangerine: "#ff8a52"
-  night-tangerine-soft: "#3b2419"
-  night-tangerine-deep: "#ff9b6a"
-  night-mint: "#5ee0b0"
-  night-mint-soft: "#12362c"
-  night-mint-deep: "#6ee8bb"
-  night-sky: "#7cc4ff"
-  night-sky-soft: "#142b48"
-  night-sky-deep: "#8ccbff"
-  night-sunflower: "#ffd45c"
-  night-sunflower-soft: "#3a3015"
-  night-sunflower-deep: "#ffd45c"
-  night-on-accent: "#0f1526"
+  night-ink: "#f7f0ff"
+  night-ink-2: "#c3bad8"
+  night-paper: "#211c33"
+  night-paper-2: "#29233f"
+  night-surface: "#322b4b"
+  night-rule: "#3a3255"
+  night-rule-strong: "#8a80a6"
+  night-outline: "#120e1f"
+  night-navy: "#b9b4ff"
+  night-on-navy: "#1b1630"
+  night-tangerine: "#ffab85"
+  night-tangerine-soft: "#432a35"
+  night-tangerine-deep: "#ffb592"
+  night-mint: "#86e8c4"
+  night-mint-soft: "#1b3a3c"
+  night-mint-deep: "#8eecc9"
+  night-sky: "#a3d2ff"
+  night-sky-soft: "#22305a"
+  night-sky-deep: "#a9d5ff"
+  night-sunflower: "#ffe08a"
+  night-sunflower-soft: "#3d3424"
+  night-sunflower-deep: "#ffe08a"
+  night-on-accent: "#1b1630"
   night-cream: "#fff3d1"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque Variable, Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
+    fontFamily: "Playfair Display Variable, Georgia, Times New Roman, serif"
     fontSize: "clamp(2.75rem, 6vw + 1rem, 5.75rem)"
     fontWeight: 800
     lineHeight: 0.98
     letterSpacing: "-0.035em"
   headline:
-    fontFamily: "Bricolage Grotesque Variable, Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
+    fontFamily: "Playfair Display Variable, Georgia, Times New Roman, serif"
     fontSize: "clamp(2.25rem, 3vw + 1.25rem, 3.75rem)"
     fontWeight: 800
     lineHeight: 1.02
     letterSpacing: "-0.03em"
   title:
-    fontFamily: "Bricolage Grotesque Variable, Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
+    fontFamily: "Playfair Display Variable, Georgia, Times New Roman, serif"
     fontSize: "1.875rem"
     fontWeight: 800
     lineHeight: 1.2
     letterSpacing: "-0.025em"
   title-sm:
-    fontFamily: "Bricolage Grotesque Variable, Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
+    fontFamily: "Playfair Display Variable, Georgia, Times New Roman, serif"
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.4
@@ -101,7 +101,7 @@ typography:
     lineHeight: 1.4
     fontFeature: "tnum"
   stamp:
-    fontFamily: "Bricolage Grotesque Variable, Atkinson Hyperlegible Next Variable, system-ui, sans-serif"
+    fontFamily: "Playfair Display Variable, Georgia, Times New Roman, serif"
     fontSize: "1rem"
     fontWeight: 800
     lineHeight: 1.5
@@ -235,26 +235,26 @@ components:
 
 **Creative North Star: "The Surveyor's Notebook"**
 
-Every search is an expedition, and the page is the notebook it is recorded in. The ground is warm graph paper (a 28 px survey grid ruled in the hairline colour) by day and a deep ink-blue sky by night. Ink-navy text and thick ink outlines draw everything; four bright fills (tangerine, mint, sky, sunflower) colour stickers, illustrations and the map's tiles. Pip, a round plover in a bucket hat with binoculars, is the expedition guide. The territory grid is the map being explored: tiles pop in their lead type's colour as each part finishes, running tiles pulse in a wave, counts roll like an odometer, and a finished search lands a stamp.
+Every search is an expedition, and the page is the notebook it is recorded in. The ground is pastel graph paper (a 28 px survey grid ruled in the hairline colour over soft peach, sky, mint, pink and butter clouds) on lavender by day, and a deep plum dusk with the same pastels lit by night. Ink-navy text and thick ink outlines draw everything; four bright fills (tangerine, mint, sky, sunflower) colour stickers, illustrations and the map's tiles. Pip, a round plover in a bucket hat with binoculars, is the expedition guide. The territory grid is the map being explored: tiles pop in their lead type's colour as each part finishes, running tiles pulse in a wave, counts roll like an odometer, and a finished search lands a stamp.
 
-Two densities share one world. Persuade surfaces (the welcome page) let the notebook carry the page: oversized Bricolage headlines, a hand-drawn tangerine circle around one word, Pip at full size, tilted stickers. Operate surfaces (Home, the shell, the grid, New search) borrow the type, palette, outlines and one signature move (the map filling) and stay calm: flat cards on paper, navy for every action, colour reserved for data.
+Two densities share one world. Persuade surfaces (the welcome page) let the notebook carry the page: oversized Playfair headlines, a hand-drawn tangerine circle around one word, Pip at full size, tilted stickers. Operate surfaces (Home, the shell, the grid, New search) borrow the type, palette, outlines and one signature move (the map filling) and stay calm: flat cards on paper, navy for every action, colour reserved for data.
 
 The world rejects the grey dashboard with one accent and the generic SaaS split hero with a row of feature cards. Night is composed, not inverted: the sky deepens, text warms, accents brighten, and stickers gain a soft glow in their own hue.
 
 **Key Characteristics:**
 - Graph-paper ground, ink outlines (2 to 3 px), flat bright fills, soft ink-tinted shadows.
 - Navy is the one interaction colour; the four accents are fills with ink text on them.
-- Bricolage Grotesque 800 for headlines and big numbers; Atkinson Hyperlegible Next and Mono for reading and figures.
+- Playfair Display 800 for headlines and big numbers; Atkinson Hyperlegible Next and Mono for reading and figures.
 - Rounded everything: pill buttons and chips, 22 px cards, 32 px speech bubbles, 6 px tiles.
 - Springy, short motion from one token set; loops only for "working" indicators; every animation has a reduced-motion path.
 - Pip and hand-drawn annotations are decoration, never data.
 
 ## Colors
 
-A full palette: one anchor ink-navy, four bright accents used as fills, and a warm paper ground, each with a composed night counterpart (the `night-` tokens). All colours live in `web/src/styles/index.css` on `[data-theme]`; Tailwind's own palette is switched off, so nothing outside these tokens compiles.
+A full palette: one anchor ink-navy, four bright accents used as fills, and a pastel lavender ground with pastel washes (background clouds only), each with a composed night counterpart (the `night-` tokens). All colours live in `web/src/styles/index.css` on `[data-theme]`; Tailwind's own palette is switched off, so nothing outside these tokens compiles.
 
 ### Primary
-- **Workbook Navy** (navy): the interaction colour, and only that. Primary buttons, the active nav pill, selected chips, checkboxes, and the 3 px focus ring everywhere. It is the workbook's header navy, so the app and the spreadsheet are siblings. At night it becomes a **Glowing Periwinkle** (night-navy) with dark text (night-on-navy), because the day navy vanishes on the night sky.
+- **Workbook Navy** (navy): the interaction colour, and only that. Primary buttons, the active nav pill, selected chips, checkboxes, and the 3 px focus ring everywhere. It is the workbook's header navy, so the app and the spreadsheet are siblings. At night it becomes a **Glowing Periwinkle** (night-navy) with dark text (night-on-navy), because the day navy vanishes on the plum dusk.
 
 ### Secondary
 - **Tangerine** (tangerine): local businesses and new registrations on the map, the hand-drawn circle and dotted route, the step markers, Pip's beak and legs. Its **soft** shade fills running tiles and icon wells; its **deep** shade is the only way tangerine appears as text ("start here", the greeting's "where to next?", the empty-brief warning, the caret).
@@ -287,7 +287,7 @@ A full palette: one anchor ink-navy, four bright accents used as fills, and a wa
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (variable, optical size on, falling back to Atkinson Hyperlegible Next, then system-ui)
+**Display Font:** Playfair Display (variable weight, lining figures, falling back to Georgia, then serif)
 **Body Font:** Atkinson Hyperlegible Next (variable, roman and true italic; Noto Sans Devanagari and Arabic by unicode-range)
 **Label/Mono Font:** Atkinson Hyperlegible Mono (tabular figures in cells, counts and block summaries)
 
@@ -302,10 +302,10 @@ A full palette: one anchor ink-navy, four bright accents used as fills, and a wa
 - **Body** (400, 1rem, 1.55 line height): reading text, 65ch measure.
 - **Label** (600, 0.9375rem): buttons and navigation.
 - **Data** (Mono 600, 0.8125rem, tabular): tile counts, part counts, chips.
-- **Stamp** (Bricolage 800, 1rem, 0.06em tracking, uppercase): the "Search complete" stamp, the only uppercase text in the system.
+- **Stamp** (Playfair 800, 1rem, 0.06em tracking, uppercase): the "Search complete" stamp, the only uppercase text in the system.
 
 ### Named Rules
-**The Big Voice Rule.** Headlines are Bricolage at 700 to 800, set large and tight; never a system or body face for display.
+**The Big Voice Rule.** Headlines are Playfair at 700 to 800, set large and tight; never a system or body face for display.
 
 **The Real Italic Rule.** Italic text uses Atkinson's true italic, never a slanted roman.
 
@@ -374,7 +374,7 @@ Tactile and pill-shaped; every pressable thing presses.
 A sticky paper header with a 2 px hairline beneath: the wordmark, pill-shaped links in ink-2 at label size, and a navy pill behind the active link that springs between links (the snappy spring). Hover fills sunken paper. Below desktop the links move into a "Menu" popover (outlined pill trigger, a 22 px card-stock popover with an ink border that scales out of its trigger). The status indicator, inbox bell, sound and day/night switches sit at the right.
 
 ### The Territory Grid (signature)
-One card per lead type, its accent set as the block's accent: a tilted accent swatch and a Bricolage title, a mono summary of parts, a Bricolage odometer of new finds, a pill progress bar that fills in the accent, then a table of 40 px tiles. Tile states, each a glyph shape plus a label:
+One card per lead type, its accent set as the block's accent: a tilted accent swatch and a Playfair title, a mono summary of parts, a Playfair odometer of new finds, a pill progress bar that fills in the accent, then a table of 40 px tiles. Tile states, each a glyph shape plus a label:
 - **done:** accent fill, ink glyph and count; pops in (scale from 0.55 with a small overshoot).
 - **exploring (running):** soft accent fill, 2 px accent border, a pulse ring staggered in a wave by position (paused off-screen).
 - **waiting (queued):** card stock with a hairline border.

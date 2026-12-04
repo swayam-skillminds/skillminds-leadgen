@@ -78,7 +78,7 @@ function Problem({ title, error, onRetry }: { title: string; error: Error; onRet
 
 function Skeleton() {
   return (
-    <div className="grid gap-2 rounded-lg border-2 border-rule bg-surface p-3" aria-busy="true" aria-label="Loading the finds">
+    <div role="status" className="grid gap-2 rounded-lg border-2 border-rule bg-surface p-3" aria-busy="true" aria-label="Loading the finds">
       <span className="h-9 rounded-md bg-paper-2" />
       {Array.from({ length: 8 }, (_, i) => (
         <span key={i} className="h-11 animate-pulse rounded-md bg-paper-2" style={{ opacity: 1 - i * 0.09 }} />

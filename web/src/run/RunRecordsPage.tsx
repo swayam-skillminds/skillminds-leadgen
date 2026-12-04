@@ -21,7 +21,7 @@ export function RunRecordsPage({ runId, search, onSearch }: { runId: number; sea
       <Container className="flex flex-col items-start gap-6 py-12 sm:flex-row sm:items-center">
         <Pip state="oops" size={120} />
         <div role="alert" className="grid gap-3">
-          <h1 className="font-display text-[clamp(2rem,3vw+1rem,3rem)] font-extrabold tracking-[-0.03em]">Couldn’t open this search’s finds</h1>
+          <h1 className="font-display text-[clamp(2rem,3vw+1rem,3rem)] font-extrabold tracking-[-0.015em]">Couldn’t open this search’s finds</h1>
           <p className="text-ink-2">{run.error.message}</p>
           <Link to="/projects" className={buttonClass("secondary")}>
             See your projects
@@ -52,7 +52,7 @@ export function RunRecordsPage({ runId, search, onSearch }: { runId: number; sea
               <span className="inline-block h-4 w-48 animate-pulse rounded-pill bg-paper-2" />
             )}
           </nav>
-          <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">Every find</h1>
+          <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.015em]">Every find</h1>
           <p className="mt-2 max-w-[60ch] text-lg text-ink-2">
             Exactly as the workbook has them: the same scores, the same order. Press a row to see where each fact came from.
             {data?.finished_at ? <span className="block text-sm">Search finished {formatDateTime(data.finished_at)}.</span> : null}
@@ -71,7 +71,7 @@ export function RunRecordsPage({ runId, search, onSearch }: { runId: number; sea
           label={`Finds of ${name}`}
         />
       ) : (
-        <div className="h-96 animate-pulse rounded-xl bg-paper-2" aria-busy="true" aria-label="Loading the search" />
+        <div role="status" className="h-96 animate-pulse rounded-xl bg-paper-2" aria-busy="true" aria-label="Loading the search" />
       )}
     </Container>
   );

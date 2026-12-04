@@ -37,7 +37,7 @@ export function NotFound() {
         </div>
         <Pip state="oops" size={180} className="relative" />
       </div>
-      <h1 className="mt-8 font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] tracking-[-0.03em] leading-[1.02] font-extrabold">Page not found</h1>
+      <h1 className="mt-8 font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] tracking-[-0.015em] leading-[1.02] font-extrabold">Page not found</h1>
       <p className="mt-3 max-w-[44ch] text-lg text-ink-2">We looked everywhere on the map. This page isn’t on it.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link to="/" className={buttonClass("primary")}>

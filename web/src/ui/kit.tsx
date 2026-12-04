@@ -75,7 +75,7 @@ export function Panel({
         <div className="min-w-0">
           <H
             id={id ? `${id}-title` : undefined}
-            className={headingLevel === 2 ? "font-display text-2xl font-extrabold tracking-[-0.02em]" : "font-display text-lg font-bold"}
+            className={headingLevel === 2 ? "font-display text-2xl font-extrabold tracking-[-0.01em]" : "font-display text-lg font-bold"}
           >
             {title}
           </H>

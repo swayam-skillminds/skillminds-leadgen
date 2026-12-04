@@ -324,7 +324,7 @@ function BuilderBody({ step, mode, hints, schema }: { step: Step; mode: Mode; hi
       <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
         <div className="min-w-0">
           <p className="text-sm text-ink-2">{draft.origin}</p>
-          <h1 className="font-display text-[clamp(2rem,2vw+1.25rem,3rem)] font-extrabold leading-[1.05] tracking-[-0.03em] [overflow-wrap:anywhere]">
+          <h1 className="font-display text-[clamp(2rem,2vw+1.25rem,3rem)] font-extrabold leading-[1.05] tracking-[-0.015em] [overflow-wrap:anywhere]">
             {String(draft.document.name ?? "") || "New search"}
           </h1>
           <p className="mt-1 text-sm text-ink-2">
@@ -387,7 +387,7 @@ function BuilderBody({ step, mode, hints, schema }: { step: Step; mode: Mode; hi
             </section>
           ) : (
             <section aria-labelledby={editorLabel} className="grid gap-3">
-              <h2 id={editorLabel} className="font-display text-3xl font-extrabold tracking-[-0.025em]">
+              <h2 id={editorLabel} className="font-display text-3xl font-extrabold tracking-[-0.01em]">
                 The whole search, as YAML
               </h2>
               <p id={editorHelp} className="max-w-[65ch] text-ink-2">
@@ -480,7 +480,7 @@ export function Builder({ step, mode }: { step: Step; mode: Mode }) {
         <div className="flex max-w-2xl flex-wrap items-center gap-6">
           <Pip state="idle" size={120} />
           <div>
-            <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em]">Nothing on the drawing board</h1>
+            <h1 className="font-display text-4xl font-extrabold tracking-[-0.015em]">Nothing on the drawing board</h1>
             <p className="mt-2 text-lg text-ink-2">Start from a description, a ready-made search or a blank page.</p>
             <Link to="/new" className={buttonClass("primary", "lg", "mt-5")}>
               Start a search

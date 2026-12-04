@@ -640,7 +640,7 @@ export function ListPage({ listId, search, onSearch }: { listId: number; search:
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
+            <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.015em] [overflow-wrap:anywhere]">
               {data.name}
             </h1>
             <p className="mt-2 text-lg text-ink-2">

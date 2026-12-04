@@ -382,7 +382,7 @@ export function GridBlock({
         </div>
         {showCounts && newFinds !== null ? (
           <p className="flex items-baseline gap-2" data-testid="new-finds">
-            <Odometer value={newFinds} format={formatNumber} className="font-display text-3xl tracking-[-0.025em] leading-none font-extrabold" />
+            <Odometer value={newFinds} format={formatNumber} className="font-display text-3xl tracking-[-0.01em] leading-none font-extrabold" />
             <span className="text-sm font-semibold text-ink-2">new finds</span>
           </p>
         ) : null}

@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
-/* Type (docs/ui-design-direction.md §4): Bricolage Grotesque for display and big numbers
-   (wght + opsz, so large sizes get its display cut), Atkinson Hyperlegible Next + Mono for
+/* Type (docs/ui-design-direction.md §4): Playfair Display for display, headings and big
+   numbers (variable wght, with its real italic), Atkinson Hyperlegible Next + Mono for
    body and data, Noto fallbacks for Devanagari and Arabic business names. All self-hosted;
    each face's unicode-range means a fallback only downloads when such text is on screen. */
-@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/playfair-display/wght.css";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 /* The real italic (margin labels are italic): never a slanted roman. */
 @import "@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css";
@@ -23,70 +24,83 @@
 [data-theme="light"] {
   color-scheme: light;
   --fb-ink: #1a2238;
-  --fb-ink-2: #4d5670; /* secondary text: 6.8:1 on paper */
-  --fb-paper: #fbf6ec;
-  --fb-paper-2: #f3eadb; /* sunken bands, headers */
-  --fb-surface: #fffdf8; /* raised cards and popovers */
-  --fb-rule: #e4d9c6;
-  --fb-rule-strong: #857a68; /* control boundaries: 3.9:1 on paper (WCAG 1.4.11) */
+  --fb-ink-2: #4a4868; /* secondary text: 7.1:1 on the sunken lavender */
+  --fb-paper: #f7f1ff; /* a pastel lavender ground, not white */
+  --fb-paper-2: #eee4fb; /* sunken bands, headers */
+  --fb-surface: #fffbfe; /* raised cards and popovers */
+  --fb-rule: #e3d6f2;
+  --fb-rule-strong: #7a6e94; /* control boundaries: 3.8:1 on paper-2 (WCAG 1.4.11) */
   --fb-outline: #1a2238; /* illustration and sticker outlines */
   --fb-navy: #1f3864; /* the workbook's navy: action, focus, selection */
   --fb-on-navy: #ffffff;
-  --fb-tangerine: #ff7a3d;
-  --fb-tangerine-soft: #ffe1d0;
-  --fb-tangerine-deep: #a83c08;
-  --fb-mint: #4fd1a1;
-  --fb-mint-soft: #d2f4e6;
-  --fb-mint-deep: #0d7552;
-  --fb-sky: #6cb8ff;
-  --fb-sky-soft: #dbedff;
-  --fb-sky-deep: #1d5ea6;
-  --fb-sunflower: #ffc93c;
-  --fb-sunflower-soft: #fff0c2;
-  --fb-sunflower-deep: #855600;
+  --fb-tangerine: #ff8a57;
+  --fb-tangerine-soft: #ffe2d4;
+  --fb-tangerine-deep: #a33a0a;
+  --fb-mint: #5ad7a8;
+  --fb-mint-soft: #d3f5e7;
+  --fb-mint-deep: #0b6e4d;
+  --fb-sky: #78bdff;
+  --fb-sky-soft: #dcecff;
+  --fb-sky-deep: #1b5a9e;
+  --fb-sunflower: #ffcd4a;
+  --fb-sunflower-soft: #fff0c4;
+  --fb-sunflower-deep: #7a4f00;
   --fb-on-accent: #1a2238; /* text and glyphs on a bright fill */
   --fb-cream: #fff6dc; /* Pip's belly */
   --fb-score-low: #ffc6bb;
   --fb-score-mid: #ffe596;
   --fb-score-high: #bdeccd;
   --fb-on-score: #1a2238;
-  --fb-shadow: 26 34 56; /* shadows are tinted from ink, as rgb channels */
+  /* Pastel washes: soft colour clouds behind the page (decoration only, never under text
+     without a ground of its own). */
+  --fb-wash-peach: #ffd9c4;
+  --fb-wash-mint: #c9f2df;
+  --fb-wash-sky: #cfe4ff;
+  --fb-wash-pink: #ffd3e8;
+  --fb-wash-butter: #fff0b8;
+  --fb-shadow: 58 40 96; /* shadows are tinted plum, as rgb channels */
   --fb-glow: 0; /* night turns on a soft accent glow for stickers and running tiles */
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --fb-ink: #f5efe3;
-  --fb-ink-2: #b9bdcc;
-  --fb-paper: #0f1526;
-  --fb-paper-2: #161e34;
-  --fb-surface: #1b2440;
-  --fb-rule: #2b3657;
-  --fb-rule-strong: #77819f;
-  --fb-outline: #0a0f1c;
-  /* The workbook navy can't be seen on a night sky: a glowing periwinkle, dark text on it. */
-  --fb-navy: #a9c1ff;
-  --fb-on-navy: #0f1526;
-  --fb-tangerine: #ff8a52;
-  --fb-tangerine-soft: #3b2419;
-  --fb-tangerine-deep: #ff9b6a;
-  --fb-mint: #5ee0b0;
-  --fb-mint-soft: #12362c;
-  --fb-mint-deep: #6ee8bb;
-  --fb-sky: #7cc4ff;
-  --fb-sky-soft: #142b48;
-  --fb-sky-deep: #8ccbff;
-  --fb-sunflower: #ffd45c;
-  --fb-sunflower-soft: #3a3015;
-  --fb-sunflower-deep: #ffd45c;
-  --fb-on-accent: #0f1526;
+  /* Night is a deep plum dusk with pastel lights, not black: the same pastels, lit. */
+  --fb-ink: #f7f0ff;
+  --fb-ink-2: #c3bad8;
+  --fb-paper: #211c33;
+  --fb-paper-2: #29233f;
+  --fb-surface: #322b4b;
+  --fb-rule: #3a3255;
+  --fb-rule-strong: #8a80a6;
+  --fb-outline: #120e1f;
+  /* The workbook navy can't be seen at dusk: a glowing periwinkle, dark text on it. */
+  --fb-navy: #b9b4ff;
+  --fb-on-navy: #1b1630;
+  --fb-tangerine: #ffab85;
+  --fb-tangerine-soft: #432a35;
+  --fb-tangerine-deep: #ffb592;
+  --fb-mint: #86e8c4;
+  --fb-mint-soft: #1b3a3c;
+  --fb-mint-deep: #8eecc9;
+  --fb-sky: #a3d2ff;
+  --fb-sky-soft: #22305a;
+  --fb-sky-deep: #a9d5ff;
+  --fb-sunflower: #ffe08a;
+  --fb-sunflower-soft: #3d3424;
+  --fb-sunflower-deep: #ffe08a;
+  --fb-on-accent: #1b1630;
   --fb-cream: #fff3d1;
   /* Scores keep their meaning and the workbook's look: light fills, dark text. */
   --fb-score-low: #ffc6bb;
   --fb-score-mid: #ffe596;
   --fb-score-high: #bdeccd;
   --fb-on-score: #1a2238;
-  --fb-shadow: 2 4 12;
+  --fb-wash-peach: #4a2c3c;
+  --fb-wash-mint: #173b3e;
+  --fb-wash-sky: #252f66;
+  --fb-wash-pink: #4a2550;
+  --fb-wash-butter: #3e3326;
+  --fb-shadow: 8 4 20;
   --fb-glow: 1;
 }
 
@@ -151,7 +165,7 @@
 
   --text-display: clamp(2.75rem, 6vw + 1rem, 5.75rem);
   --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.035em;
+  --text-display--letter-spacing: -0.02em;
 }
 
 /* Motion tokens (docs/ui-design-direction.md §6), mirrored in src/motion/tokens.ts; a test
@@ -168,7 +182,7 @@
   /* A spring in CSS: one 6 % overshoot, then settle (press release, tile pop). */
   --fb-ease-spring: linear(0, 0.18 7%, 0.62 18%, 0.95 30%, 1.06 42%, 1.04 52%, 1 64%, 0.995 78%, 1);
 
-  --fb-font-display: "Bricolage Grotesque Variable", "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --fb-font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
   --fb-font-sans: "Atkinson Hyperlegible Next Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
     system-ui, sans-serif;
   --fb-font-mono: "Atkinson Hyperlegible Mono Variable", "Noto Sans Devanagari", "Noto Sans Arabic",
@@ -191,8 +205,25 @@
 
   body {
     min-height: 100dvh;
-    background: var(--fb-paper);
+    /* Transparent so the pastel wash below shows; html carries the paper colour. */
+    background: transparent;
     caret-color: var(--fb-tangerine-deep);
+  }
+
+  /* The pastel wash: soft colour clouds fixed behind every page, in both themes. A fixed
+     layer rather than background-attachment: fixed, which phones ignore or repaint. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38rem 30rem at 6% 4%, var(--fb-wash-peach), transparent 70%),
+      radial-gradient(34rem 28rem at 96% 10%, var(--fb-wash-sky), transparent 70%),
+      radial-gradient(30rem 26rem at 88% 92%, var(--fb-wash-mint), transparent 70%),
+      radial-gradient(32rem 26rem at 10% 96%, var(--fb-wash-pink), transparent 70%),
+      radial-gradient(26rem 20rem at 52% 50%, var(--fb-wash-butter), transparent 70%);
   }
 
   /* One visible focus style everywhere: the navy ring (A.9). */
@@ -233,21 +264,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Display type: Bricolage at its display cut. */
+/* Display type: Playfair Display, with lining figures so big numbers sit on the line. */
 @utility font-display {
   font-family: var(--fb-font-display);
-  font-optical-sizing: auto;
-  letter-spacing: -0.012em;
+  font-feature-settings: "lnum" 1;
+  letter-spacing: -0.005em;
 }
 
-/* The notebook ground: a faint survey grid on the paper. */
+/* The notebook ground: a faint survey grid over pastel clouds. */
 @utility graph-paper {
   background-color: var(--fb-paper);
   background-image:
     linear-gradient(to right, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: -1px -1px;
+    linear-gradient(to bottom, color-mix(in oklab, var(--fb-rule) 70%, transparent) 1px, transparent 1px),
+    radial-gradient(60% 70% at 0% 0%, var(--fb-wash-peach), transparent 70%),
+    radial-gradient(55% 65% at 100% 15%, var(--fb-wash-sky), transparent 70%),
+    radial-gradient(50% 60% at 85% 100%, var(--fb-wash-mint), transparent 70%),
+    radial-gradient(50% 60% at 15% 100%, var(--fb-wash-pink), transparent 70%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+  background-position: -1px -1px, -1px -1px, 0 0, 0 0, 0 0, 0 0;
 }
 
 /* A sticker: ink outline, flat fill, soft tinted shadow (night adds the accent's glow). */

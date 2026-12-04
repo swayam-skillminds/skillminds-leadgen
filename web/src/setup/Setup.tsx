@@ -355,7 +355,7 @@ export function Setup({ step: asked }: { step: SetupStep }) {
     <Container className="grid gap-8 py-10 sm:py-14">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.03em]">
+          <h1 className="font-display text-[clamp(2.25rem,3vw+1.25rem,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.015em]">
             {step === "done" ? `Welcome to ${PRODUCT_NAME}` : `Let’s get ${PRODUCT_NAME} ready`}
           </h1>
           {step !== "done" ? <p className="mt-2 text-lg text-ink-2">{`${steps.length} short steps. Skip any of them; nothing here is required.`}</p> : null}
@@ -369,7 +369,7 @@ export function Setup({ step: asked }: { step: SetupStep }) {
       {step !== "done" ? <SetupPath steps={steps} step={step} /> : null}
       <Guide step={step} />
       <section aria-labelledby="setup-step-title" className="grid gap-5 rounded-xl border-2 border-rule bg-paper-2 p-5 sm:p-7" data-testid="setup-step" data-step={step}>
-        <h2 id="setup-step-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+        <h2 id="setup-step-title" className="font-display text-2xl font-extrabold tracking-[-0.01em]">
           {step === "done" ? "All set" : `Step ${index + 1} of ${steps.length}: ${TITLES[step]}`}
         </h2>
         <Step step={step} local={local} />

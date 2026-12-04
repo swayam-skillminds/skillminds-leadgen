@@ -114,7 +114,7 @@ function ListPanel({ leadType, title }: { leadType: string; title: string }) {
             {preview.skipped ? `, ${preview.skipped} rows skipped (no name or website)` : ""}.
           </p>
           {preview.targets.length ? (
-            <div className="max-h-64 overflow-auto rounded-sm border border-rule" tabIndex={0} aria-label="The list’s first rows">
+            <div role="region" className="max-h-64 overflow-auto rounded-sm border border-rule" tabIndex={0} aria-label="The list’s first rows">
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">The first rows of {preview.name}</caption>
                 <thead className="sticky top-0 bg-paper-2">

@@ -48,7 +48,7 @@ function Hero({ onLeave }: { onLeave: () => void }) {
       <Container className="grid items-center gap-x-6 gap-y-8 pt-12 pb-16 lg:grid-cols-12 lg:pt-20 lg:pb-24">
         <div className="relative lg:col-span-7">
           <Pip state={pose} size={92} className="absolute -top-6 right-0 lg:hidden" />
-          <h1 id="hero-title" className="font-display text-display font-extrabold tracking-[-0.035em] max-lg:pr-24">
+          <h1 id="hero-title" className="font-display text-display font-extrabold tracking-[-0.02em] max-lg:pr-24">
             Find your next <Annotate>customers</Annotate>
           </h1>
           <p className="mt-6 max-w-[46ch] text-xl text-ink-2">

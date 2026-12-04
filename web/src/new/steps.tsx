@@ -18,7 +18,7 @@ export interface StepProps {
 export function StepIntro({ title, children }: { title: string; children: ReactNode }) {
   return (
     <header className="mb-6">
-      <h2 id="step-title" tabIndex={-1} className="font-display text-3xl font-extrabold tracking-[-0.025em] focus:outline-none">
+      <h2 id="step-title" tabIndex={-1} className="font-display text-3xl font-extrabold tracking-[-0.01em] focus:outline-none">
         {title}
       </h2>
       <p className="mt-2 max-w-[60ch] text-ink-2">{children}</p>

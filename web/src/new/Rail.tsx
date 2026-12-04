@@ -141,7 +141,7 @@ export function Rail({ live, hints }: { live: Live; hints: Hints }) {
   return (
     <aside aria-labelledby="rail-title" className="grid content-start gap-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="rail-title" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
+        <h2 id="rail-title" className="font-display text-2xl font-extrabold tracking-[-0.01em]">
           The plan
         </h2>
         <span className="text-sm text-ink-2" data-testid="rail-state">
