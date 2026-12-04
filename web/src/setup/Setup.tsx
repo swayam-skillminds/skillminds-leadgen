@@ -38,7 +38,7 @@ const TITLES: Record<SetupStep, string> = {
 /** What Pip says on each step: the one thing to know, in plain words. */
 const SAYS: Record<SetupStep, { pose: PipState; line: string }> = {
   check: { pose: "thinking", line: "First, a quick look under the hood. Anything that needs you says what to do." },
-  keys: { pose: "idle", line: "Keys are optional. Most sources need none; add one only for the sources that use it." },
+  keys: { pose: "idle", line: "Keys are optional. Most sources need none; the few marked Needed only run with theirs. Add one now or any time later." },
   preview: { pose: "exploring", line: "Let’s take a short walk. Pick a ready-made search and I’ll sample it for about two minutes." },
   notify: { pose: "idle", line: "Searches can take hours. Want me to tell you when one is done?" },
   done: { pose: "celebrating", line: "You’re ready. Tell me who you’re looking for and I’ll go and find them." },
@@ -169,7 +169,7 @@ function Keys() {
           </p>
           <ul className="grid gap-4 xl:grid-cols-2" aria-label="Keys">
             {items.map((secret) => (
-              <KeyCard key={secret.name} secret={secret} writable={secrets.data.writable} highlighted={false} />
+              <KeyCard key={secret.name} secret={secret} writable={secrets.data.writable} highlighted={false} quiet />
             ))}
           </ul>
         </>

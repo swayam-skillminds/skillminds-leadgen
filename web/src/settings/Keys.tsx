@@ -64,7 +64,9 @@ function ServerInstructions({ secret }: { secret: Secret }) {
   );
 }
 
-export function KeyCard({ secret, writable, highlighted }: { secret: Secret; writable: boolean; highlighted: boolean }) {
+/** One key: its state, what uses it, and (locally) a write-only field. `quiet` (the first-run
+ * setup) makes "Add key" a secondary button, so the page's own Next stays the main action. */
+export function KeyCard({ secret, writable, highlighted, quiet = false }: { secret: Secret; writable: boolean; highlighted: boolean; quiet?: boolean }) {
   const queryClient = useQueryClient();
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(highlighted && !secret.configured);
@@ -182,7 +184,7 @@ export function KeyCard({ secret, writable, highlighted }: { secret: Secret; wri
           </Form>
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Button className={buttonClass(secret.configured ? "secondary" : "primary")} onPress={() => setOpen(true)}>
+            <Button className={buttonClass(secret.configured || quiet ? "secondary" : "primary")} onPress={() => setOpen(true)}>
               {secret.configured ? "Replace" : "Add key"}
             </Button>
             {secret.source === "keyring" ? (
