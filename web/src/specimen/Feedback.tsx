@@ -93,7 +93,7 @@ export function FeedbackDemos() {
       </div>
       <div className="grid content-start gap-3 rounded-lg border-2 border-rule bg-surface p-5">
         <p className="flex items-center gap-2 font-semibold" key={ticks}>
-          <span className="text-mint-deep">{ticks ? <DrawnTick size={22} /> : <DrawnTick size={22} />}</span> Saved
+          <span className="text-mint-deep"><DrawnTick size={22} /></span> Saved
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Button
