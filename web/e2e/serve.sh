@@ -37,6 +37,15 @@ WORKER=$!
 # instructions (keys can't be entered there).
 LEADSCRAPER_MODE=server "$PY" -m leadscraper api --host 127.0.0.1 --port "$(( ${E2E_PORT:-8765} + 1 ))" &
 SERVER=$!
-cleanup() { kill "$WORKER" "$SERVER" 2>/dev/null || true; rm -rf "$DATA"; }
+# UI-6: a clean installation two ports up, with its own empty data directory and worker, for
+# the first-run setup (e2e/first-run.spec.ts). Nothing else touches it.
+CLEAN="$(mktemp -d "${TMPDIR:-/tmp}/fieldbook-e2e-clean.XXXXXX")"
+mkdir -p "$CLEAN/presets"
+cp "$HERE/fixtures/e2e-demo.yaml" "$CLEAN/presets/e2e-demo.yaml"
+LEADSCRAPER_DATA_DIR="$CLEAN" "$PY" -m leadscraper worker &
+CLEAN_WORKER=$!
+LEADSCRAPER_DATA_DIR="$CLEAN" "$PY" -m leadscraper api --host 127.0.0.1 --port "$(( ${E2E_PORT:-8765} + 2 ))" &
+CLEAN_API=$!
+cleanup() { kill "$WORKER" "$SERVER" "$CLEAN_WORKER" "$CLEAN_API" 2>/dev/null || true; rm -rf "$DATA" "$CLEAN"; }
 trap cleanup EXIT INT TERM
 "$PY" -m leadscraper api --host 127.0.0.1 --port "${E2E_PORT:-8765}"
