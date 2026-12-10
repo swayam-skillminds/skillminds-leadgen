@@ -2,7 +2,7 @@
 
 Date: 2026-12-04 · Branch: `ui-8/amber-walnut` (from `ui-7/pastel-playfair` @ `9d06e59`; nothing pushed or merged) · Brief: the UI-8 paste (re-theme, logo overhaul, tasteful motion; no new screens, no backend changes).
 
-**Status: built and tested; four checks still open** (the grid measurement, Lighthouse, the demo video and a second rubric round). They are listed under "Still to do" with the reason. Direction: `docs/ui-design-direction.md` (§3 palette, §4 type, §6 motion, §11 the logo) and `DESIGN.md`.
+**Status: built and tested.** The grid measurement, Lighthouse, the demo video and rubric round 2 ran on 2026-12-10. Two things fall short of the brief: mobile Lighthouse Performance is 88 to 89 against a target of 90, and two rubric lines (Alive, Fast) scored 7. Both are explained below. Direction: `docs/ui-design-direction.md` (§3 palette, §4 type, §6 motion, §11 the logo) and `DESIGN.md`.
 
 ## Summary
 
@@ -28,10 +28,10 @@ Date: 2026-12-04 · Branch: `ui-8/amber-walnut` (from `ui-7/pastel-playfair` @ `
 | `npm run build` | clean |
 | Playwright e2e, full suite (`E2E_PORT=8831`) | Last full run: **50 of 53 passed** (6.5 min). The 3 failures: one test still expected the old status wording ("Local: all ok", changed on purpose), and two axe contrast reads were taken while Home's new first-load stagger was still fading in. Fixed: the assertion follows the new wording, and the axe helper now waits until the page is still. Those three spec files then: **14 of 14 passed** (4 min). Earlier runs found and fixed a real axe failure (the header link's `aria-label` no longer contained its visible text), 9 px of sideways scroll on a phone (the workbook glow ring), and the run page's wide tables, which a keyboard could not scroll. |
 | Reduced motion on and off | e2e `welcome.spec.ts` (no infinite animations under reduce, annotations already drawn, motion on still animates) passes; `typed-reduced.test.tsx` shows the final text with no caret; the evaluator found 0 infinite animations at rest on 5 routes under reduce, with headings showing their final text. |
-| `node scripts/measure-grid.mjs` | **Not run yet** (see Still to do). |
-| Lighthouse on `/welcome` | **Not run yet** (see Still to do). axe is clean on every route in both themes. |
+| `node scripts/measure-grid.mjs` | **No regression.** 1,296 events replayed in 1.98 s. 1x CPU: longest frame 17.7 to 17.9 ms, none over 33 ms (UI-6: 17.8 to 19.1 ms, none). 4x CPU: 4, 6 and 9 frames over 33 ms per round, longest 44 to 52 ms (UI-6: 55, 8 and 5, longest 76.5 ms). Measured at a load average of about 2.6. |
+| Lighthouse 12 on `/welcome` | **Desktop: Performance 99, Accessibility 100, Best Practices 100** (FCP 0.7 s, LCP 0.8 s, TBT 0 ms, CLS 0.007). **Mobile: Accessibility 100, Best Practices 100, Performance 88 / 89 / 89** over three runs at a load average of 2 to 4 (FCP 2.5 to 2.6 s, LCP 3.1 to 3.2 s, TBT 100 to 130 ms, CLS 0.004), so **one point under the brief's 90**. Under heavier load the same build scored 82 to 85, so the score moves with the machine. See "Mobile performance" below. |
 | impeccable `detect` (after the changes) | 0 real findings: 2 counted are a false positive (Setup's speech-bubble tail, a rotated square's `border-b-2 border-l-2`), 3 advisories kept with reasons (below) |
-| `ecc:gan-design` rubric (UI-REDESIGN-PROMPT §5) | Round 1, an independent evaluator on the live build: 3-second test 8, Delight 8, Alive 7, Identity 8, Clarity 7, Plain language 6, Accessible 9, Fast 8, Honest 8. Every finding under 8 was fixed (below); **round 2 not run yet**. The loop used the brief's own nine-line rubric instead of the skill's generic weighted design rubric, because the brief names it. |
+| `ecc:gan-design` rubric (UI-REDESIGN-PROMPT §5) | Round 1, an independent evaluator on the live build: 3-second test 8, Delight 8, Alive 7, Identity 8, Clarity 7, Plain language 6, Accessible 9, Fast 8, Honest 8. Every finding under 8 was fixed (below). **Round 2** (a fresh evaluator, demo searches seeded so it could see a live run, a report, the records and the drawer): 3-second test 9, Delight 8, Alive 7, Identity 9, Clarity 8, Plain language 8, Accessible 8, Fast 7, Honest 8. See "Rubric round 2" for the two lines under 8. The loop used the brief's own nine-line rubric instead of the skill's generic weighted design rubric, because the brief names it. |
 
 No live requests to external sites were made.
 
@@ -104,14 +104,28 @@ Kept with reasons: the detector's `side-tab` / `border-accent-on-rounded` on `se
 
 Not taken: a country picker, and collapsing Home's ledger when everything is quiet. Both are larger changes than a re-theme, and the ledger already reads as one quiet line per entry.
 
+## Rubric round 2
+
+Seven of nine lines are at 8 or 9. The two below 8, and why they stay:
+
+- **Alive, 7.** The evaluator saw press feedback (scale 0.96) but said hover changed nothing. It read `transform`, but Tailwind v4's `-translate-y-px` sets the CSS `translate` property. Measured with a real hover after the transition: primary buttons move from `translate: none` to `0px -1px` and take the deeper `shadow-lift`, and secondary buttons and nav links change fill. The point that stands: a 1 px lift is subtle. The evaluator also couldn't watch a run finish, so the celebration went unseen; `src/motion/celebration.test.tsx` covers when it plays (once per run, only if the page watched it finish).
+- **Fast, 7.** About 64 fps while a run streamed, with no overflow, but it took no 4x measurement of its own. `measure-grid.mjs` above is that measurement (no regression), and the mobile Lighthouse point is explained below. The evaluator also flagged that the welcome sections below the hero only appear as they scroll into view. That is the R-1 scroll reveal, which runs once and is reduced-motion safe; it was kept.
+
+Not taken: a country picker instead of the two-letter code field (a new control, beyond a re-theme).
+
+## Mobile performance
+
+The mobile score is one point under target, and the cause is not UI-8's look. 86% of the LCP time is render delay: the hero is drawn by React, so it waits for the scripts. The first paint loads 19 files (about 245 KB compressed). R-1 loaded 4 (about 290 KB) and scored 91 to 93. The extra files come from the code-splitting added in UI-2 to UI-6. Over HTTP/1.1 on a simulated slow phone connection, each extra file costs round trips.
+
+- **Tried and reverted:** grouping shared libraries into one vendor file (Rolldown `codeSplitting`). It cut the first paint to 6 files and FCP to 2.4 s, but blocking time rose with the bigger file, and the score did not improve (83 to 88). It was not committed.
+- **A baseline that didn't work:** R-1's build, served by its own older API, scored 40 today (2.5 s of blocking from the API, not the page), so it was dropped.
+- **What would most likely clear 90:** serving the app over HTTP/2 (behind any normal reverse proxy, as in `docs/deploy.md`), or prerendering the welcome hero into `index.html`. Both are outside this brief (no backend changes), so they are left for a later phase.
+
 ## Still to do
 
 The machine's load average sat at 12 to 15 during the late part of the session, from system agents (a security scanner and device management), not this project. Frame times and a Lighthouse score taken under that load would mislead, so these were left for a quiet machine:
 
-1. `node web/scripts/measure-grid.mjs http://127.0.0.1:PORT` (against `bash web/e2e/serve.sh`), compared with the UI-6 numbers. UI-8 changed the tiles only through colour tokens, and the pulse duration now reads the `loop` token.
-2. Lighthouse on `/welcome` (target: Performance ≥ 90, Accessibility 100). Only the latin roman Josefin file is preloaded.
-3. The demo video: `node web/scripts/demo-ui8.cjs http://127.0.0.1:PORT ../docs/ui-8/demo.webm`. Its rehearsal (`--rehearse`) passes.
-4. Rubric round 2 with an independent evaluator.
+Done on 2026-12-10, once the load fell to 2 to 4: the grid measurement, Lighthouse, the video and rubric round 2 (results above). What is left is the mobile Lighthouse point (see Mobile performance).
 
 
 ## Screenshots
@@ -127,7 +141,7 @@ Desktop 1440×900 and Pixel 7, day and night, reduced motion (final states), in 
 
 ## Video
 
-Not recorded yet (Still to do, item 3). The script `web/scripts/demo-ui8.cjs` covers the logo entrance, typing, the typed placeholder, the needle on hover, the empty-brief shake, card lift, drawn underlines, sliding tabs, and the specimen's feedback kit, in night then day.
+[docs/ui-8/demo.webm](ui-8/demo.webm), 85 s, 1280×720, night then day, with captions. The script `web/scripts/demo-ui8.cjs` covers the logo entrance, typing, the typed placeholder, the needle on hover, the empty-brief shake, card lift, drawn underlines, sliding tabs, and the specimen's feedback kit, in night then day.
 
 ## Files
 
