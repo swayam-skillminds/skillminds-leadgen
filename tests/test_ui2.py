@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -77,6 +78,8 @@ def test_the_e2e_plugin_refuses_the_web_and_registers_its_lead_type():
         "socket.getaddrinfo('localhost', 80)\n"
         "print('offline')\n")
     env = {"PYTHONPATH": str(HERE), "LEADSCRAPER_PLUGINS": "e2e_plugin", "PATH": ""}
+    if sys.platform == "win32":  # Winsock can't start without it (WinError 10106)
+        env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
     result = subprocess.run([sys.executable, "-c", script], env=env, cwd=HERE.parent,
                             capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr

@@ -43,6 +43,15 @@ from ..services.errors import ServiceError
 from . import schemas as s
 from .routers import ai, configs, operations, projects, runs, system, workspace
 
+# The web UI's file types, registered explicitly: on Windows `mimetypes` reads the registry,
+# which can say application/javascript for .js or text/plain for .css (the latter breaks the
+# page). FileResponse guesses through the same table, so this covers every asset response.
+for _type, _suffixes in (("text/javascript", (".js", ".mjs")), ("text/css", (".css",)),
+                         ("image/svg+xml", (".svg",)), ("font/woff2", (".woff2",)),
+                         ("application/json", (".json",))):
+    for _suffix in _suffixes:
+        mimetypes.add_type(_type, _suffix)
+
 PREFIX = "/api/v1"
 CORS_ENV = "LEADSCRAPER_CORS_ORIGINS"
 HOSTS_ENV = "LEADSCRAPER_ALLOWED_HOSTS"
