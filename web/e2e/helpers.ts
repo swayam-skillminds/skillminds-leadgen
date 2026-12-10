@@ -1,17 +1,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-/** Waits until the page is still: finite animations (a popover fading in, a list's first-load
- * stagger) finish, and a short quiet window passes with none running, because data that
- * lands a moment later can start new ones (the stagger waits for its list). */
+/** Lets the page settle before axe reads colours: finite animations that are running (a
+ * popover fading in, a list's first-load stagger) finish. Two passes, because data that lands
+ * a moment later can start new ones (the stagger waits for its list). Each pass is capped at
+ * 2 s: some pages never go quiet (the brief's placeholder types example after example), and
+ * paused animations are skipped, since their `finished` never resolves. */
 const settle = (page: Page) =>
   page.evaluate(async () => {
-    const finite = () => document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
-    const deadline = performance.now() + 5000;
-    for (;;) {
-      await Promise.all(finite().map((animation) => animation.finished.catch(() => undefined)));
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      if (finite().length === 0 || performance.now() > deadline) return;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const running = () =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.playState === "running" && animation.effect?.getTiming().iterations !== Infinity);
+    for (let pass = 0; pass < 2; pass++) {
+      await Promise.race([Promise.all(running().map((animation) => animation.finished.catch(() => undefined))), wait(2000)]);
+      await wait(200);
     }
   });
 

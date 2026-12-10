@@ -21,6 +21,7 @@ logs/
 *.xls
 *.csv
 !tests/**/*.csv
+!web/e2e/fixtures/*.csv
 
 # Python
 .venv/
