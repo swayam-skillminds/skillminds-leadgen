@@ -45,3 +45,7 @@ leadscraper/webui/
 
 # impeccable review captures (regenerated per review; the report keeps its own screenshots)
 .impeccable/review/
+
+# Claude Code: local branch checkouts (git worktrees) never go into the repo
+.claude/worktrees/
+.claude/settings.local.json
