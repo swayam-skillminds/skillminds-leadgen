@@ -137,7 +137,7 @@ it 1 GB per concurrent browser unit (`runtime.discovery_workers`, default 3).
 ## Local mode
 
 ```bash
-pip install -e ".[dev]" && playwright install chromium
+pip install -e ".[dev]" -c constraints.txt && playwright install chromium
 python -m leadscraper api            # 127.0.0.1:8000, docs at /api/v1/docs
 python -m leadscraper worker         # executes queued runs; keeps the machine awake while one is active
 ```

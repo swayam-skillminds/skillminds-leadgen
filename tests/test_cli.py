@@ -59,6 +59,17 @@ def test_config_schema_and_validate(tmp_path, capsys):
     assert "not applied yet: icp" in capsys.readouterr().out
 
 
+def test_config_commands_find_shipped_presets_from_anywhere(tmp_path, monkeypatch, capsys):
+    # An installed package run from another folder (CI's wheel job): `presets/<name>.yaml`
+    # names the shipped preset for `config validate` and `config save`, as it does for --config.
+    monkeypatch.chdir(tmp_path)
+    assert not (tmp_path / "presets").exists()
+    assert main(["config", "validate", "presets/nashik-venues.yaml"]) == 0
+    assert "valid run config 'Nashik venues'" in capsys.readouterr().out
+    assert main(["config", "save", "presets/nashik-venues.yaml"]) == 0
+    assert "saved config" in capsys.readouterr().out
+
+
 def test_config_import_legacy_writes_the_preset(tmp_path):
     out = tmp_path / "mumbai.yaml"
     assert main(["config", "import-legacy", str(PROJECT_ROOT / "config.yaml"), "-o", str(out)]) == 0

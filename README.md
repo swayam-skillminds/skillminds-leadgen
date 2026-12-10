@@ -61,7 +61,7 @@ search engine has already indexed are recorded.
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"      # deps live in pyproject.toml; add ,ai for the Anthropic provider (SDK)
+pip install -e ".[dev]" -c constraints.txt   # deps in pyproject.toml, tested versions pinned in constraints.txt; add ,ai for the Anthropic SDK
 playwright install chromium
 ```
 

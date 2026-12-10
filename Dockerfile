@@ -30,10 +30,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Dependencies first, so code changes don't reinstall Chromium.
-COPY pyproject.toml README.md ./
+# constraints.txt pins the tested versions (the same Playwright as the web UI's).
+# libatomic1: Playwright's bundled Node needs it before `--with-deps` installs the rest.
+COPY pyproject.toml README.md constraints.txt ./
 COPY leadscraper/__init__.py leadscraper/__init__.py
-RUN pip install --upgrade pip \
- && pip install -e ".[postgres]" \
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libatomic1 \
+ && pip install --upgrade pip \
+ && pip install -e ".[postgres]" -c constraints.txt \
  && python -m playwright install --with-deps chromium \
  && rm -rf /var/lib/apt/lists/*
 

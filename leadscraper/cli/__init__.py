@@ -34,7 +34,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from ..paths import PRESETS_DIR, data_dir, default_db_url
+from ..paths import PRESETS_DIR, data_dir, default_db_url, resolve_config_path
 
 
 
@@ -109,7 +109,8 @@ def _cmd_config(args: argparse.Namespace) -> int:
     if args.config_cmd == "validate":
         from ..config.importer import is_legacy
 
-        data = yaml.safe_load(Path(args.file).read_text(encoding="utf-8")) or {}
+        # `presets/<name>.yaml` finds the shipped preset anywhere, as `--config` does
+        data = yaml.safe_load(resolve_config_path(args.file).read_text(encoding="utf-8")) or {}
         if is_legacy(data):
             print(f"{args.file}: legacy config (no schema_version); it runs, and "
                   "`config import-legacy` turns it into a run config")

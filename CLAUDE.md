@@ -17,7 +17,9 @@ The presets are package data (UI-0, audit M5: a plain `pip install` has them); `
 ```bash
 # Setup
 python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"          # pyproject.toml is the only dependency list; extras: dev, ai, postgres
+pip install -e ".[dev]" -c constraints.txt   # pyproject.toml lists deps (extras: dev, ai, postgres); constraints.txt pins
+                                                # the tested versions (anthropic 1.x, FastAPI/pydantic for docs/openapi.json,
+                                                # Playwright = web's 1.63.0). CI and the Dockerfile use it; bump deliberately
 playwright install chromium
 
 # Tests (all offline; `live` deselected, `postgres` skipped without LEADSCRAPER_TEST_POSTGRES_URL;

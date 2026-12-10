@@ -53,7 +53,7 @@ the table of finds, Sources, the AI order) say "best on a larger screen".
 
 ## Developing
 
-Node ≥ 22.12 (CI uses 24) and the backend's virtualenv (`pip install -e ".[dev]"`).
+Node ≥ 22.12 (CI uses 24) and the backend's virtualenv (`pip install -e ".[dev]" -c constraints.txt`).
 
 ```bash
 cd web

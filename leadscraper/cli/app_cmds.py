@@ -296,7 +296,9 @@ def cmd_saved_config(args: argparse.Namespace) -> int:
     engine, ws = _open(args)
     try:
         if args.config_cmd == "save":
-            path = Path(args.file)
+            from ..paths import resolve_config_path
+
+            path = resolve_config_path(args.file)  # presets/<name>.yaml finds the shipped one
             saved = configs.import_config(engine, ws, path.read_bytes(), filename=path.name,
                                           name=args.name)
             print(f"saved config {saved['id']}: {saved['name']} v{saved['version']} "
