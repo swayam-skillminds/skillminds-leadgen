@@ -45,12 +45,17 @@ async function say(page, text) {
 }
 
 async function moveTo(page, locator, label) {
-  const el = locator.first();
+  let el = locator.first();
+  // React Aria hides a switch's or radio's real input inside its label: point at the label
+  if (await el.evaluate((node) => node.tagName === "INPUT" && !!node.closest("label")).catch(() => false)) {
+    el = el.locator("xpath=ancestor::label[1]");
+  }
   if (!(await el.isVisible().catch(() => false))) {
     console.error(`WARNING: "${label}" not visible`);
     return null;
   }
-  await el.scrollIntoViewIfNeeded();
+  // the middle of the screen, never the top edge, where the sticky header would cover it
+  await el.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
   const box = await el.boundingBox();
   if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 14 });
   await page.waitForTimeout(400);
@@ -164,10 +169,10 @@ const STEPS = (page) => [
     await say(page, "An invalid field shakes once");
     await click(page, page.getByRole("button", { name: "Make it invalid" }), "Invalid", 1300);
     await say(page, "Segments slide, the switch springs");
-    await click(page, page.getByRole("radio", { name: "Updated" }), "Updated", 700);
-    await click(page, page.getByRole("radio", { name: "New" }), "New", 700);
+    await click(page, page.getByRole("button", { name: "Updated", exact: true }), "Updated", 700);
+    await click(page, page.getByRole("button", { name: "New", exact: true }), "New", 700);
     await say(page, "Day: the same room in morning sun");
-    await page.locator("header").scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await click(page, page.getByRole("radio", { name: "Day" }), "Day", 2200);
     await say(page, "");
     await page.waitForTimeout(600);
