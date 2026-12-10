@@ -1,17 +1,20 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-/** WCAG 2.2 A/AA through axe, on the whole page as it settles: finite animations (a
- * popover fading in) finish first, so contrast is measured on the real colours. */
+/** WCAG 2.2 A/AA through axe, on the whole page once it has settled: finite animations (a
+ * popover fading in, a list's first-load stagger) finish first, so contrast is measured on
+ * the real colours. Data that lands a moment later can start new ones (the stagger waits
+ * for its list), so it waits until a short quiet window passes with none running. */
 export async function expectAxeClean(page: Page) {
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
-        .map((animation) => animation.finished.catch(() => undefined)),
-    ),
-  );
+  await page.evaluate(async () => {
+    const finite = () => document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+    const deadline = performance.now() + 5000;
+    for (;;) {
+      await Promise.all(finite().map((animation) => animation.finished.catch(() => undefined)));
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      if (finite().length === 0 || performance.now() > deadline) return;
+    }
+  });
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const summary = result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).slice(0, 5).join(" | ")}`);
   expect(summary).toEqual([]);

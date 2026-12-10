@@ -8,7 +8,8 @@ test.describe("the shell, served by FastAPI", () => {
     const nav = page.getByRole("navigation", { name: "Main" }).first();
     await expect(nav.getByRole("link")).toHaveText(["Home", "Projects", "New search", "Lists", "Sources", "Settings"]);
     await expect(page.getByRole("button", { name: /^Inbox, \d+ unread$/ })).toBeVisible();
-    const status = page.getByRole("link", { name: /^System status: (Local|Server):/ });
+    // The pill says how things are in plain words; where it runs is in its description.
+    const status = page.getByRole("link", { name: /^System status: .+\. Running on (this computer|a server)\./ });
     await expect(status).toBeVisible();
     await expect(status).not.toHaveAttribute("data-status", "down");
     // A first visit lands on the welcome tour; skipping it shows Home from then on.
